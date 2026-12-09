@@ -14,8 +14,10 @@ __pycache__/
 .Python
 env/
 .venv/
+.venv*/
 venv/
 *.db*
+*.coverage
 token.json
 *.pdf
 chroma_db/
