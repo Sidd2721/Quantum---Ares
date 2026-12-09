@@ -1,0 +1,76 @@
+nodes:
+  - id: pacs-router
+    name: PACS Imaging Gateway
+    type: api
+    zone: PUBLIC
+    encryption_type: RSA-2048
+    data_sensitivity: HIGH
+    iam_roles: [pacs-gateway-role]
+    ports: [443, 80]
+    container_image: nginx:1.20.1
+    retention_years: 7
+  - id: nurse-station
+    name: Nursing Terminal
+    type: server
+    zone: DMZ
+    encryption_type: AES-128
+    data_sensitivity: MEDIUM
+    iam_roles: [nurse-terminal-role]
+    ports: [3389]
+    container_image: null
+    retention_years: 2
+  - id: billing-api
+    name: Medical Billing API
+    type: api
+    zone: DMZ
+    encryption_type: NONE
+    data_sensitivity: HIGH
+    iam_roles: [billing-service-role]
+    ports: [8080]
+    container_image: openssl:1.1.1
+    retention_years: 5
+  - id: ehr-primary
+    name: EHR Database
+    type: database
+    zone: PRIVATE
+    encryption_type: AES-128
+    data_sensitivity: CRITICAL
+    iam_roles: [ehr-db-role]
+    ports: [5432]
+    container_image: null
+    retention_years: 15
+  - id: med-device-1
+    name: MRI Scanner Node
+    type: server
+    zone: PRIVATE
+    encryption_type: NONE
+    data_sensitivity: CRITICAL
+    iam_roles: ["*:*"]
+    ports: [22]
+    container_image: null
+    retention_years: 10
+edges:
+  - source_id: pacs-router
+    target_id: ehr-primary
+    protocol: HTTPS
+    port: 443
+    auth_required: false
+    trust_level: UNTRUSTED
+  - source_id: nurse-station
+    target_id: ehr-primary
+    protocol: RDP
+    port: 3389
+    auth_required: false
+    trust_level: LOW
+  - source_id: billing-api
+    target_id: ehr-primary
+    protocol: HTTP
+    port: 8080
+    auth_required: false
+    trust_level: LOW
+  - source_id: ehr-primary
+    target_id: med-device-1
+    protocol: SSH
+    port: 22
+    auth_required: false
+    trust_level: MEDIUM
