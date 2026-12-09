@@ -51,3 +51,9 @@ The smoke script exercises health, login, a real demo pipeline, sessions,
 what-if scoring, PDF generation, signature verification, CORS, and the SPA
 rewrite. Render free instances can take roughly 30–50 seconds to wake; the
 frontend should show a retry/waking state while waiting.
+
+## Keep-alive note
+
+For a demo or judging window, an external uptime pinger may call `GET /health`
+at a modest interval. This reduces cold starts but is not a production
+availability guarantee; observe the provider's terms and limits.

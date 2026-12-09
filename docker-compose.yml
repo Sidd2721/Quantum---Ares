@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: quantum_ares
+      POSTGRES_USER: quantum_ares
+      POSTGRES_PASSWORD: quantum_ares_local_only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quantum_ares -d quantum_ares"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - quantum_ares_pg:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ENV: production
+      SECRET_KEY: local-compose-only-change-me
+      DATABASE_URL: postgresql://quantum_ares:quantum_ares_local_only@db:5432/quantum_ares
+      CORS_ORIGINS: http://localhost
+      ENABLE_ML: "false"
+      SEED_DEMO: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  quantum_ares_pg:
