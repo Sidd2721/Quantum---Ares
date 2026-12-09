@@ -1,43 +1,21 @@
 services:
-  # -------------------------
-  # BACKEND: FastAPI
-  # -------------------------
   - type: web
     name: quantum-ares-backend
-    runtime: python
+    runtime: docker
     region: ohio
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: python -m uvicorn saas_platform.backend.main:app --host 0.0.0.0 --port $PORT
-
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11
+      - key: ENV
+        value: production
+      - key: ENABLE_ML
+        value: "false"
+      - key: SEED_DEMO
+        value: "true"
       - key: SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        sync: false
       - key: CORS_ORIGINS
-        fromService:
-          type: web
-          name: quantum-ares-frontend
-          envVarKey: RENDER_EXTERNAL_URL
-
-
-  # -------------------------
-  # FRONTEND: React (Vite)
-  # -------------------------
-  - type: web
-    name: quantum-ares-frontend
-    runtime: node
-    region: ohio
-    plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npx serve -s dist -l $PORT --single
-
-    envVars:
-      - key: NODE_VERSION
-        value: 20
-      - key: VITE_API_URL
-        fromService:
-          type: web
-          name: quantum-ares-backend
-          envVarKey: RENDER_EXTERNAL_URL
+        sync: false
