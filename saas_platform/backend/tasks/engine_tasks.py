@@ -1,54 +1,23 @@
-import os
-import time
-from celery import Celery, chord
-from quantum_ares_core.graph.engine import GraphEngine
-from quantum_ares_core.engines.zero_trust import ZeroTrustEngine
-from quantum_ares_core.engines.quantum import QuantumEngine
-from quantum_ares_core.engines.attack_path import AttackPathEngine
-from quantum_ares_core.engines.supply_chain import SupplyChainEngine
-from quantum_ares_core.engines.scoring import ScoringEngine
-from quantum_ares_core.compliance.mapper import ComplianceEngine
+"""Synchronous task helpers used by local callers.
 
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-celery = Celery("quantum_tasks", broker=REDIS_URL, backend=REDIS_URL)
+The deployed path uses FastAPI background work for large graphs; this module
+keeps a small import-safe compatibility surface without requiring Redis/Celery.
+"""
 
-@celery.task
-def run_graph_engine(session_id, infra_json):
-    # build graph ...
-    # store in redis ...
-    return {"status": "complete", "node_count": 10}
+from typing import Any
 
-@celery.task
-def run_zero_trust(session_id):
-    # engine = ZeroTrustEngine() ...
-    return {"score": 85.0}
+from quantum_ares_core.graph.models import InfraGraph
+from quantum_ares_core.pipeline.runner import run_graph_pipeline
 
-@celery.task
-def run_quantum(session_id):
-    return {"score": 70.0}
 
-@celery.task
-def run_attack_path(session_id):
-    return {"score": 90.0}
+def run_graph_engine(session_id: str, infra_json: dict[str, Any]) -> dict[str, Any]:
+    result = run_graph_pipeline(InfraGraph.model_validate(infra_json))
+    return {"session_id": session_id, "status": "complete", "node_count": result["graph"].number_of_nodes(), "scores": result["scores"]}
 
-@celery.task
-def run_supply_chain(session_id):
-    return {"score": 60.0}
 
-@celery.task
-def finalize_session(results, session_id):
-    # compute final score ...
-    # build PDF ...
-    # update DB ...
-    return {"security_index": 75.0}
+def finalize_session(results: dict[str, Any], session_id: str) -> dict[str, Any]:
+    return {"session_id": session_id, "security_index": results.get("scores", {}).get("security_index", 0.0)}
 
-def dispatch_validation(session_id, infra_json):
-    # Orchestrate using Celery chord
-    header = [
-        run_zero_trust.s(session_id),
-        run_quantum.s(session_id),
-        run_attack_path.s(session_id),
-        run_supply_chain.s(session_id)
-    ]
-    callback = finalize_session.s(session_id)
-    chord(header)(callback)
+
+def dispatch_validation(session_id: str, infra_json: dict[str, Any]) -> dict[str, Any]:
+    return finalize_session(run_graph_engine(session_id, infra_json), session_id)

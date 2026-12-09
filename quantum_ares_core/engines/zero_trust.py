@@ -237,7 +237,7 @@ class SafeRuleEvaluator:
 
 
 def safe_eval_rule(expr: str, graph: nx.DiGraph) -> Any:
-    """Evaluate a Zero Trust rule check expression safely without eval()."""
+    """Evaluate a Zero Trust rule check expression with the AST whitelist."""
     return SafeRuleEvaluator().evaluate(expr, graph)
 
 

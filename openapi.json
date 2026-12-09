@@ -2044,6 +2044,11 @@
             "type": "boolean",
             "title": "Ml Enabled",
             "default": false
+          },
+          "db": {
+            "type": "string",
+            "title": "Db",
+            "default": "ok"
           }
         },
         "type": "object",
@@ -2726,6 +2731,17 @@
               }
             ],
             "title": "Signature"
+          },
+          "canonical_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Json"
           }
         },
         "type": "object",
@@ -2782,6 +2798,17 @@
           "message": {
             "type": "string",
             "title": "Message"
+          },
+          "anchor_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Status"
           }
         },
         "type": "object",
@@ -2913,6 +2940,13 @@
           "delta": {
             "type": "number",
             "title": "Delta"
+          },
+          "per_engine_delta": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Per Engine Delta"
           }
         },
         "type": "object",
