@@ -33,5 +33,5 @@ is used.
   configured integration is added.
 - Tier-2 ML is optional and disabled by default to keep deployment small and
   deterministic.
-- The frontend contains legacy presentation components that are being reduced
-  in the frontend-completion phase; the backend API is the source of truth.
+- The frontend retains a decorative 3D hero and graph view; persisted API
+  responses remain the source of truth for security results.
