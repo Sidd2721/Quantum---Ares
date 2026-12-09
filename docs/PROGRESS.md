@@ -47,3 +47,11 @@
 3. **Demo vs Core Schema Mismatch**: `demo_*.json` files use frontend graph schema (`label`, `source`/`target`, `riskLevel`) incompatible with `InfraGraph` (`name`, `source_id`/`target_id`, `protocol`, `port`, `auth_required`, `trust_level`).
 4. **Missing `typescript` devDependency**: `npx tsc --noEmit` cannot run until `typescript` is added.
 5. **In-Memory State & Stubs**: `SESSIONS_CACHE`, `MOCK_USERS`, `/validate` upload stub, `/whatif` stub, `/reports` stub, and unmounted `websocket.py` require full implementation.
+
+## Workspace recovery and installation gate
+
+Recovered into C:/Users/avadu/OneDrive/Desktop/Quantum_Ares/Quantum_Ares. The sibling _backup_old_checkout/tree preserves the working files and _backup_old_checkout/all-refs.bundle preserves all Git refs. Source main fa05eb8 fast-forwarded to 94249b6, including 6fe903c. GitHub clone failed at DNS resolution, so the new checkout used the local bundle. Origin is the public GitHub URL.
+
+The backup preserves uncommitted database.py, repository.py and changes to models.py under saas_platform/backend/db for review in Phase 1B. The clean port contains the exact committed Phase 1A tree.
+
+On the new checkout the existing Python environment ran 27 tests successfully in 1.48 s. Bank JSON returned SI 56.6 with 14 violations. A new Python 3.11.9 environment was created. Two installation attempts could obtain no candidate for fastapi==0.115.8. Pip reported no locally built wheels. Fresh installation remains blocked. Stop at the twice-failed installation gate. Resume with an accessible package index or offline wheels, then implement the verification harness before Phase 1B. No deployment has been verified.
