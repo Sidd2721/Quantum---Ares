@@ -1,10 +1,23 @@
 # QUANTUM-ARES — Progress Log
 
-## Current Phase: Phase 0 — Recon, Baseline & Audit (`COMPLETE`)
+## Current Phase: Phase 1A — Contracts, Engines, Parsers, Pipeline & Golden Tests (`COMPLETE`)
 
 - **Branch:** `finish/quantum-ares`
 - **Baseline Tag:** `pre-cleanup` (`fa05eb8`)
 - **Base Decision:** Option B — `https://github.com/Sidd2721/Quantum---Ares` (`fa05eb8`) cloned to `C:\dev\Quantum_Ares` (OneDrive directory out of scope due to cloud file dehydration).
+
+---
+
+## Phase 1A Gate Evidence
+
+| Check | Result | Notes |
+|---|---|---|
+| Contracts & OpenAPI | **PASS** | `docs/API_CONTRACT.md`, `saas_platform/backend/api/schemas.py`, `backend/scripts/export_openapi.py` -> `openapi.json` (17 paths, 41 schemas) |
+| Dependencies (`requirements.txt`) | **PASS** | 20 pinned core/test packages (no torch/ML); verified in fresh Python 3.11 venv (`ML_PKGS_FOUND=0`); `requirements-ml.txt` + `ENABLE_ML=false` fallback in `tier2_semantic.py` |
+| Safe ZT Evaluator & Engines | **PASS** | `SafeRuleEvaluator` AST whitelist in `zero_trust.py` (rejects `__import__`/dunders/calls); `ScoringEngine` clamped `[0, 100]`; `ConfidenceModel`; `AutoFix` (`FIX_REGISTRY` + deep-clone); `docs/SCORING.md` |
+| Parsers & Canonical Fixtures | **PASS** | `json_parser.py`, `yaml_parser.py` (`safe_load`), `terraform_parser.py` (HCL2 list-of-dicts + edge extraction + `0.0.0.0/0` `PUBLIC` zone); 9/9 CLI `validate` runs exit 0 on `docs/examples/{bank,hospital,government}.{json,yaml,tf}` |
+| `pytest --cov=quantum_ares_core` | **PASS** | 27/27 passed, 73% total coverage (`tests/test_engines.py`, `tests/test_parsers.py`, `tests/test_golden.py`) |
+| Mutation Checks (3/3) | **PASS** | ZT-001 rule break, Scoring weight break, AttackPath `PUBLIC` break all caught by pytest and reverted |
 
 ---
 
