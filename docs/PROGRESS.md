@@ -70,6 +70,14 @@ The new Python 3.11.9 environment installed all pinned non-ML requirements from 
 - **Frontend evidence:** `npm run typecheck` passes; `npm run build` passes with `1,809.10 kB` raw JS / `509.99 kB` gzip; local Playwright passes the bank demo → graph → score → AutoFix delta → PDF download flow in `5.5s`.
 - **Local smoke evidence:** `scripts/smoke.sh http://127.0.0.1:8000 http://127.0.0.1:5173` -> `PASS health`, `PASS login`, `PASS demo_validate`, `PASS sessions`, `PASS whatif`, `PASS pdf`, `PASS verify`, `PASS cors_preflight`, `PASS frontend`, `SMOKE_PASS`.
 
-The remaining external gate is H1/H2 deployment setup: Neon database, Render
-URL, and Vercel URL are required before live smoke and deployment claims can be
-made. No live deployment is claimed yet.
+## Local run and deployment handoff — 2026-12-10
+
+- Local services were rerun from the writable checkout: backend `127.0.0.1:8000`, frontend `127.0.0.1:5174` because an unrelated process occupied `5173`.
+- The smoke suite passed all nine checks; Playwright passed the bank demo → graph → score → AutoFix → signed PDF flow.
+- The corrected Windows verification harness now selects Git Bash and records V16/V18 as **PASS** when the services are running. V02–V20 are green in the latest run; V01 remains **PENDING** because `gitleaks` is unavailable.
+- Detailed commands and trimmed real output are recorded in [`docs/LOCAL_RUN_LOG.md`](LOCAL_RUN_LOG.md).
+- Vercel frontend deployment is **Ready** at [quantum-ares.vercel.app](https://quantum-ares.vercel.app). Render/Neon remain the live backend checkpoint.
+
+The remaining external gate is H1/H2 deployment setup: Neon database and
+Render URL are required before live backend smoke and full deployment claims
+can be made. The Vercel frontend URL is now recorded above.

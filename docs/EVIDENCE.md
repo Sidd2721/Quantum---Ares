@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-09T21:59:24.354724+00:00`
-Commit: `6afd74ed48d1f4d2c63a7e774c53e0bbd4a704be`
+Generated: `2026-12-09T22:24:16.995649+00:00`
+Commit: `56a3c9cfad1447cd656c7bf413d9252e3fae769f`
 
 | Check | Status | Command |
 |---|---|---|
@@ -20,7 +20,7 @@ Commit: `6afd74ed48d1f4d2c63a7e774c53e0bbd4a704be`
 | V13 | **PASS** | `production secret configuration gate` |
 | V16 | **PASS** | `RUN_E2E=true npm run test:e2e` |
 | V17 | **PASS** | `docker compose config` |
-| V18 | **PENDING** | `scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>` |
+| V18 | **PASS** | `bash scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>` |
 | V19 | **PASS** | `python scripts/measure_claims.py` |
 | V14 | **PASS** | `python backend/scripts/export_openapi.py && git diff --exit-code -- openapi.json` |
 | V15 | **PASS** | `npm run typecheck && npm run build` |
@@ -90,7 +90,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 31 passed, 2 warnings in 7.48s
+1 failed, 31 passed, 2 warnings in 5.11s
 scoring weight: CAUGHT
 stead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -102,7 +102,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 31 passed, 2 warnings in 7.58s
+1 failed, 31 passed, 2 warnings in 4.99s
 attack-path condition: CAUGHT
 :716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.me
 ...[trimmed]
@@ -126,7 +126,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 0.93s
+1 passed, 13 deselected in 0.52s
 ```
 
 ### V08 — PASS
@@ -143,7 +143,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.25s
+1 passed, 2 warnings in 2.11s
 ```
 
 ### V09 — PASS
@@ -160,7 +160,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.11s
+1 passed, 3 deselected, 2 warnings in 2.19s
 ```
 
 ### V10 — PASS
@@ -177,7 +177,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.09s
+1 passed, 3 deselected, 2 warnings in 2.11s
 ```
 
 ### V11 — PASS
@@ -194,7 +194,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.18s
+1 passed, 3 deselected, 2 warnings in 2.11s
 ```
 
 ### V12 — PASS
@@ -211,7 +211,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.06s
+1 passed, 3 deselected, 2 warnings in 2.36s
 ```
 
 ### V13 — PASS
@@ -224,7 +224,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 3.79s
+1 passed, 3 deselected, 1 warning in 2.50s
 ```
 
 ### V16 — PASS
@@ -236,11 +236,11 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
 
 Running 1 test using 1 worker
 
-(node:10216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:24072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 [1/1] tests\e2e\quantum-ares.spec.ts:3:1 â€º bank demo renders graph, score, AutoFix delta and signed PDF download
-  1 passed (7.1s)
+  1 passed (5.8s)
 ```
 
 ### V17 — PASS
@@ -315,10 +315,19 @@ volumes:
     name: quantum_ares_quantum_ares_pg
 ```
 
-### V18 — PENDING
+### V18 — PASS
 
 ```text
-requires running services; set RUN_SMOKE=true to execute
+PASS health
+PASS login
+PASS demo_validate
+PASS sessions
+PASS whatif
+PASS pdf
+PASS verify
+PASS cors_preflight
+PASS frontend
+SMOKE_PASS
 ```
 
 ### V19 — PASS
@@ -327,9 +336,9 @@ requires running services; set RUN_SMOKE=true to execute
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=86% fixtures=9
-benchmark_1000=2.231s peak=1MiB
-benchmark_5000=11.731s peak=5MiB
-benchmark_10000=24.180s peak=10MiB
+benchmark_1000=3.247s peak=1MiB
+benchmark_5000=16.635s peak=5MiB
+benchmark_10000=34.871s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -350,7 +359,7 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:7972) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:19608) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 âœ“ 2256 modules transformed.
@@ -359,7 +368,7 @@ computing gzip size...
 dist/index.html                     0.45 kB â”‚ gzip:   0.30 kB
 dist/assets/index-NgpZIa4C.css     89.43 kB â”‚ gzip:  14.44 kB
 dist/assets/index-C6c4ZrFh.js   1,809.12 kB â”‚ gzip: 510.00 kB
-âœ“ built in 11.34s
+âœ“ built in 12.53s
 ```
 
 ### V20 — PASS
