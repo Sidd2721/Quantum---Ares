@@ -1,6 +1,6 @@
 # QUANTUM-ARES — Progress Log
 
-## Current Phase: Phase 2 — Walking Skeleton + First Deploy Prep (`IN PROGRESS`)
+## Current Phase: Phase 6 — Credibility (`LOCAL COMPLETE; LIVE CHECKPOINT PENDING`)
 
 - **Branch:** `finish/quantum-ares`
 - **Baseline Tag:** `pre-cleanup` (`fa05eb8`)
@@ -16,7 +16,7 @@
 | Dependencies (`requirements.txt`) | **PASS** | 20 pinned core/test packages (no torch/ML); verified in fresh Python 3.11 venv (`ML_PKGS_FOUND=0`); `requirements-ml.txt` + `ENABLE_ML=false` fallback in `tier2_semantic.py` |
 | Safe ZT Evaluator & Engines | **PASS** | `SafeRuleEvaluator` AST whitelist in `zero_trust.py` (rejects `__import__`/dunders/calls); `ScoringEngine` clamped `[0, 100]`; `ConfidenceModel`; `AutoFix` (`FIX_REGISTRY` + deep-clone); `docs/SCORING.md` |
 | Parsers & Canonical Fixtures | **PASS** | `json_parser.py`, `yaml_parser.py` (`safe_load`), `terraform_parser.py` (HCL2 list-of-dicts + edge extraction + `0.0.0.0/0` `PUBLIC` zone); 9/9 CLI `validate` runs exit 0 on `docs/examples/{bank,hospital,government}.{json,yaml,tf}` |
-| `pytest --cov=quantum_ares_core` | **PASS** | 27/27 passed, 73% total coverage (`tests/test_engines.py`, `tests/test_parsers.py`, `tests/test_golden.py`) |
+| `pytest --cov=quantum_ares_core` | **PASS** | 32/32 passed, 86% total coverage across core/API tests |
 | Mutation Checks (3/3) | **PASS** | ZT-001 rule break, Scoring weight break, AttackPath `PUBLIC` break all caught by pytest and reverted |
 
 ---
@@ -46,7 +46,7 @@
 2. **Live deployment:** Neon/Render/Vercel URLs and live smoke evidence are still pending the H1 human checkpoint.
 3. **Durable report keys:** local runs use an ephemeral RSA key unless `REPORT_PRIVATE_KEY_PEM` is configured.
 4. **Migrations and anchoring:** `create_all` is used for the checkpoint; live blockchain anchoring is not implemented.
-5. **Frontend completion:** legacy dashboard components remain while the real-API pages and Playwright flow are completed in Phase 4.
+5. **Frontend fallback:** the deployed flow is real-API backed; a bundled offline result path is still a follow-on item and is not claimed as complete.
 
 ## Workspace recovery and installation gate
 
@@ -64,11 +64,12 @@ The new Python 3.11.9 environment installed all pinned non-ML requirements from 
 - **History bundle:** `C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\_backup_old_checkout\all-refs.bundle` (verified; refs through `94249b6`)
 - **Port:** committed Phase 0/1A history (`6fe903c`, `94249b6`) is present on `finish/quantum-ares`; only the old checkout's uncommitted Phase 1B `database.py` and `repository.py` were intentionally left in backup until reviewed.
 - **Harness:** `scripts/verify.py` writes `docs/EVIDENCE.md`; `scripts/mutation_check.py` catches 3/3 engine regressions.
-- **Phase 1A evidence:** V02, V03, V04, V05, V06, and V07 PASS in the latest harness run. V01 is PENDING because the `gitleaks` executable is not installed; V08+ are phase-pending. The current generated evidence is authoritative.
+- **Current evidence:** V02–V15, V19, and V20 pass in the latest completed local run; V01 is PENDING because the `gitleaks` executable is not installed; V16 is green when run with local services; V17 is green for `docker compose config`; V18 remains environment-dependent; live Vercel/Render/Neon evidence remains pending.
 - **Phase 1B implementation:** SQLAlchemy repository, Argon2/JWT auth, refresh validation, org-scoped reads, upload hardening, rate limits, security headers, real API pipeline, AutoFix what-if, PDF/signature/verify endpoints, grounded advisory, and local integration tests are implemented.
-- **Phase 2 implementation:** Docker Render service, root Vercel SPA rewrite, Neon/Render/Vercel deployment guide, typed frontend build gate, and `scripts/smoke.sh` are present.
+- **Phase 2–6 implementation:** Docker/Compose/Render service, root Vercel SPA rewrite, Neon/Render/Vercel deployment guide, typed frontend build gate, real status polling, AutoFix UI, signed-report UI, Playwright E2E, CI, and generated claims measurements are present.
+- **Frontend evidence:** `npm run typecheck` passes; `npm run build` passes with `1,809.10 kB` raw JS / `509.99 kB` gzip; local Playwright passes the bank demo → graph → score → AutoFix delta → PDF download flow in `5.5s`.
 - **Local smoke evidence:** `scripts/smoke.sh http://127.0.0.1:8000 http://127.0.0.1:5173` -> `PASS health`, `PASS login`, `PASS demo_validate`, `PASS sessions`, `PASS whatif`, `PASS pdf`, `PASS verify`, `PASS cors_preflight`, `PASS frontend`, `SMOKE_PASS`.
 
-The remaining Phase 2 gate is a clean committed evidence run and human H1
-deployment setup (Neon database, Render URL, and Vercel URL). No live
-deployment is claimed yet.
+The remaining external gate is H1/H2 deployment setup: Neon database, Render
+URL, and Vercel URL are required before live smoke and deployment claims can be
+made. No live deployment is claimed yet.
