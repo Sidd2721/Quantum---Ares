@@ -1579,12 +1579,25 @@
             },
             "type": "array",
             "title": "Fix Ids"
+          },
+          "fixes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixes"
           }
         },
         "type": "object",
         "required": [
-          "session_id",
-          "fix_ids"
+          "session_id"
         ],
         "title": "AutoFixApplyRequest",
         "description": "Apply concrete fixes to a session graph."

@@ -323,7 +323,8 @@ class AutoFixApplyRequest(BaseModel):
     """Apply concrete fixes to a session graph."""
 
     session_id: str
-    fix_ids: List[str]
+    fix_ids: List[str] = Field(default_factory=list)
+    fixes: Optional[List[str]] = None
 
 
 class AutoFixApplyResponse(BaseModel):
