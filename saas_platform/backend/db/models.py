@@ -1,82 +1,112 @@
 import uuid
-from datetime import datetime
-from sqlalchemy import Column, String, Float, Integer, DateTime, ForeignKey, JSON
-from sqlalchemy.dialects.postgresql import UUID, JSONB
-from sqlalchemy.orm import declarative_base, relationship
+from datetime import datetime, timezone
+
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy.orm import declarative_base
+
 
 Base = declarative_base()
 
+
+def _now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _uuid_str() -> str:
+    return str(uuid.uuid4())
+
+
 class Organisation(Base):
     __tablename__ = "organisations"
-    org_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    org_id = Column(String(36), primary_key=True, default=_uuid_str)
     name = Column(String, nullable=False)
     plan_tier = Column(String, default="free")
     blockchain_mode = Column(String, default="demo")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime(timezone=True), default=_now_utc)
+
 
 class User(Base):
     __tablename__ = "users"
-    user_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    org_id = Column(UUID(as_uuid=True), ForeignKey("organisations.org_id"))
-    email = Column(String, unique=True, nullable=False)
+    user_id = Column(String(36), primary_key=True, default=_uuid_str)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    email = Column(String, unique=True, nullable=False, index=True)
     password_hash = Column(String, nullable=False)
-    role = Column(String, default="ANALYST") # ADMIN, ANALYST, VIEWER
+    role = Column(String, default="ANALYST")
     full_name = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime(timezone=True), default=_now_utc)
+
 
 class GraphRecord(Base):
     __tablename__ = "graphs"
-    graph_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    org_id = Column(UUID(as_uuid=True), ForeignKey("organisations.org_id"))
-    infra_json = Column(JSONB)
+    graph_id = Column(String(36), primary_key=True, default=_uuid_str)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    infra_json = Column(JSON, nullable=False)
     filename = Column(String)
-    node_count = Column(Integer)
-    edge_count = Column(Integer)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    node_count = Column(Integer, default=0)
+    edge_count = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), default=_now_utc)
+
 
 class Session(Base):
     __tablename__ = "sessions"
-    session_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    graph_id = Column(UUID(as_uuid=True), ForeignKey("graphs.graph_id"))
-    org_id = Column(UUID(as_uuid=True), ForeignKey("organisations.org_id"))
-    status = Column(String, default="PENDING") # PENDING, RUNNING, COMPLETE, FAILED
+    session_id = Column(String(36), primary_key=True, default=_uuid_str)
+    graph_id = Column(String(36), ForeignKey("graphs.graph_id"), nullable=False)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    name = Column(String, nullable=True)
+    status = Column(String, default="PENDING")
     duration_ms = Column(Integer, default=0)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    completed_at = Column(DateTime, nullable=True)
+    security_index = Column(Float, default=0.0)
+    scores_json = Column(JSON, nullable=True)
+    confidence_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now_utc)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+
 
 class EngineResultRecord(Base):
     __tablename__ = "engine_results"
-    result_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    session_id = Column(UUID(as_uuid=True), ForeignKey("sessions.session_id"))
-    engine_name = Column(String)
-    score = Column(Float)
-    findings = Column(JSONB)
-    metadata_json = Column(JSONB)
-    completed_at = Column(DateTime, default=datetime.utcnow)
+    result_id = Column(String(36), primary_key=True, default=_uuid_str)
+    session_id = Column(String(36), ForeignKey("sessions.session_id"), nullable=False, index=True)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    engine_name = Column(String, nullable=False)
+    score = Column(Float, default=0.0)
+    findings = Column(JSON, default=list)
+    metadata_json = Column(JSON, default=dict)
+    completed_at = Column(DateTime(timezone=True), default=_now_utc)
+
 
 class AuditLog(Base):
     __tablename__ = "audit_log"
-    log_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    session_id = Column(UUID(as_uuid=True), ForeignKey("sessions.session_id"))
-    action = Column(String)
-    actor_id = Column(UUID(as_uuid=True))
-    rule_id = Column(String)
-    timestamp = Column(DateTime, default=datetime.utcnow)
+    log_id = Column(String(36), primary_key=True, default=_uuid_str)
+    session_id = Column(String(36), ForeignKey("sessions.session_id"), nullable=False, index=True)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    action = Column(String, nullable=False)
+    actor_id = Column(String(36), nullable=False)
+    rule_id = Column(String, nullable=True)
+    timestamp = Column(DateTime(timezone=True), default=_now_utc)
+
 
 class Report(Base):
     __tablename__ = "reports"
-    report_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    session_id = Column(UUID(as_uuid=True), ForeignKey("sessions.session_id"))
-    sha256_hash = Column(String)
-    rsa_signature = Column(String)
-    polygon_tx_hash = Column(String)
-    evidence_bundle_url = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    report_id = Column(String(36), primary_key=True, default=_uuid_str)
+    session_id = Column(String(36), ForeignKey("sessions.session_id"), nullable=False)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    name = Column(String, nullable=True)
+    canonical_json = Column(Text, nullable=False)
+    sha256_hash = Column(String, nullable=False)
+    rsa_signature = Column(Text, nullable=False)
+    signature_public_key = Column(Text, nullable=False)
+    signer = Column(String, nullable=True)
+    signature_ephemeral = Column(Integer, default=0)
+    anchor_status = Column(String, default="not_anchored")
+    polygon_tx_hash = Column(String, nullable=True)
+    evidence_bundle_url = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now_utc)
+
 
 class PostureSnapshot(Base):
     __tablename__ = "posture_snapshots"
-    snapshot_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    org_id = Column(UUID(as_uuid=True), ForeignKey("organisations.org_id"))
-    snapshot_time = Column(DateTime, default=datetime.utcnow)
-    score = Column(Float)
-    violation_counts = Column(JSONB)
+    snapshot_id = Column(String(36), primary_key=True, default=_uuid_str)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    snapshot_time = Column(DateTime(timezone=True), default=_now_utc)
+    score = Column(Float, default=0.0)
+    violation_counts = Column(JSON, default=dict)

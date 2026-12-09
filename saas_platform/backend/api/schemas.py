@@ -39,6 +39,7 @@ class HealthResponse(BaseModel):
     status: str = "ok"
     version: str = "7.45"
     ml_enabled: bool = False
+    db: str = "ok"
 
 
 # ---------------------------------------------------------------------------
@@ -300,6 +301,7 @@ class WhatIfResponse(BaseModel):
     projected_scores: ScoresSchema
     new_score: float
     delta: float
+    per_engine_delta: Dict[str, float] = Field(default_factory=dict)
 
 
 class AutoFixOption(BaseModel):
@@ -403,6 +405,7 @@ class VerifyRequest(BaseModel):
     report_id: Optional[str] = None
     sha256: Optional[str] = None
     signature: Optional[str] = None
+    canonical_json: Optional[str] = None
 
 
 class VerifyResponse(BaseModel):
@@ -415,3 +418,4 @@ class VerifyResponse(BaseModel):
     blockchain_tx: Optional[str] = None
     verified_at: str
     message: str
+    anchor_status: Optional[str] = None
