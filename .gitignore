@@ -40,3 +40,5 @@ MANIFEST
 
 # VS Code
 .vscode/
+.vercel
+.env*
