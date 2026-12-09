@@ -24,9 +24,12 @@ from quantum_ares_core.graph.models import EngineResult, InfraGraph, ViolationFi
 from quantum_ares_core.pipeline.runner import run_graph_pipeline, run_pipeline
 from saas_platform.backend.api.schemas import (
     AuthResponse,
+    AutoFixApplyRequest,
+    AutoFixApplyResponse,
     AutoFixListResponse,
     ChatRequest,
     ChatResponse,
+    DemoListResponse,
     DemoRunResponse,
     ErrorDetail,
     ErrorResponse,
@@ -250,6 +253,14 @@ async def get_session_details(session_id: str, user: User = Depends(_current_use
     return _session_payload(db, user, session_id)
 
 
+@router.get("/sessions/{session_id}/status")
+async def get_session_status(session_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    session = Repository(db).get_session(str(user.org_id), session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return {"sessionId": str(session.session_id), "status": session.status, "progress": 100 if session.status == "COMPLETE" else 0, "current_stage": "complete" if session.status == "COMPLETE" else None, "error": None}
+
+
 async def _validate_path(path: Path, name: str, user: User, db: OrmSession):
     try:
         graph_json, result = _run_file(str(path))
@@ -300,6 +311,16 @@ async def run_demo(request: Request, scenario: str, db: OrmSession = Depends(get
     return await _validate_path(path, path.name, demo_user, db) | {"scenario": path.stem}
 
 
+@router.get("/demo", response_model=DemoListResponse)
+async def list_demos(user: User = Depends(_current_user)):
+    descriptions = {
+        "bank": "Retail banking infrastructure with payment and identity trust boundaries.",
+        "hospital": "Healthcare infrastructure with sensitive clinical data and service dependencies.",
+        "government": "Government infrastructure with public-facing and privileged workloads.",
+    }
+    return {"scenarios": [{"id": name, "name": name.title(), "description": descriptions[name], "filename": f"{name}.json"} for name in ("bank", "hospital", "government")]}
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat_interaction(data: ChatRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
     context: dict = {}
@@ -340,9 +361,12 @@ async def whatif_simulation(data: WhatIfRequest, user: User = Depends(_current_u
     return _what_if_result(db, user, data)
 
 
-@router.post("/autofix")
-async def autofix_simulation(data: WhatIfRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
-    return _what_if_result(db, user, data)
+@router.post("/autofix", response_model=AutoFixApplyResponse)
+async def autofix_simulation(data: AutoFixApplyRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    fixes = data.fix_ids or data.fixes or []
+    projected = _what_if_result(db, user, WhatIfRequest(session_id=data.session_id, fixes=fixes))
+    session = _session_payload(db, user, data.session_id)
+    return {"session_id": data.session_id, "applied_fixes": fixes, "updated_scores": projected["projected_scores"], "delta": projected["delta"], "remaining_violations": max(0, len(session["violations"]) - len(fixes))}
 
 
 @router.get("/autofix", response_model=AutoFixListResponse)
