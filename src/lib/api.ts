@@ -1,4 +1,5 @@
-const BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
+const API_ORIGIN = import.meta.env.VITE_API_URL || window.location.origin;
+const BASE_URL = `${API_ORIGIN}/api`;
 
 interface RequestOptions extends RequestInit {
     params?: Record<string, string>;

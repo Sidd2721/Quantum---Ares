@@ -1,6 +1,6 @@
 # QUANTUM-ARES — Progress Log
 
-## Current Phase: Phase 1A — Contracts, Engines, Parsers, Pipeline & Golden Tests (`COMPLETE`)
+## Current Phase: Phase 2 — Walking Skeleton + First Deploy Prep (`IN PROGRESS`)
 
 - **Branch:** `finish/quantum-ares`
 - **Baseline Tag:** `pre-cleanup` (`fa05eb8`)
@@ -42,11 +42,11 @@
 
 ## Open Risks
 
-1. **ML Dependencies (`sentence-transformers` / `chromadb`)**: Heavy PyTorch download times out on `pip install -r requirements.txt`; `tier2_semantic.py` must remain optional/lazy-loaded with graceful fallback.
-2. **Auth Login Defect**: `admin@bank.com`/`password` returns `401` on `/api/auth/login` — blocks authenticated E2E testing until fixed.
-3. **Demo vs Core Schema Mismatch**: `demo_*.json` files use frontend graph schema (`label`, `source`/`target`, `riskLevel`) incompatible with `InfraGraph` (`name`, `source_id`/`target_id`, `protocol`, `port`, `auth_required`, `trust_level`).
-4. **Missing `typescript` devDependency**: `npx tsc --noEmit` cannot run until `typescript` is added.
-5. **In-Memory State & Stubs**: `SESSIONS_CACHE`, `MOCK_USERS`, `/validate` upload stub, `/whatif` stub, `/reports` stub, and unmounted `websocket.py` require full implementation.
+1. **ML Dependencies (`sentence-transformers` / `chromadb`)**: intentionally optional; `ENABLE_ML=false` keeps the core install free of Torch.
+2. **Live deployment:** Neon/Render/Vercel URLs and live smoke evidence are still pending the H1 human checkpoint.
+3. **Durable report keys:** local runs use an ephemeral RSA key unless `REPORT_PRIVATE_KEY_PEM` is configured.
+4. **Migrations and anchoring:** `create_all` is used for the checkpoint; live blockchain anchoring is not implemented.
+5. **Frontend completion:** legacy dashboard components remain while the real-API pages and Playwright flow are completed in Phase 4.
 
 ## Workspace recovery and installation gate
 
@@ -54,4 +54,21 @@ Recovered into C:/Users/avadu/OneDrive/Desktop/Quantum_Ares/Quantum_Ares. The si
 
 The backup preserves uncommitted database.py, repository.py and changes to models.py under saas_platform/backend/db for review in Phase 1B. The clean port contains the exact committed Phase 1A tree.
 
-On the new checkout the existing Python environment ran 27 tests successfully in 1.48 s. Bank JSON returned SI 56.6 with 14 violations. A new Python 3.11.9 environment was created. Two installation attempts could obtain no candidate for fastapi==0.115.8. Pip reported no locally built wheels. Fresh installation remains blocked. Stop at the twice-failed installation gate. Resume with an accessible package index or offline wheels, then implement the verification harness before Phase 1B. No deployment has been verified.
+The new Python 3.11.9 environment installed all pinned non-ML requirements from cached wheels. The current suite has 28 passing tests; bank JSON returns SI 56.6 with 14 violations. No live deployment has been verified yet.
+
+## Workspace mission recovery and current evidence
+
+- **Writable repo:** `C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares`
+- **Read-only source:** `C:\dev\Quantum_Ares` (not modified)
+- **Backup:** `C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\_backup_old_checkout\tree`
+- **History bundle:** `C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\_backup_old_checkout\all-refs.bundle` (verified; refs through `94249b6`)
+- **Port:** committed Phase 0/1A history (`6fe903c`, `94249b6`) is present on `finish/quantum-ares`; only the old checkout's uncommitted Phase 1B `database.py` and `repository.py` were intentionally left in backup until reviewed.
+- **Harness:** `scripts/verify.py` writes `docs/EVIDENCE.md`; `scripts/mutation_check.py` catches 3/3 engine regressions.
+- **Phase 1A evidence:** V02, V03, V04, V05, V06, and V07 PASS in the latest harness run. V01 is PENDING because the `gitleaks` executable is not installed; V08+ are phase-pending. The current generated evidence is authoritative.
+- **Phase 1B implementation:** SQLAlchemy repository, Argon2/JWT auth, refresh validation, org-scoped reads, upload hardening, rate limits, security headers, real API pipeline, AutoFix what-if, PDF/signature/verify endpoints, grounded advisory, and local integration tests are implemented.
+- **Phase 2 implementation:** Docker Render service, root Vercel SPA rewrite, Neon/Render/Vercel deployment guide, typed frontend build gate, and `scripts/smoke.sh` are present.
+- **Local smoke evidence:** `scripts/smoke.sh http://127.0.0.1:8000 http://127.0.0.1:5173` -> `PASS health`, `PASS login`, `PASS demo_validate`, `PASS sessions`, `PASS whatif`, `PASS pdf`, `PASS verify`, `PASS cors_preflight`, `PASS frontend`, `SMOKE_PASS`.
+
+The remaining Phase 2 gate is a clean committed evidence run and human H1
+deployment setup (Neon database, Render URL, and Vercel URL). No live
+deployment is claimed yet.
