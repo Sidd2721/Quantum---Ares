@@ -13,6 +13,12 @@ __pycache__/
 *.so
 .Python
 env/
+.venv/
+venv/
+*.db*
+token.json
+*.pdf
+chroma_db/
 build/
 develop-eggs/
 dist/
