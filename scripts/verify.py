@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -42,13 +43,14 @@ def trim_output(value: str, limit: int = 1800) -> str:
     return clean[:limit].rstrip() + "\n...[trimmed]"
 
 
-def run(command: list[str], *, timeout: int = 120, cwd: Path = ROOT) -> tuple[int, str]:
+def run(command: list[str], *, timeout: int = 120, cwd: Path = ROOT, env: dict[str, str] | None = None) -> tuple[int, str]:
     if os.name == "nt" and command and command[0].lower() in {"npm", "npx", "yarn"}:
         command = [command[0] + ".cmd", *command[1:]]
     try:
         completed = subprocess.run(
             command,
             cwd=cwd,
+            env=env,
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -283,10 +285,24 @@ def check_v17() -> Check:
 def check_v18() -> Check:
     if os.getenv("RUN_SMOKE", "false").lower() not in {"1", "true", "yes"}:
         return pending("V18", "scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>", "requires running services; set RUN_SMOKE=true to execute")
-    bash_code, _ = run(["bash", "--version"], timeout=10)
+    bash = shutil.which("bash")
+    if os.name == "nt":
+        git_bash = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git" / "bin" / "bash.exe"
+        if git_bash.exists():
+            bash = str(git_bash)
+    if not bash:
+        return pending("V18", "bash scripts/smoke.sh http://127.0.0.1:8000 http://127.0.0.1:5173", "bash is unavailable")
+    bash_code, _ = run([bash, "--version"], timeout=10)
     if bash_code == 127:
         return pending("V18", "bash scripts/smoke.sh http://127.0.0.1:8000 http://127.0.0.1:5173", "bash is unavailable")
-    code, output = run(["bash", str(ROOT / "scripts" / "smoke.sh"), os.getenv("SMOKE_API_URL", "http://127.0.0.1:8000"), os.getenv("SMOKE_FRONTEND_URL", "http://127.0.0.1:5173")], timeout=120)
+    smoke_script = "scripts/smoke.sh" if os.name == "nt" else str(ROOT / "scripts" / "smoke.sh")
+    smoke_env = os.environ.copy()
+    if os.name == "nt" and "git" in bash.lower():
+        python_bin = smoke_env.get("PYTHON_BIN", sys.executable).replace("\\", "/")
+        if len(python_bin) >= 2 and python_bin[1] == ":":
+            python_bin = f"/{python_bin[0].lower()}{python_bin[2:]}"
+        smoke_env["PYTHON_BIN"] = python_bin
+    code, output = run([bash, smoke_script, os.getenv("SMOKE_API_URL", "http://127.0.0.1:8000"), os.getenv("SMOKE_FRONTEND_URL", "http://127.0.0.1:5173")], timeout=120, env=smoke_env)
     return Check("V18", "PASS" if code == 0 else "FAIL", "bash scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>", output)
 
 
