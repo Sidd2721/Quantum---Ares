@@ -9,7 +9,11 @@ export const useSessions = () => {
         setIsLoading(true);
         try {
             const res = await api.get('/sessions');
-            setSessions(res.data.sessions);
+            setSessions((res.data.sessions || []).map((session: any) => ({
+                ...session,
+                date: session.timestamp,
+                violations_count: session.violations_count || 0,
+            })));
         } catch (error) {
             console.error('Failed to fetch sessions', error);
         } finally {

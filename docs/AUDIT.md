@@ -41,7 +41,7 @@ Quantum_Ares/
 │   ├── main.py                 # FastAPI app, CORS, /health, /api router
 │   ├── api/
 │   │   ├── routes.py           # Auth, sessions, validate, chat, whatif, reports
-│   │   └── websocket.py        # Redis Pub/Sub WS endpoint (unmounted)
+│   │   └── status polling      # persisted session status endpoint
 │   ├── auth/
 │   │   ├── jwt_auth.py         # Argon2 + HS256 JWT
 │   │   └── org_middleware.py   # Starlette OrgMiddleware + unconfigured get_db()
@@ -60,7 +60,7 @@ Quantum_Ares/
 │   ├── app/hooks/              # useAuth, useChat, useGraphContext, useSessions, useTheme, useWebSocket
 │   ├── app/pages/              # HomePage, LoginPage, DashboardPage
 │   ├── app/components/         # dashboard/*, results/*, home/*, layout/*, ui/*
-│   ├── app/data/               # mockGraphData.ts, mockSessions.ts, mockViolations.ts
+│   ├── app/data/               # removed unused legacy mock data in Phase 4
 │   └── imports/                # quantum-ares-landing.tsx (401L design spec)
 ├── package.json, package-lock.json, vite.config.ts, index.html
 ├── requirements.txt, render.yaml, start.bat, README.md
@@ -93,11 +93,11 @@ Quantum_Ares/
 ### `saas_platform/backend/`
 | Module | Status | Evidence |
 |---|---|---|
-| `main.py` | **Works (incomplete wiring)** | `saas_platform/backend/main.py:31` `OrgMiddleware` is commented out; `api/websocket.py` router is never mounted. |
+| `main.py` | **Works** | `saas_platform/backend/main.py` initializes the database, mounts API routes, applies CORS/security headers, and exposes health/error handlers. |
 | `auth/jwt_auth.py` | **Broken / Insecure fallback** | `saas_platform/backend/auth/jwt_auth.py:13-14` hardcodes fallback `SECRET_KEY` and uses `HS256`; baseline `POST /api/auth/login` with `admin@bank.com`/`password` returned `401 Unauthorized` (passlib/argon2 runtime mismatch). |
 | `auth/org_middleware.py` | **Stub / Broken without `greenlet`** | `saas_platform/backend/auth/org_middleware.py:3` requires `greenlet`; `:29-31` `get_db()` raises `NotImplementedError`; `:39` interpolates `org_id` directly into SQL `text(...)`. |
 | `api/routes.py` | **Mostly Stubs** | `routes.py:14,18` in-memory `SESSIONS_CACHE` & `MOCK_USERS`; `:83-88` `/auth/refresh` ignores refresh token & hardcodes `admin-id`; `:124-132` `/validate` upload returns dummy empty graph & `50/50` scores; `:151-156` `/whatif` returns hardcoded `{new_score: 75.0, delta: +15.0}`; `:159-166` `/reports` returns `[]` and `/reports/{id}/download` returns JSON `{"detail": "PDF binary content"}`. |
-| `api/websocket.py` | **Unmounted / Stub** | `saas_platform/backend/api/websocket.py:1-31` subscribes to Redis Pub/Sub, but router is not included in `main.py` and no publisher exists. |
+| `api/websocket.py` | **Removed in Phase 3** | Unmounted Redis Pub/Sub code was replaced by persisted status polling at `GET /api/sessions/{id}/status`; no Redis dependency remains. |
 | `db/models.py` & `db/schema.sql` | **Unwired** | `db/models.py:1-82` defines Postgres-only (`UUID`, `JSONB`) models; no repository layer or SQLAlchemy session factory exists. |
 | `tasks/engine_tasks.py` | **Stub** | `tasks/engine_tasks.py:15-54` all Celery tasks return hardcoded scores (`85.0`, `70.0`, `90.0`, `60.0`, `75.0`) and are never called. |
 
@@ -140,7 +140,7 @@ Quantum_Ares/
   - `rapidfuzz` (`advisory/tier1_rules.py`)
   - `greenlet` (`sqlalchemy.ext.asyncio` in `auth/org_middleware.py`)
   - `celery` (`tasks/engine_tasks.py`)
-  - `redis` (`api/websocket.py`)
+  - `redis` (removed with unmounted websocket code)
 
 ### Node (`package.json`)
 - **Missing devDependency:** `typescript` (causes `npx tsc --noEmit` to fail).
@@ -155,7 +155,7 @@ Quantum_Ares/
 - **DB Repository Layer**: `db/models.py` is unwired; no async SQLAlchemy engine/session factory or CRUD repositories (currently `SESSIONS_CACHE` & `MOCK_USERS` dicts).
 - **Real `/api/validate` for Uploads**: Must parse uploaded `.json`/`.yaml`/`.tf` via `GraphEngine`, run all 5 engines + `ScoringEngine`, and persist results.
 - **PDF & Verify Endpoints**: Wire `ReportEngine.generate()` + `sign_report()` to `GET /api/reports/{id}/download` (streaming `application/pdf`) and add report/signature verification endpoint.
-- **Status Polling / Live Progress**: Mount `websocket.py` or provide `GET /api/sessions/{id}/status` polling without fake `setInterval` progress.
+- **Status Polling / Live Progress**: `GET /api/sessions/{id}/status` is used by the frontend; the fake progress timer and Redis websocket dependency are removed.
 - **Terraform Edges**: Extract resource references/dependencies in `terraform_parser.py` to populate `InfraEdge`s.
 - **Typed API Client**: Replace `Promise<any>` in `src/lib/api.ts` with typed DTOs matching backend schemas.
 - **Automated Tests**: Unit + integration test suite (`pytest` for core engines, parsers, API auth/validate/report; frontend typecheck/smoke tests).
@@ -166,8 +166,8 @@ Quantum_Ares/
 
 | Target | Reason |
 |---|---|
-| `src/imports/quantum-ares-landing.tsx` | 401L design/prompt specification text, not imported anywhere. |
-| `src/app/data/mockGraphData.ts`, `mockSessions.ts`, `mockViolations.ts` | Unused legacy mock data files (verify zero imports before deleting). |
+| `src/imports/quantum-ares-landing.tsx` | Removed after `pre-cleanup`; 401L design/prompt specification text was not imported anywhere. |
+| `src/app/data/mockGraphData.ts`, `mockSessions.ts`, `mockViolations.ts` | Removed in Phase 4 after repository-wide zero-import check; production reads persisted API data. |
 | `quantum_ares_core.egg-info/` | Build artifact committed to git; should be regenerated/ignored. |
 | `QUANTUM_ARES_v745_ShipReady_Report.docx` | Binary documentation artifact in repo root. |
 | `quantum_ares_core/data/chroma_db/` (git-tracked) | Generated ChromaDB binary/sqlite files tracked in repo; untrack and keep gitignored. |
