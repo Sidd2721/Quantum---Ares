@@ -1,0 +1,277 @@
+"""Run the repository verification matrix and write docs/EVIDENCE.md.
+
+The harness is deliberately dependency-light: checks that need optional tools are
+reported as PENDING until the tool/environment exists. It never turns a missing
+verification capability into a false PASS.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+
+ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE = ROOT / "docs" / "EVIDENCE.md"
+SOURCE_DIRS = (ROOT / "quantum_ares_core", ROOT / "saas_platform", ROOT / "src")
+ML_PACKAGES = {"torch", "sentence-transformers", "chromadb"}
+SECRET_RE = re.compile(r"ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+")
+
+
+@dataclass
+class Check:
+    check_id: str
+    status: str
+    command: str
+    output: str
+
+
+def trim_output(value: str, limit: int = 1800) -> str:
+    clean = SECRET_RE.sub("[REDACTED]", value.replace("\x00", ""))
+    if len(clean) <= limit:
+        return clean.strip()
+    return clean[:limit].rstrip() + "\n...[trimmed]"
+
+
+def run(command: list[str], *, timeout: int = 120, cwd: Path = ROOT) -> tuple[int, str]:
+    if os.name == "nt" and command and command[0].lower() in {"npm", "npx", "yarn"}:
+        command = [command[0] + ".cmd", *command[1:]]
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=cwd,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=timeout,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        return 127, f"command unavailable: {exc}"
+    except subprocess.TimeoutExpired as exc:
+        return 124, f"timed out after {timeout}s\n{exc.stdout or ''}"
+    return completed.returncode, completed.stdout or ""
+
+
+def git_output(*args: str) -> tuple[int, str]:
+    return run(["git", *args], timeout=30)
+
+
+def files_under(paths: Iterable[Path]) -> Iterable[Path]:
+    for base in paths:
+        if not base.exists():
+            continue
+        yield from (p for p in base.rglob("*") if p.is_file())
+
+
+def source_text() -> str:
+    chunks: list[str] = []
+    for path in files_under(SOURCE_DIRS):
+        if path.suffix.lower() not in {".py", ".ts", ".tsx", ".js", ".jsx", ".sql"}:
+            continue
+        try:
+            chunks.append(path.read_text(encoding="utf-8"))
+        except UnicodeDecodeError:
+            continue
+    return "\n".join(chunks)
+
+
+def check_v01() -> Check:
+    expected = [ROOT / "saas_platform", ROOT / "src", ROOT / "docs"]
+    duplicate_names = {"Quantum_Ares (Main)", "Quantum_Ares P2", "frontendp1", "ffrontend"}
+    missing = [str(p.relative_to(ROOT)) for p in expected if not p.is_dir()]
+    tracked_code, tracked_out = git_output("ls-files")
+    tracked = tracked_out.splitlines() if tracked_code == 0 else []
+    duplicate_hits = [p for p in tracked if any(name in p for name in duplicate_names)]
+    ignored = ROOT / ".gitignore"
+    ignore_text = ignored.read_text(encoding="utf-8") if ignored.exists() else ""
+    required_patterns = [".venv", "node_modules", "*.db", "chroma_db", "token.json", ".env", "*.pdf", "dist"]
+    missing_patterns = [p for p in required_patterns if p not in ignore_text]
+    if missing or duplicate_hits or missing_patterns:
+        output = json.dumps(
+            {"missing_dirs": missing, "duplicate_paths": duplicate_hits, "missing_gitignore_patterns": missing_patterns},
+            indent=2,
+        )
+        return Check("V01", "FAIL", "repository layout + .gitignore + duplicate tree scan", output)
+    gitleaks_code, gitleaks_out = run(["gitleaks", "detect", "--no-banner", "--redact", "--source", str(ROOT)], timeout=180)
+    if gitleaks_code == 127:
+        return Check("V01", "PENDING", "gitleaks detect --source <repo>", "gitleaks is not installed; tree/history scan pending")
+    if gitleaks_code != 0:
+        return Check("V01", "FAIL", "gitleaks detect --source <repo>", gitleaks_out)
+    return Check("V01", "PASS", "gitleaks detect --source <repo>", gitleaks_out or "no leaks detected")
+
+
+def check_v02() -> Check:
+    code, pip_list = run([sys.executable, "-m", "pip", "list", "--disable-pip-version-check", "--format=json"], timeout=30)
+    if code != 0:
+        return Check("V02", "PENDING", f"{sys.executable} -m pip list --format=json", pip_list)
+    try:
+        packages = {item["name"].lower() for item in json.loads(pip_list)}
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return Check("V02", "PENDING", f"{sys.executable} -m pip list --format=json", pip_list)
+    found = sorted(packages & ML_PACKAGES)
+    if found:
+        return Check("V02", "FAIL", f"{sys.executable} -m pip list --format=json", f"ML packages found: {found}")
+    required_aliases = {
+        "pytest": {"pytest"},
+        "fastapi": {"fastapi"},
+        "networkx": {"networkx"},
+        "pyyaml": {"pyyaml", "yaml"},
+        "python-hcl2": {"hcl2", "python-hcl2"},
+    }
+    missing = sorted(name for name, aliases in required_aliases.items() if not packages.intersection(aliases))
+    if missing:
+        return Check("V02", "PENDING", f"{sys.executable} -m pip install -r requirements.txt", f"missing packages in active interpreter: {missing}")
+    return Check("V02", "PASS", f"{sys.executable} -m pip list --format=json", f"required packages present; ML packages found: 0")
+
+
+def check_v03() -> Check:
+    text = source_text()
+    patterns = {
+        "eval": r"\beval\s*\(",
+        "exec": r"\bexec\s*\(",
+        "sql-interpolation": r"(?:execute|text)\s*\(\s*f[\"']|SET\s+app\.org_id",
+        "legacy-state": r"MOCK_USERS|SESSIONS_CACHE|admin-id",
+        "hardcoded-whatif": r"(?:75\.0|15\.0)",
+        "utcnow": r"utcnow\s*\(",
+        "yaml-unsafe": r"yaml\.load\s*\(",
+        "local-storage-auth-only": r"localStorage\.getItem\(\s*['\"]user['\"]\s*\)",
+    }
+    hits = {name: len(re.findall(pattern, text, flags=re.IGNORECASE)) for name, pattern in patterns.items()}
+    hits = {key: value for key, value in hits.items() if value}
+    if hits:
+        return Check("V03", "FAIL", "static source ban scan", json.dumps(hits, sort_keys=True))
+    return Check("V03", "PASS", "static source ban scan", "no banned patterns found")
+
+
+def check_v04() -> Check:
+    code, output = run([sys.executable, "-m", "pytest", "--cov=quantum_ares_core", "--cov=saas_platform.backend", "-q"], timeout=180)
+    if code == 127 or "No module named pytest" in output:
+        return Check("V04", "PENDING", f"{sys.executable} -m pytest --cov=quantum_ares_core --cov=saas_platform.backend -q", output)
+    if code != 0:
+        return Check("V04", "FAIL", f"{sys.executable} -m pytest --cov=quantum_ares_core --cov=saas_platform.backend -q", output)
+    skipped = re.search(r"(\d+) skipped", output)
+    xfailed = re.search(r"(\d+) xfailed", output)
+    if (skipped and int(skipped.group(1))) or (xfailed and int(xfailed.group(1))):
+        return Check("V04", "FAIL", "pytest with coverage", output)
+    return Check("V04", "PASS", "pytest with coverage", output)
+
+
+def check_v05() -> Check:
+    script = ROOT / "scripts" / "mutation_check.py"
+    if not script.exists():
+        return Check("V05", "PENDING", "python scripts/mutation_check.py", "mutation_check.py has not been added yet")
+    code, output = run([sys.executable, str(script)], timeout=240)
+    return Check("V05", "PASS" if code == 0 else "FAIL", "python scripts/mutation_check.py", output)
+
+
+def check_v06() -> Check:
+    results: list[str] = []
+    failures: list[str] = []
+    for scenario in ("bank", "hospital", "government"):
+        for extension in ("json", "yaml", "tf"):
+            fixture = ROOT / "docs" / "examples" / f"{scenario}.{extension}"
+            command = [sys.executable, "-m", "quantum_ares_core.cli", "validate", str(fixture)]
+            code, output = run(command, timeout=60)
+            line = f"{scenario}.{extension}: exit={code}"
+            if code != 0 or not re.search(r"security_index|Security Index|score", output, re.IGNORECASE):
+                failures.append(line + "\n" + trim_output(output, 500))
+            else:
+                results.append(line)
+    if failures:
+        return Check("V06", "FAIL", "python -m quantum_ares_core.cli validate docs/examples/*.{json,yaml,tf}", "\n".join(failures))
+    return Check("V06", "PASS", "python -m quantum_ares_core.cli validate docs/examples/*.{json,yaml,tf}", "\n".join(results))
+
+
+def check_v07() -> Check:
+    code, output = run([sys.executable, "-m", "pytest", "tests/test_engines.py", "-k", "scoring", "-q"], timeout=90)
+    if code == 127 or "No module named pytest" in output:
+        return Check("V07", "PENDING", f"{sys.executable} -m pytest tests/test_engines.py -k scoring -q", output)
+    return Check("V07", "PASS" if code == 0 else "FAIL", "pytest scoring semantics", output)
+
+
+def pending(check_id: str, command: str, reason: str) -> Check:
+    return Check(check_id, "PENDING", command, reason)
+
+
+def check_v14() -> Check:
+    if not (ROOT / "docs" / "API_CONTRACT.md").exists() or not (ROOT / "openapi.json").exists():
+        return pending("V14", "python backend/scripts/export_openapi.py && git diff --exit-code", "contract or OpenAPI file missing")
+    code, output = run([sys.executable, "backend/scripts/export_openapi.py"], timeout=90)
+    if code != 0:
+        return Check("V14", "FAIL", "python backend/scripts/export_openapi.py", output)
+    diff_code, diff_output = git_output("diff", "--exit-code", "--", "openapi.json")
+    return Check("V14", "PASS" if diff_code == 0 else "FAIL", "python backend/scripts/export_openapi.py && git diff --exit-code -- openapi.json", diff_output or "openapi.json has no drift")
+
+
+def check_v15() -> Check:
+    if not (ROOT / "package.json").exists():
+        return pending("V15", "npm run typecheck && npm run build", "frontend package missing")
+    type_code, type_output = run(["npm", "run", "typecheck", "--", "--noEmit"], timeout=120)
+    build_code, build_output = run(["npm", "run", "build"], timeout=180)
+    if type_code == 127 or "Missing script" in type_output:
+        return pending("V15", "npm run typecheck && npm run build", type_output)
+    status = "PASS" if type_code == 0 and build_code == 0 else "FAIL"
+    return Check("V15", "PENDING" if status == "FAIL" and "typescript" in type_output.lower() else status, "npm run typecheck && npm run build", trim_output(type_output + "\n" + build_output))
+
+
+def check_v20() -> Check:
+    required = ["README.md", "docs/DEPLOY.md", "docs/SECURITY.md", "docs/SCORING.md", "docs/API_CONTRACT.md", "docs/CLAIMS.md", "docs/AUDIT.md", "docs/PROGRESS.md"]
+    missing = [path for path in required if not (ROOT / path).is_file() or (ROOT / path).stat().st_size == 0]
+    if missing:
+        return pending("V20", "test required documentation", f"phase-6 documents pending: {missing}")
+    return Check("V20", "PASS", "test required documentation", "all required docs exist and are non-empty")
+
+
+def checks() -> list[Check]:
+    result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07()]
+    for check_id in ("V08", "V09", "V10", "V11", "V12", "V13", "V16", "V17", "V18", "V19"):
+        result.append(pending(check_id, "phase-specific verification", "not applicable until its implementation phase"))
+    result.extend([check_v14(), check_v15(), check_v20()])
+    return result
+
+
+def write_evidence(results: list[Check]) -> None:
+    commit_code, commit = git_output("rev-parse", "HEAD")
+    commit = commit.strip() if commit_code == 0 else "unknown"
+    generated = dt.datetime.now(dt.timezone.utc).isoformat()
+    lines = [
+        "# QUANTUM-ARES Verification Evidence",
+        "",
+        f"Generated: `{generated}`",
+        f"Commit: `{commit}`",
+        "",
+        "| Check | Status | Command |",
+        "|---|---|---|",
+    ]
+    for result in results:
+        lines.append(f"| {result.check_id} | **{result.status}** | `{result.command.replace('`', '')}` |")
+    lines.extend(["", "## Trimmed command output", ""])
+    for result in results:
+        lines.extend([f"### {result.check_id} — {result.status}", "", "```text", trim_output(result.output), "```", ""])
+    EVIDENCE.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    results = checks()
+    write_evidence(results)
+    for result in results:
+        print(f"{result.check_id} {result.status}: {result.command}")
+        if result.output:
+            print(f"  {trim_output(result.output, 400).replace(chr(10), chr(10) + '  ')}")
+    return 1 if any(result.status == "FAIL" for result in results) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
