@@ -6,7 +6,9 @@ import { ScoreDashboard } from './ScoreDashboard';
 import { ViolationPanel } from './ViolationPanel';
 import { QuantumPanel } from './QuantumPanel';
 import { ChatInterface } from './ChatInterface';
+import { AutoFixPanel } from './AutoFixPanel';
 import { useGraphContext } from '../../hooks/useGraphContext';
+import api from '../../../lib/api';
 
 const INNER_TABS = [
   { id: 'graph3d', label: '⬡ 3D Graph' },
@@ -14,6 +16,7 @@ const INNER_TABS = [
   { id: 'score', label: 'Score' },
   { id: 'violations', label: 'Violations' },
   { id: 'quantum', label: 'Quantum Risk' },
+  { id: 'autofix', label: 'AutoFix' },
   { id: 'chat', label: 'AI Chat' },
 ];
 
@@ -30,7 +33,8 @@ interface ValidationResultsProps { sessionName?: string; }
 
 export function ValidationResults({ sessionName: propName }: ValidationResultsProps) {
   const [activeTab, setActiveTab] = useState('graph3d');
-  const { sessionName, sessionId, scores, nodes, violations, metadata } = useGraphContext();
+  const [reportLoading, setReportLoading] = useState(false);
+  const { sessionName, sessionId, scores, nodes, violations } = useGraphContext();
 
   const totalScore = Math.round(scores.zeroTrust * 0.35 + (100 - scores.quantumVuln) * 0.2 + scores.attackPath * 0.25 + scores.supplyChain * 0.1 + scores.compliance * 0.1);
 
@@ -69,7 +73,22 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
         </div>
 
         <button
-          onClick={() => window.open(`${import.meta.env.VITE_API_URL}/api/reports/${metadata.report_id}/download`, '_blank')}
+          onClick={async () => {
+            if (!sessionId || reportLoading) return;
+            setReportLoading(true);
+            try {
+              const report = await api.post('/reports', { session_id: sessionId });
+              const blob = await api.download(`/reports/${report.data.report_id}/download`);
+              const url = URL.createObjectURL(blob);
+              const anchor = document.createElement('a');
+              anchor.href = url;
+              anchor.download = `quantum-ares-${sessionId}.pdf`;
+              anchor.click();
+              URL.revokeObjectURL(url);
+            } finally {
+              setReportLoading(false);
+            }
+          }}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '10px 18px', borderRadius: 8,
@@ -78,11 +97,11 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
             fontFamily: "'Syne', sans-serif", fontSize: 13, fontWeight: 700,
             transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(10,22,40,0.2)',
           }}
-          disabled={!metadata.report_id}
+          disabled={!sessionId || reportLoading}
           onMouseEnter={(e) => (e.currentTarget.style.background = '#1a3560')}
           onMouseLeave={(e) => (e.currentTarget.style.background = C.navy)}
         >
-          <Download size={14} /> Download Report
+          <Download size={14} /> {reportLoading ? 'Generating…' : 'Download Report'}
         </button>
       </div>
 
@@ -121,6 +140,7 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
         {activeTab === 'score' && <ScoreDashboard />}
         {activeTab === 'violations' && <ViolationPanel />}
         {activeTab === 'quantum' && <QuantumPanel />}
+        {activeTab === 'autofix' && <AutoFixPanel />}
         {activeTab === 'chat' && <ChatInterface sessionId={sessionId || ''} />}
       </div>
     </div>
