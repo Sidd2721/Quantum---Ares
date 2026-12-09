@@ -203,6 +203,39 @@ def pending(check_id: str, command: str, reason: str) -> Check:
     return Check(check_id, "PENDING", command, reason)
 
 
+def pytest_gate(check_id: str, target: str, label: str, timeout: int = 120) -> Check:
+    command = [sys.executable, "-m", "pytest", *target.split(), "-q"]
+    code, output = run(command, timeout=timeout)
+    rendered = f"{sys.executable} -m pytest {' '.join(target.split())} -q"
+    if code == 127 or "No module named pytest" in output:
+        return pending(check_id, rendered, output)
+    return Check(check_id, "PASS" if code == 0 else "FAIL", label, output)
+
+
+def check_v08() -> Check:
+    return pytest_gate("V08", "tests/test_backend.py", "auth, tenancy, upload, what-if, report and advisory gates")
+
+
+def check_v09() -> Check:
+    return pytest_gate("V09", "tests/test_security_gates.py -k contract", "contract, input bounds, CORS and error-envelope gates")
+
+
+def check_v10() -> Check:
+    return pytest_gate("V10", "tests/test_security_gates.py -k refresh", "refresh-token tamper and expiry gates")
+
+
+def check_v11() -> Check:
+    return pytest_gate("V11", "tests/test_security_gates.py -k report", "RSA signing, verification and anchor-status gates")
+
+
+def check_v12() -> Check:
+    return pytest_gate("V12", "tests/test_security_gates.py -k rate", "login rate-limit gate")
+
+
+def check_v13() -> Check:
+    return pytest_gate("V13", "tests/test_security_gates.py -k production", "production secret configuration gate")
+
+
 def check_v14() -> Check:
     if not (ROOT / "docs" / "API_CONTRACT.md").exists() or not (ROOT / "openapi.json").exists():
         return pending("V14", "python backend/scripts/export_openapi.py && git diff --exit-code", "contract or OpenAPI file missing")
@@ -220,8 +253,49 @@ def check_v15() -> Check:
     build_code, build_output = run(["npm", "run", "build"], timeout=180)
     if type_code == 127 or "Missing script" in type_output:
         return pending("V15", "npm run typecheck && npm run build", type_output)
-    status = "PASS" if type_code == 0 and build_code == 0 else "FAIL"
+    forbidden_deps = ["@mui/material", "@mui/icons-material", "@emotion/react", "@emotion/styled", "prisma", "@types/express", "@types/cors"]
+    package_text = (ROOT / "package.json").read_text(encoding="utf-8")
+    dependency_hits = [name for name in forbidden_deps if f'"{name}"' in package_text]
+    status = "PASS" if type_code == 0 and build_code == 0 and not dependency_hits else "FAIL"
+    if dependency_hits:
+        build_output += f"\nUnused dependencies still declared: {dependency_hits}"
     return Check("V15", "PENDING" if status == "FAIL" and "typescript" in type_output.lower() else status, "npm run typecheck && npm run build", trim_output(type_output + "\n" + build_output))
+
+
+def check_v16() -> Check:
+    if not (ROOT / "playwright.config.ts").exists() or not (ROOT / "tests" / "e2e").exists():
+        return pending("V16", "npm run test:e2e", "Playwright suite is not present")
+    if os.getenv("RUN_E2E", "false").lower() not in {"1", "true", "yes"}:
+        return pending("V16", "RUN_E2E=true npm run test:e2e", "requires running backend/frontend and an installed browser")
+    code, output = run(["npm", "run", "test:e2e"], timeout=180)
+    return Check("V16", "PASS" if code == 0 else "FAIL", "RUN_E2E=true npm run test:e2e", output)
+
+
+def check_v17() -> Check:
+    if not (ROOT / "docker-compose.yml").exists():
+        return pending("V17", "docker compose config", "docker-compose.yml is missing")
+    code, output = run(["docker", "compose", "config"], timeout=60)
+    if code == 127:
+        return pending("V17", "docker compose config", output)
+    return Check("V17", "PASS" if code == 0 else "FAIL", "docker compose config", output)
+
+
+def check_v18() -> Check:
+    if os.getenv("RUN_SMOKE", "false").lower() not in {"1", "true", "yes"}:
+        return pending("V18", "scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>", "requires running services; set RUN_SMOKE=true to execute")
+    bash_code, _ = run(["bash", "--version"], timeout=10)
+    if bash_code == 127:
+        return pending("V18", "bash scripts/smoke.sh http://127.0.0.1:8000 http://127.0.0.1:5173", "bash is unavailable")
+    code, output = run(["bash", str(ROOT / "scripts" / "smoke.sh"), os.getenv("SMOKE_API_URL", "http://127.0.0.1:8000"), os.getenv("SMOKE_FRONTEND_URL", "http://127.0.0.1:5173")], timeout=120)
+    return Check("V18", "PASS" if code == 0 else "FAIL", "bash scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>", output)
+
+
+def check_v19() -> Check:
+    script = ROOT / "scripts" / "measure_claims.py"
+    if not script.exists():
+        return pending("V19", "python scripts/measure_claims.py", "claims measurement script is missing")
+    code, output = run([sys.executable, str(script)], timeout=300)
+    return Check("V19", "PASS" if code == 0 else "FAIL", "python scripts/measure_claims.py", output)
 
 
 def check_v20() -> Check:
@@ -233,9 +307,8 @@ def check_v20() -> Check:
 
 
 def checks() -> list[Check]:
-    result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07()]
-    for check_id in ("V08", "V09", "V10", "V11", "V12", "V13", "V16", "V17", "V18", "V19"):
-        result.append(pending(check_id, "phase-specific verification", "not applicable until its implementation phase"))
+    result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
+    result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
     result.extend([check_v14(), check_v15(), check_v20()])
     return result
 
