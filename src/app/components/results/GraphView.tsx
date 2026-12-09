@@ -552,6 +552,7 @@ export function GraphView() {
 
       {/* Graph canvas */}
       <div
+        data-testid="graph-canvas"
         ref={cyRef}
         style={{
           flex: 1,

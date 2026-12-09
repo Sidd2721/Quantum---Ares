@@ -47,17 +47,24 @@ export function GraphProvider({ children }: { children: React.ReactNode }) {
             setState({
                 sessionId: id,
                 sessionName: data.name || 'Validation Session',
-                nodes: data.graph?.nodes || [],
-                edges: data.graph?.edges || [],
+                nodes: (data.graph?.nodes || []).map((node: any) => ({ ...node, label: node.label || node.name, cvss: node.cvss_live || 0 })),
+                edges: (data.graph?.edges || []).map((edge: any) => ({
+                    ...edge,
+                    source: edge.source || edge.source_id,
+                    target: edge.target || edge.target_id,
+                    attackPath: (data.attack_paths || []).some((attack: any) =>
+                        attack.path?.includes(edge.source || edge.source_id) && attack.path?.includes(edge.target || edge.target_id)
+                    ),
+                })),
                 violations: data.violations || [],
                 violationDetails: data.violations?.map((v: any) => ({
                     id: v.rule_id,
                     severity: v.severity,
-                    mitreId: v.mitre_id || '—',
+                    mitreId: v.mitre_technique_id || v.mitre_id || '—',
                     mitreName: v.mitre_name || '—',
-                    node: v.node_id,
+                    node: v.node_id || v.affected_node_ids?.[0],
                     engine: v.engine,
-                    remediation: v.remediation
+                    remediation: v.remediation_steps || v.remediation
                 })) || [],
                 qviDetails: data.qvi_results?.map((q: any) => ({
                     node: q.node_id,

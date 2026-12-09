@@ -8,13 +8,10 @@
     "dev:backend": "py -m uvicorn saas_platform.backend.main:app --reload",
     "dev": "concurrently -n \"frontend,backend\" -c \"blue,green\" \"npm run dev:frontend\" \"npm run dev:backend\"",
     "typecheck": "tsc --noEmit",
-    "build": "vite build"
+    "build": "vite build",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@emotion/react": "11.14.0",
-    "@emotion/styled": "11.14.1",
-    "@mui/icons-material": "7.3.5",
-    "@mui/material": "7.3.5",
     "@popperjs/core": "2.11.8",
     "@radix-ui/react-accordion": "1.2.3",
     "@radix-ui/react-alert-dialog": "1.1.6",
@@ -43,6 +40,7 @@
     "@radix-ui/react-toggle-group": "1.1.2",
     "@radix-ui/react-tooltip": "1.1.8",
     "@types/cytoscape": "^3.31.0",
+    "@types/node": "^22.10.0",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
     "class-variance-authority": "0.7.1",
@@ -52,7 +50,6 @@
     "date-fns": "3.6.0",
     "embla-carousel-react": "8.6.0",
     "input-otp": "1.4.2",
-    "jspdf": "^4.2.0",
     "lucide-react": "0.487.0",
     "motion": "12.23.24",
     "next-themes": "0.4.6",
@@ -75,17 +72,15 @@
     "vaul": "1.1.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "4.1.12",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
     "@types/three": "^0.183.1",
     "@vitejs/plugin-react": "4.7.0",
     "concurrently": "^9.2.1",
-    "prisma": "^7.4.2",
     "serve": "^14.2.6",
     "tailwindcss": "4.1.12",
-    "typescript": "5.6.3",
     "tsx": "^4.21.0",
+    "typescript": "5.6.3",
     "vite": "6.3.5"
   },
   "pnpm": {

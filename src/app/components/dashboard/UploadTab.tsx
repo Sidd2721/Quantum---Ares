@@ -24,9 +24,9 @@ const ENGINES = [
 ];
 
 const DEMO_SCENARIOS = [
-  { emoji: '🏦', label: 'Load Bank Demo', name: 'demo_bank.json' },
-  { emoji: '🏥', label: 'Load Hospital Demo', name: 'demo_hospital.json' },
-  { emoji: '🏛️', label: 'Load Government Demo', name: 'demo_govt.json' },
+  { emoji: '🏦', label: 'Load Bank Demo', name: 'bank.json' },
+  { emoji: '🏥', label: 'Load Hospital Demo', name: 'hospital.json' },
+  { emoji: '🏛️', label: 'Load Government Demo', name: 'government.json' },
 ];
 
 type Stage = 'idle' | 'processing' | 'done';
