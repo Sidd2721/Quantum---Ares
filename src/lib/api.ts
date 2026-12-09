@@ -77,6 +77,13 @@ async function apiFetch(endpoint: string, options: RequestOptions = {}): Promise
     }
 }
 
+async function apiDownload(endpoint: string): Promise<Blob> {
+    const token = localStorage.getItem('accessToken');
+    const response = await fetch(`${BASE_URL}${endpoint}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!response.ok) throw new Error(`Download failed (${response.status})`);
+    return response.blob();
+}
+
 const api = {
     get: (url: string, options?: RequestOptions) => apiFetch(url, { ...options, method: 'GET' }),
     post: (url: string, body?: any, options?: RequestOptions) => {
@@ -96,6 +103,7 @@ const api = {
         });
     },
     delete: (url: string, options?: RequestOptions) => apiFetch(url, { ...options, method: 'DELETE' }),
+    download: apiDownload,
     defaults: { baseURL: BASE_URL }
 };
 

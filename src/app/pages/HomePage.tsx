@@ -25,8 +25,8 @@ const FEATURES = [
   },
   {
     icon: FileCheck,
-    title: 'Blockchain Reports',
-    desc: 'Tamper-proof, verifiable evidence anchored on-chain for auditors and regulators.',
+    title: 'Signed Reports',
+    desc: 'RSA-signed, hash-verifiable evidence for auditors and regulators; optional anchoring is explicit.',
   },
 ];
 
@@ -34,7 +34,7 @@ const STEPS = [
   { num: '01', icon: Upload, title: 'Upload', desc: 'Drop your infrastructure file (JSON, YAML, Terraform)' },
   { num: '02', icon: GitBranch, title: 'Graph', desc: 'We build a live topology graph of your entire system' },
   { num: '03', icon: BarChart3, title: 'Score', desc: '5 engines score your design. Zero-Trust, Quantum, Supply Chain, Compliance, Attack Path.' },
-  { num: '04', icon: FileText, title: 'Report', desc: 'Get a blockchain-anchored PDF report your CISO can show regulators.' },
+  { num: '04', icon: FileText, title: 'Report', desc: 'Get a signed, verifiable PDF report your CISO can show regulators.' },
 ];
 
 const INDIA_STATS = [
@@ -476,7 +476,7 @@ export function HomePage() {
           </div>
 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            {['100+ MITRE Rules', '5 Validation Engines', 'Blockchain Anchored'].map((s) => (
+            {['20 Zero-Trust Rules', '5 Validation Engines', 'RSA-Signed Reports'].map((s) => (
               <div key={s} className="stat-pill">
                 <span style={{ color: C.blue, fontSize: 16 }}>●</span>
                 {s}
