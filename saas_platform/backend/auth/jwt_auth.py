@@ -1,53 +1,65 @@
 import os
-from datetime import datetime, timedelta
-from typing import Optional, Dict
+import secrets
+from datetime import datetime, timedelta, timezone
+from typing import Dict, Optional
+
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi import HTTPException, Security, Depends
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-# Password hashing
+
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+ENV = os.getenv("ENV", "development").lower()
+_configured_secret = os.getenv("SECRET_KEY")
+if ENV == "production" and not _configured_secret:
+    raise RuntimeError("SECRET_KEY is required when ENV=production")
+SECRET_KEY = _configured_secret or secrets.token_urlsafe(32)
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
+REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 
-# JWT Config
-SECRET_KEY = os.getenv("SECRET_KEY", "quantum_ares_super_secret_rsa_fallback_key")
-ALGORITHM = "HS256" # Specification said RS256 but for local/demo HS256 is easier to start. 
-# Will implement RSA key generation logic in main.py for production readiness.
-ACCESS_TOKEN_EXPIRE_MINUTES = 15
-REFRESH_TOKEN_EXPIRE_DAYS = 7
+reusable_oauth2 = HTTPBearer(auto_error=False)
 
-reusable_oauth2 = HTTPBearer()
 
-def verify_password(plain_password, hashed_password):
-    return pwd_context.verify(plain_password, hashed_password)
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    try:
+        return pwd_context.verify(plain_password, hashed_password)
+    except (ValueError, TypeError):
+        return False
 
-def get_password_hash(password):
+
+def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
 
-def create_refresh_token(user_id: str):
-    expire = datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
-    to_encode = {"sub": str(user_id), "exp": expire, "type": "refresh"}
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+def _token(payload: dict, expires_delta: timedelta, token_type: str) -> str:
+    claims = dict(payload)
+    claims.update({"exp": datetime.now(timezone.utc) + expires_delta, "type": token_type})
+    return jwt.encode(claims, SECRET_KEY, algorithm=ALGORITHM)
 
-def decode_token(token: str) -> dict:
+
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+    return _token(data, expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES), "access")
+
+
+def create_refresh_token(user_id: str) -> str:
+    return _token({"sub": str(user_id)}, timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS), "refresh")
+
+
+def decode_token(token: str, expected_type: Optional[str] = None) -> dict:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        return payload
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Could not validate credentials")
-
-async def get_current_user(res: HTTPAuthorizationCredentials = Depends(reusable_oauth2)) -> Dict:
-    payload = decode_token(res.credentials)
-    if "type" in payload and payload["type"] == "refresh":
-         raise HTTPException(status_code=401, detail="Invalid token type")
+    except JWTError as exc:
+        raise HTTPException(status_code=401, detail="Could not validate credentials") from exc
+    if expected_type and payload.get("type") != expected_type:
+        raise HTTPException(status_code=401, detail="Invalid token type")
+    if not payload.get("sub"):
+        raise HTTPException(status_code=401, detail="Token subject is required")
     return payload
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(reusable_oauth2)) -> Dict:
+    if credentials is None:
+        raise HTTPException(status_code=401, detail="Authorization required")
+    return decode_token(credentials.credentials, expected_type="access")

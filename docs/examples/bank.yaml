@@ -1,0 +1,92 @@
+nodes:
+  - id: fw-ext
+    name: External Firewall
+    type: firewall
+    zone: PUBLIC
+    encryption_type: TLS-1.3
+    data_sensitivity: LOW
+    iam_roles: []
+    ports: [443]
+    container_image: null
+    retention_years: 1
+  - id: lb-web
+    name: Web Load Balancer
+    type: load_balancer
+    zone: DMZ
+    encryption_type: RSA-2048
+    data_sensitivity: MEDIUM
+    iam_roles: []
+    ports: [443, 80]
+    container_image: null
+    retention_years: 2
+  - id: web-main
+    name: Online Banking Portal
+    type: api
+    zone: DMZ
+    encryption_type: RSA-2048
+    data_sensitivity: HIGH
+    iam_roles: [web-portal-role]
+    ports: [443]
+    container_image: nginx:1.20.1
+    retention_years: 5
+  - id: app-core
+    name: Core Banking App
+    type: server
+    zone: PRIVATE
+    encryption_type: ECC
+    data_sensitivity: HIGH
+    iam_roles: [bank-app-role]
+    ports: [8080]
+    container_image: null
+    retention_years: 7
+  - id: db-prod
+    name: High-Value Transaction DB
+    type: database
+    zone: PRIVATE
+    encryption_type: RSA-2048
+    data_sensitivity: CRITICAL
+    iam_roles: [db-admin-role]
+    ports: [5432]
+    container_image: null
+    retention_years: 10
+  - id: cache-redis
+    name: Session Cache
+    type: cache
+    zone: PRIVATE
+    encryption_type: NONE
+    data_sensitivity: HIGH
+    iam_roles: []
+    ports: [6379]
+    container_image: redis:6.2.0
+    retention_years: 1
+edges:
+  - source_id: fw-ext
+    target_id: lb-web
+    protocol: HTTPS
+    port: 443
+    auth_required: false
+    trust_level: UNTRUSTED
+  - source_id: lb-web
+    target_id: web-main
+    protocol: HTTPS
+    port: 443
+    auth_required: false
+    trust_level: LOW
+  - source_id: web-main
+    target_id: app-core
+    protocol: HTTP
+    port: 8080
+    auth_required: false
+    trust_level: LOW
+  - source_id: app-core
+    target_id: db-prod
+    protocol: TCP
+    port: 5432
+    auth_required: true
+    trust_level: MEDIUM
+  - source_id: app-core
+    target_id: cache-redis
+    protocol: TCP
+    port: 6379
+    auth_required: false
+    trust_level: LOW

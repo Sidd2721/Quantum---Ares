@@ -6,13 +6,17 @@ import { OverviewTab } from './components/dashboard/OverviewTab';
 import { HistoryTab } from './components/dashboard/HistoryTab';
 import { UploadTab } from './components/dashboard/UploadTab';
 import { ReportsTab } from './components/dashboard/ReportsTab';
+import { useAuth } from './hooks/useAuth';
 
 /**
  * Protected layout — redirects to /login if no authenticated user found in localStorage.
  */
 function ProtectedLayout() {
-  const stored = localStorage.getItem('user');
-  if (!stored) {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) {
+    return <div style={{ padding: 32 }}>Checking session…</div>;
+  }
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
   return <Outlet />;

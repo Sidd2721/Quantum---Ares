@@ -1,6 +1,6 @@
 import hashlib
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib import colors
@@ -25,7 +25,7 @@ class ReportEngine:
         p.drawCentredString(w/2, h - 100, "QUANTUM-ARES Security Assessment Report")
         
         p.setFont("Helvetica", 12)
-        p.drawCentredString(w/2, h - 140, f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        p.drawCentredString(w/2, h - 140, f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
         p.drawCentredString(w/2, h - 160, f"Session ID: {session_id}")
         
         # Score Circle
@@ -56,6 +56,9 @@ class ReportEngine:
         p.drawString(50, y - 20, "Security Index Breakdown:")
         p.setFont("Helvetica", 10)
         p.drawString(70, y - 40, "Weighted average of Zero-Trust (35%), Quantum (20%), Attack Path (25%), Supply Chain (10%), Compliance (10%)")
+        p.drawString(70, y - 60, f"SHA-256: {graph_metadata.get('sha256', 'not available')}")
+        p.drawString(70, y - 80, f"Signature: {graph_metadata.get('signature_status', 'RSA-2048')}")
+        p.drawString(70, y - 100, f"Anchor status: {graph_metadata.get('anchor_status', 'not_anchored')}")
         
         p.showPage()
         p.save()

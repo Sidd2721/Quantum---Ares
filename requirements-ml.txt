@@ -1,0 +1,4 @@
+# Optional ML dependencies for Tier 2 Semantic Advisory (ENABLE_ML=true)
+sentence-transformers>=3.4.1
+chromadb>=0.6.3
+torch>=2.5.0

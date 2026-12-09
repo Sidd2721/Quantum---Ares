@@ -13,6 +13,14 @@ __pycache__/
 *.so
 .Python
 env/
+.venv/
+.venv*/
+venv/
+*.db*
+*.coverage
+token.json
+*.pdf
+chroma_db/
 build/
 develop-eggs/
 dist/
@@ -32,3 +40,7 @@ MANIFEST
 
 # VS Code
 .vscode/
+.vercel
+.env*
+.coverage
+test-results/
