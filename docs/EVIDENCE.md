@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-09T21:24:23.920464+00:00`
-Commit: `a71af309c161ac4aee93c8a27bd9b4ea53e4137f`
+Generated: `2026-12-09T21:59:24.354724+00:00`
+Commit: `6afd74ed48d1f4d2c63a7e774c53e0bbd4a704be`
 
 | Check | Status | Command |
 |---|---|---|
@@ -12,16 +12,16 @@ Commit: `a71af309c161ac4aee93c8a27bd9b4ea53e4137f`
 | V05 | **PASS** | `python scripts/mutation_check.py` |
 | V06 | **PASS** | `python -m quantum_ares_core.cli validate docs/examples/*.{json,yaml,tf}` |
 | V07 | **PASS** | `pytest scoring semantics` |
-| V08 | **PENDING** | `phase-specific verification` |
-| V09 | **PENDING** | `phase-specific verification` |
-| V10 | **PENDING** | `phase-specific verification` |
-| V11 | **PENDING** | `phase-specific verification` |
-| V12 | **PENDING** | `phase-specific verification` |
-| V13 | **PENDING** | `phase-specific verification` |
-| V16 | **PENDING** | `phase-specific verification` |
-| V17 | **PENDING** | `phase-specific verification` |
-| V18 | **PENDING** | `phase-specific verification` |
-| V19 | **PENDING** | `phase-specific verification` |
+| V08 | **PASS** | `auth, tenancy, upload, what-if, report and advisory gates` |
+| V09 | **PASS** | `contract, input bounds, CORS and error-envelope gates` |
+| V10 | **PASS** | `refresh-token tamper and expiry gates` |
+| V11 | **PASS** | `RSA signing, verification and anchor-status gates` |
+| V12 | **PASS** | `login rate-limit gate` |
+| V13 | **PASS** | `production secret configuration gate` |
+| V16 | **PASS** | `RUN_E2E=true npm run test:e2e` |
+| V17 | **PASS** | `docker compose config` |
+| V18 | **PENDING** | `scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>` |
+| V19 | **PASS** | `python scripts/measure_claims.py` |
 | V14 | **PASS** | `python backend/scripts/export_openapi.py && git diff --exit-code -- openapi.json` |
 | V15 | **PASS** | `npm run typecheck && npm run build` |
 | V20 | **PASS** | `test required documentation` |
@@ -49,7 +49,7 @@ no banned patterns found
 ### V04 — PASS
 
 ```text
-............................                                             [100%]
+................................                                         [100%]
 ============================== warnings summary ===============================
 .venv311\Lib\site-packages\starlette\testclient.py:36
   C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
@@ -90,7 +90,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 27 passed, 2 warnings in 6.13s
+1 failed, 31 passed, 2 warnings in 7.48s
 scoring weight: CAUGHT
 stead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -102,7 +102,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 27 passed, 2 warnings in 5.39s
+1 failed, 31 passed, 2 warnings in 7.58s
 attack-path condition: CAUGHT
 :716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.me
 ...[trimmed]
@@ -126,67 +126,210 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 0.92s
+1 passed, 13 deselected in 0.93s
 ```
 
-### V08 — PENDING
+### V08 — PASS
 
 ```text
-not applicable until its implementation phase
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_advisory
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 2 warnings in 3.25s
 ```
 
-### V09 — PENDING
+### V09 — PASS
 
 ```text
-not applicable until its implementation phase
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_security_gates.py::test_contract_endpoints_and_cors
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 deselected, 2 warnings in 3.11s
 ```
 
-### V10 — PENDING
+### V10 — PASS
 
 ```text
-not applicable until its implementation phase
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 deselected, 2 warnings in 3.09s
 ```
 
-### V11 — PENDING
+### V11 — PASS
 
 ```text
-not applicable until its implementation phase
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 deselected, 2 warnings in 3.18s
 ```
 
-### V12 — PENDING
+### V12 — PASS
 
 ```text
-not applicable until its implementation phase
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_security_gates.py::test_login_rate_limit_is_enforced
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 deselected, 2 warnings in 3.06s
 ```
 
-### V13 — PENDING
+### V13 — PASS
 
 ```text
-not applicable until its implementation phase
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 deselected, 1 warning in 3.79s
 ```
 
-### V16 — PENDING
+### V16 — PASS
 
 ```text
-not applicable until its implementation phase
+> @quantum/ares-dashboard@0.0.1 test:e2e
+> playwright test
+
+
+Running 1 test using 1 worker
+
+(node:10216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] tests\e2e\quantum-ares.spec.ts:3:1 â€º bank demo renders graph, score, AutoFix delta and signed PDF download
+  1 passed (7.1s)
 ```
 
-### V17 — PENDING
+### V17 — PASS
 
 ```text
-not applicable until its implementation phase
+name: quantum_ares
+services:
+  backend:
+    build:
+      context: C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    environment:
+      CORS_ORIGINS: http://localhost
+      DATABASE_URL: postgresql://quantum_ares:quantum_ares_local_only@db:5432/quantum_ares
+      ENABLE_ML: "false"
+      ENV: production
+      SECRET_KEY: local-compose-only-change-me
+      SEED_DEMO: "true"
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 8000
+        published: "8000"
+        protocol: tcp
+  db:
+    environment:
+      POSTGRES_DB: quantum_ares
+      POSTGRES_PASSWORD: quantum_ares_local_only
+      POSTGRES_USER: quantum_ares
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U quantum_ares -d quantum_ares
+      timeout: 5s
+      interval: 5s
+      retries: 12
+    image: postgres:16-alpine
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: quantum_ares_pg
+        target: /var/lib/postgresql/data
+        volume: {}
+  frontend:
+    build:
+      context: C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares
+      dockerfile: frontend.Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000
+    depends_on:
+      backend:
+        condition: service_started
+        required: true
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 80
+        published: "80"
+        protocol: tcp
+networks:
+  default:
+    name: quantum_ares_default
+volumes:
+  quantum_ares_pg:
+    name: quantum_ares_quantum_ares_pg
 ```
 
 ### V18 — PENDING
 
 ```text
-not applicable until its implementation phase
+requires running services; set RUN_SMOKE=true to execute
 ```
 
-### V19 — PENDING
+### V19 — PASS
 
 ```text
-not applicable until its implementation phase
+WARNING: Node count > 5000. Flagging for Neo4j routing.
+CLAIMS_MEASURED
+rules=20 templates=10 coverage=86% fixtures=9
+benchmark_1000=2.231s peak=1MiB
+benchmark_5000=11.731s peak=5MiB
+benchmark_10000=24.180s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -207,24 +350,16 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:11816) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:7972) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
-âœ“ 2503 modules transformed.
+âœ“ 2256 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                              0.45 kB â”‚ gzip:   0.30 kB
-dist/assets/index-nTU0ErZF.css              89.56 kB â”‚ gzip:  14.48 kB
-dist/assets/purify.es-CFh60W_8.js           22.77 kB â”‚ gzip:   8.79 kB
-dist/assets/index.es-Bgn5vDU7.js           159.38 kB â”‚ gzip:  53.43 kB
-dist/assets/html2canvas.esm-QH1iLAAe.js    202.38 kB â”‚ gzip:  48.04 kB
-dist/assets/index-Bx4Cbh7l.js            2,210.88 kB â”‚ gzip: 641.73 kB
-
-(!) Some chunks are larger than 2000 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-âœ“ built in 18.19s
+dist/index.html                     0.45 kB â”‚ gzip:   0.30 kB
+dist/assets/index-NgpZIa4C.css     89.43 kB â”‚ gzip:  14.44 kB
+dist/assets/index-C6c4ZrFh.js   1,809.12 kB â”‚ gzip: 510.00 kB
+âœ“ built in 11.34s
 ```
 
 ### V20 — PASS
