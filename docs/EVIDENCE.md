@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-11T14:07:27.354191+00:00`
-Commit: `645fcc87b525c91f6f021ff68d6e758345af2009`
+Generated: `2026-12-11T14:34:16.955156+00:00`
+Commit: `099389a5ed19e339013d862784f2833f91a589d2`
 
 | Check | Status | Command |
 |---|---|---|
@@ -28,6 +28,10 @@ Commit: `645fcc87b525c91f6f021ff68d6e758345af2009`
 | V21 | **PASS** | `v1 endpoint contract and organization-isolation gates` |
 | V22 | **PASS** | `v1 upload extension, 10 MiB limit, and rate-limit gates` |
 | V23 | **PASS** | `v1 health/FTS, async status, detail, patches, opinion, and report gates` |
+| V24 | **PASS** | `python scripts/frontend_reliability_check.py` |
+| V25 | **PASS** | `python scripts/frontend_reliability_check.py` |
+| V26 | **PASS** | `python scripts/frontend_reliability_check.py` |
+| V27 | **PASS** | `python scripts/frontend_reliability_check.py` |
 | V33 | **PASS** | `production signing, reaper, proxy, and idempotent-schema gates` |
 
 ## Trimmed command output
@@ -35,10 +39,10 @@ Commit: `645fcc87b525c91f6f021ff68d6e758345af2009`
 ### V01 — PASS
 
 ```text
-7:33PM INF Unknown SCM platform. Use --platform to include links in findings. host=
-7:33PM INF 43 commits scanned.
-7:33PM INF scanned ~1169420 bytes (1.17 MB) in 1.14s
-7:33PM INF no leaks found
+7:59PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+7:59PM INF 44 commits scanned.
+7:59PM INF scanned ~1257143 bytes (1.26 MB) in 1.07s
+7:59PM INF no leaks found
 ```
 
 ### V02 — PASS
@@ -98,7 +102,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 37 passed, 2 warnings in 14.64s
+1 failed, 37 passed, 2 warnings in 15.56s
 scoring weight: CAUGHT
 ated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -110,7 +114,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 37 passed, 2 warnings in 13.67s
+1 failed, 37 passed, 2 warnings in 14.97s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -134,7 +138,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.10s
+1 passed, 13 deselected in 1.03s
 ```
 
 ### V08 — PASS
@@ -151,7 +155,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.99s
+1 passed, 2 warnings in 3.98s
 ```
 
 ### V09 — PASS
@@ -185,7 +189,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.60s
+1 passed, 3 deselected, 2 warnings in 3.70s
 ```
 
 ### V11 — PASS
@@ -202,7 +206,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.57s
+1 passed, 3 deselected, 2 warnings in 3.45s
 ```
 
 ### V12 — PASS
@@ -219,7 +223,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.49s
+1 passed, 3 deselected, 2 warnings in 5.50s
 ```
 
 ### V13 — PASS
@@ -232,7 +236,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 4.08s
+1 passed, 3 deselected, 1 warning in 6.56s
 ```
 
 ### V16 — PENDING
@@ -326,9 +330,9 @@ requires running services; set RUN_SMOKE=true to execute
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=85% fixtures=9
-benchmark_1000=2.835s peak=1MiB
-benchmark_5000=15.053s peak=5MiB
-benchmark_10000=30.427s peak=10MiB
+benchmark_1000=3.585s peak=1MiB
+benchmark_5000=15.521s peak=5MiB
+benchmark_10000=30.169s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -340,6 +344,7 @@ openapi.json has no drift
 ### V15 — PASS
 
 ```text
+
 > @quantum/ares-dashboard@0.0.1 typecheck
 > tsc --noEmit --noEmit
 
@@ -349,16 +354,32 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:6244) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:412) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
-âœ“ 2256 modules transformed.
+âœ“ 2262 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                     0.45 kB â”‚ gzip:   0.30 kB
-dist/assets/index-NgpZIa4C.css     89.43 kB â”‚ gzip:  14.44 kB
-dist/assets/index-C6c4ZrFh.js   1,809.12 kB â”‚ gzip: 510.00 kB
-âœ“ built in 11.28s
+dist/index.html                              0.45 kB â”‚ gzip:   0.30 kB
+dist/assets/index-Dcob3k4d.css              89.46 kB â”‚ gzip:  14.45 kB
+dist/assets/clock-Dmeo2juB.js                0.36 kB â”‚ gzip:   0.28 kB
+dist/assets/eye-CCgHKG-u.js                  0.44 kB â”‚ gzip:   0.31 kB
+dist/assets/zap-BaS6gpQX.js                  0.45 kB â”‚ gzip:   0.32 kB
+dist/assets/download-DJsagFML.js             0.45 kB â”‚ gzip:   0.33 kB
+dist/assets/shield-B1R_lJ8u.js               0.45 kB â”‚ gzip:   0.33 kB
+dist/assets/file-text-DWiYre-B.js            0.52 kB â”‚ gzip:   0.33 kB
+dist/assets/useSessions-Bzuds6UV.js          0.62 kB â”‚ gzip:   0.40 kB
+dist/assets/upload-OYzY_vUJ.js               1.30 kB â”‚ gzip:   0.52 kB
+dist/assets/createLucideIcon-DDk6UOMx.js     1.74 kB â”‚ gzip:   0.73 kB
+dist/assets/ThreeJSHero-DU5R1GJC.js          2.52 kB â”‚ gzip:   1.35 kB
+dist/assets/ReportsTab-Ce2CrzMs.js           2.95 kB â”‚ gzip:   1.32 kB
+dist/assets/HistoryTab-CegBLn6G.js           7.22 kB â”‚ gzip:   2.52 kB
+dist/assets/OverviewTab-7MqcqmlI.js          8.38 kB â”‚ gzip:   2.92 kB
+dist/assets/ThreeDGraph-CAFa1CP7.js          8.41 kB â”‚ gzip:   3.60 kB
+dist/assets/LoginPage-BpKOJIzY.js            9.97 kB â”‚ gzip:   3.56 kB
+dist/assets/UploadTab-DXlVotVS.js           10.28 kB â”‚ gzip:   3.79 kB
+dist/assets/DashboardPage-DctQrzfN.js       10.
+...[trimmed]
 ```
 
 ### V20 — PASS
@@ -381,7 +402,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.83s
+1 passed, 1 deselected, 2 warnings in 4.85s
 ```
 
 ### V22 — PASS
@@ -398,7 +419,7 @@ tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.26s
+1 passed, 1 deselected, 2 warnings in 3.74s
 ```
 
 ### V23 — PASS
@@ -415,7 +436,31 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.70s
+1 passed, 1 deselected, 2 warnings in 4.60s
+```
+
+### V24 — PASS
+
+```text
+V24 PASS frontend reliability contract
+```
+
+### V25 — PASS
+
+```text
+V25 PASS frontend reliability contract
+```
+
+### V26 — PASS
+
+```text
+V26 PASS frontend reliability contract
+```
+
+### V27 — PASS
+
+```text
+V27 PASS initial_js_raw=274.99KB gzip=88.52KB delta_vs_g1=-84.8%
 ```
 
 ### V33 — PASS
@@ -432,5 +477,5 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-4 passed, 2 warnings in 7.57s
+4 passed, 2 warnings in 8.39s
 ```

@@ -125,3 +125,30 @@ can be made. The Vercel frontend URL is now recorded above.
 - Known risks carried forward: npm audit reports 20 vulnerabilities and live
   Render/Neon evidence is still pending. These are scheduled for the hardening
   and deployment gates rather than being represented as complete.
+
+## G3 — Frontend reliability and nine-view state coverage — 2026-12-11
+
+- Added `src/services/api.ts` as the single v1 client: one base URL, bearer
+  headers, 15-second timeout, bounded idempotent-GET backoff, normalized API
+  errors, and a single-refresh 401 path that clears `qa_token` and emits one
+  expiry event instead of looping.
+- Added `auth.service.ts` and `scan.service.ts`; components no longer own API
+  endpoint strings. Auth restores through `/auth/me`, logout clears v1 and
+  legacy storage keys, and protected routes redirect after expiry.
+- Replaced the WebSocket-named hook with `useScanPolling`: 2-second polling,
+  300-attempt explicit timeout, terminal failed/complete states, last useful
+  error retention, abort-on-unmount, and full-detail fetch after completion.
+- Added client-side extension/10 MiB checks, server-error display, an
+  ErrorBoundary, offline banner, 30-second backend health indicator, explicit
+  loading/empty/error states, keyboard labels, and responsive mobile navigation.
+- Added route-level lazy loading plus deferred Cytoscape, Three.js, and the
+  landing hero. Vite reports an initial JS chunk of **281.59 kB raw / 90.90 kB
+  gzip** (the verifier reports 274.99 KiB / 88.52 KiB); G1 baseline was
+  1,809.12 kB raw (−84.4%).
+- Visual check at a 319px viewport initially found 526px document overflow;
+  the responsive hero/navigation fix reduced document width to exactly 319px
+  with overflow **false**.
+- Added the mocked v1 Playwright reliability flow covering pending → running →
+  complete, result views, reports empty state, offline banner, and zero console
+  errors. Result: **2 passed**. Full backend suite remains **38 passed**.
+- V24–V27 frontend reliability/build gates are implemented and pass locally.
