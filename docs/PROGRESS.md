@@ -263,3 +263,18 @@ can be made. The Vercel frontend URL is now recorded above.
   for a safer first contribution. G13 checks V59 and V60 are green.
 - Production build and typecheck pass after the polish pass. Live provider
   deployment remains an explicit pending gate.
+
+## G7 — adversarial input and security hardening — 2026-12-11
+
+- Added trusted proxy IP/CIDR enforcement, bounded parser line count, bounded
+  graph edges, bounded worker execution timeout, sanitized uploaded filenames,
+  and a non-logging credential-like upload guard. The guard rejects AWS access
+  keys, private-key markers, and quoted password/secret/token literals before
+  persistence and never echoes the matched value.
+- Added organization account deletion and tenant scan deletion with derived
+  graph/engine/report/search cleanup, plus a settings UI that requires an
+  explicit confirmation.
+- Added production CSP/HSTS/Permissions headers and the optional-tool security
+  audit runner. The targeted hardening suite passes **7 tests, 2 warnings**.
+- G7 V34–V42 are the recorded controls; optional Bandit, pip-audit, Semgrep,
+  Trivy, and npm audit remain PENDING until installed in the release runner.

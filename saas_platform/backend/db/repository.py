@@ -190,6 +190,26 @@ class Repository:
         database.remove_search_record(session_id)
         return True
 
+    def delete_organisation(self, org_id: str) -> bool:
+        """Delete an organization and all tenant-owned derived records."""
+
+        sessions = self.db.query(Session).filter(Session.org_id == str(org_id)).all()
+        session_ids = [str(item.session_id) for item in sessions]
+        graph_ids = [str(item.graph_id) for item in sessions]
+        if session_ids:
+            self.db.query(Report).filter(Report.org_id == str(org_id)).delete(synchronize_session=False)
+            self.db.query(EngineResultRecord).filter(EngineResultRecord.org_id == str(org_id)).delete(synchronize_session=False)
+            self.db.query(AuditLog).filter(AuditLog.org_id == str(org_id)).delete(synchronize_session=False)
+            self.db.query(Session).filter(Session.org_id == str(org_id)).delete(synchronize_session=False)
+        if graph_ids:
+            self.db.query(GraphRecord).filter(GraphRecord.org_id == str(org_id)).delete(synchronize_session=False)
+        deleted = self.db.query(User).filter(User.org_id == str(org_id)).delete(synchronize_session=False)
+        self.db.query(Organisation).filter(Organisation.org_id == str(org_id)).delete(synchronize_session=False)
+        self.db.commit()
+        for session_id in session_ids:
+            database.remove_search_record(session_id)
+        return bool(deleted)
+
     def list_reports(self, org_id: str) -> List[Report]:
         return self.db.query(Report).filter(Report.org_id == str(org_id)).order_by(Report.created_at.desc()).all()
 

@@ -8,13 +8,13 @@ and the adversarial hardening addendum remain tracked in `docs/PROGRESS.md`.
 
 | Threat | Current control | Residual risk |
 |---|---|---|
-| Malicious or oversized upload | Extension allowlist, 10 MiB client/server cap, temporary-file cleanup, parser errors mapped to safe responses | Parser depth, alias, and wall-clock corpus hardening is a G7 gate |
+| Malicious or oversized upload | Extension allowlist, 10 MiB client/server cap, bounded line/edge/worker limits, temporary-file cleanup, credential-like input rejection, parser errors mapped to safe responses | Process isolation and a larger hostile corpus remain operational follow-up |
 | Unsafe rule execution | Zero-Trust expressions use a whitelisted AST evaluator; imports, calls, dunders, and private traversal are rejected | The parser/engine process shares the service boundary; isolate it further for hostile multi-tenant workloads |
 | Credential theft | Argon2 password hashes, signed access/refresh JWTs, expiry/type checks, refresh-token separation, and rate-limited login | Access tokens are held in browser storage for this SPA, which carries an XSS trade-off; HttpOnly-cookie migration is a future option |
 | Cross-tenant disclosure | Repository reads require the authenticated organization; missing foreign resources return 404 | Full generated authorization-matrix evidence is a G7 gate |
-| Abuse and browser exposure | Explicit CORS origins, login/validation rate limits, security headers, no-store on authenticated/PDF paths | Trusted proxy IP configuration and broader DoS controls are G7 work |
+| Abuse and browser exposure | Explicit CORS origins, login/validation rate limits, trusted proxy IP/CIDR allowlist, CSP/HSTS/Permissions headers, no-store on authenticated/PDF paths | Provider proxy CIDRs must be configured correctly at deployment |
 | Report tampering | Canonical JSON receives SHA-256 and RSA-2048 signing; public-key endpoint and verification endpoint expose the result | Production requires durable `REPORT_SIGNING_KEY`; key-ring rotation is a G9 gate |
-| Secret leakage in source | `.gitignore`, gitleaks scans, no committed user tokens, production secrets supplied by the platform | Uploaded IaC secret detection/redaction is a G7 gate |
+| Secret leakage in source or uploads | `.gitignore`, gitleaks scans, no committed user tokens, production secrets supplied by the platform, upload guard rejects credential-like literals without echoing values | Detection is conservative; users must still avoid uploading secrets |
 
 ## Upload and data handling
 
@@ -25,9 +25,11 @@ raw uploaded content is not stored as a report artifact or logged by the
 current pipeline. Scan metadata and derived results remain in the database
 until the retention/deletion controls are completed in G7.
 
-Do not upload credentials as test data. The G7 corpus must prove detection and
-redaction of embedded AWS keys, private keys, passwords, and tokens before
-that behavior can be represented as complete.
+Do not upload credentials as test data. The upload guard rejects embedded AWS
+keys, private-key markers, and quoted password/secret/token literals before the
+temporary file is created. Rejection is safer than attempting to redact a
+complex IaC document; the response contains only a generic code/message and
+never the matched value.
 
 ## Authentication and tenancy
 
@@ -67,5 +69,7 @@ history, revoke it immediately and issue a new credential.
   deterministic and grounded in persisted scan results.
 - Live Render/Neon evidence is pending until provider URLs and account actions
   are available.
+- Account and scan deletion are available through the v1 API; retention
+  scheduling and provider-level database backups remain deployment policy.
 - Blockchain anchoring, Neo4j, TimescaleDB, SLSA/Sigstore provenance, and
   air-gap bundles are roadmap items.

@@ -14,6 +14,7 @@ const GlossaryPage = lazy(() => import('./pages/GlossaryPage').then((module) => 
 const ReportVerifyPage = lazy(() => import('./pages/ReportVerifyPage').then((module) => ({ default: module.ReportVerifyPage })));
 const TrustDocsPage = lazy(() => import('./pages/TrustDocsPage').then((module) => ({ default: module.TrustDocsPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 
 /**
  * Protected layout — redirects to /login if no authenticated user found in localStorage.
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           { path: 'history', Component: HistoryTab },
           { path: 'upload', Component: UploadTab },
           { path: 'reports', Component: ReportsTab },
+          { path: 'settings', Component: SettingsPage },
           { path: 'scans/:id/:tab?', Component: ScanDeepLinkPage },
         ],
       },
