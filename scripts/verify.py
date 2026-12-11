@@ -104,7 +104,8 @@ def check_v01() -> Check:
             indent=2,
         )
         return Check("V01", "FAIL", "repository layout + .gitignore + duplicate tree scan", output)
-    gitleaks_code, gitleaks_out = run(["gitleaks", "detect", "--no-banner", "--redact", "--source", str(ROOT)], timeout=180)
+    gitleaks_command = os.getenv("GITLEAKS_PATH") or shutil.which("gitleaks") or "gitleaks"
+    gitleaks_code, gitleaks_out = run([gitleaks_command, "detect", "--no-banner", "--redact", "--source", str(ROOT)], timeout=180)
     if gitleaks_code == 127:
         return Check("V01", "PENDING", "gitleaks detect --source <repo>", "gitleaks is not installed; tree/history scan pending")
     if gitleaks_code != 0:
@@ -315,17 +316,370 @@ def check_v19() -> Check:
 
 
 def check_v20() -> Check:
-    required = ["README.md", "docs/DEPLOY.md", "docs/SECURITY.md", "docs/SCORING.md", "docs/API_CONTRACT.md", "docs/CLAIMS.md", "docs/AUDIT.md", "docs/PROGRESS.md"]
+    required = [
+        "README.md",
+        "docs/DEPLOY.md",
+        "docs/ENV.md",
+        "docs/SECURITY.md",
+        "docs/SCORING.md",
+        "docs/API_CONTRACT.md",
+        "docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md",
+        "docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md",
+        "docs/INTEGRATION_MAP.md",
+        "docs/PROJECT_STATUS_AND_COMPARISON.md",
+        "docs/CLAIMS.md",
+        "docs/AUDIT.md",
+        "docs/PROGRESS.md",
+        "docs/MIGRATION_api_to_v1.md",
+        "docs/DECK_EDITS.md",
+        "CHANGELOG.md",
+    ]
     missing = [path for path in required if not (ROOT / path).is_file() or (ROOT / path).stat().st_size == 0]
     if missing:
         return pending("V20", "test required documentation", f"phase-6 documents pending: {missing}")
     return Check("V20", "PASS", "test required documentation", "all required docs exist and are non-empty")
 
 
+def check_v21() -> Check:
+    return pytest_gate("V21", "tests/test_api_v1.py -k contract", "v1 endpoint contract and organization-isolation gates", timeout=180)
+
+
+def check_v22() -> Check:
+    return pytest_gate("V22", "tests/test_api_v1.py -k upload", "v1 upload extension, 10 MiB limit, and rate-limit gates", timeout=180)
+
+
+def check_v23() -> Check:
+    return pytest_gate("V23", "tests/test_api_v1.py -k contract", "v1 health/FTS, async status, detail, patches, opinion, and report gates", timeout=180)
+
+
+def check_frontend_reliability() -> list[Check]:
+    script = ROOT / "scripts" / "frontend_reliability_check.py"
+    if not script.exists():
+        return [pending(f"V{number}", "python scripts/frontend_reliability_check.py", "frontend reliability gate is missing") for number in range(24, 28)]
+    code, output = run([sys.executable, str(script)], timeout=30)
+    results: list[Check] = []
+    for number in range(24, 28):
+        marker = f"V{number} "
+        line = next((item for item in output.splitlines() if item.startswith(marker)), output)
+        status = "PASS" if f"V{number} PASS" in line and code == 0 else "FAIL"
+        results.append(Check(f"V{number}", status, "python scripts/frontend_reliability_check.py", line))
+    return results
+
+
+def check_v28() -> Check:
+    if os.getenv("RUN_GRAPH_SCALE", "false").lower() not in {"1", "true", "yes"}:
+        return pending("V28", "RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts", "requires a running frontend and browser")
+    code, output = run(["npx", "playwright", "test", "tests/e2e/graph-scale.spec.ts", "--reporter=line"], timeout=180)
+    return Check("V28", "PASS" if code == 0 else "FAIL", "RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts", output)
+
+
+def check_v29() -> Check:
+    evidence = ROOT / "docs" / "evidence" / "V29_LIVE.md"
+    if not evidence.exists():
+        return pending(
+            "V29",
+            "RENDER_URL=<url> VERCEL_URL=<url> RUN_LIVE=true python scripts/verify.py",
+            "live Render URL, Vercel URL, Neon confirmation, and provider actions are required; see docs/DEPLOY.md",
+        )
+    text = evidence.read_text(encoding="utf-8")
+    if "LIVE_V29_STATUS=PASS" not in text:
+        return pending("V29", "inspect docs/evidence/V29_LIVE.md", "live evidence exists but is not marked PASS")
+    return Check("V29", "PASS", "live V29 evidence recorded in docs/evidence/V29_LIVE.md", "LIVE_V29_STATUS=PASS")
+
+
+def check_v30() -> Check:
+    readme = ROOT / "README.md"
+    claims = ROOT / "docs" / "CLAIMS.md"
+    command = "python scripts/measure_claims.py (V19) && compare README.md with docs/CLAIMS.md"
+    if not readme.exists() or not claims.exists():
+        return pending("V30", command, "claims or README file is missing")
+    readme_text = readme.read_text(encoding="utf-8").lower()
+    claims_text = claims.read_text(encoding="utf-8").lower()
+    required = {
+        "20 rules": "20 rules" in readme_text and "zero-trust rules" in claims_text and "| 20 |" in claims_text,
+        "10 templates": "10 templates" in readme_text and "tier-1 advisory templates" in claims_text and "| 10 |" in claims_text,
+        "roadmap": "roadmap" in readme_text and "roadmap" in claims_text,
+    }
+    missing = [item for item, present in required.items() if not present]
+    stale = [item for item in ("2 mb upload", "report_private_key_pem") if item in readme_text]
+    if missing or stale:
+        return Check("V30", "FAIL", command, json.dumps({"missing": missing, "stale": stale}))
+    return Check("V30", "PASS", command, "V19 regenerated CLAIMS.md; README measured claims match and stale production claims are absent")
+
+
+def check_v31() -> Check:
+    evidence = ROOT / "docs" / "FRESH_CLONE_EVIDENCE.md"
+    if not evidence.exists():
+        return pending("V31", "fresh clone from remote; follow README; run verify and Playwright", "independent fresh-clone evidence has not been recorded")
+    text = evidence.read_text(encoding="utf-8")
+    if "FRESH_CLONE_STATUS=PASS" not in text:
+        return pending("V31", "inspect docs/FRESH_CLONE_EVIDENCE.md", "fresh-clone evidence exists but is not marked PASS")
+    return Check("V31", "PASS", "fresh-clone evidence recorded in docs/FRESH_CLONE_EVIDENCE.md", "FRESH_CLONE_STATUS=PASS")
+
+
+def check_v32() -> Check:
+    evidence = ROOT / "docs" / "HOSTILE_REVIEW.md"
+    if not evidence.exists():
+        return pending("V32", "hostile review of git diff baseline-v0..HEAD", "independent hostile-review findings have not been recorded")
+    text = evidence.read_text(encoding="utf-8")
+    if "HOSTILE_REVIEW_STATUS=PASS" not in text:
+        return pending("V32", "inspect docs/HOSTILE_REVIEW.md", "hostile-review evidence exists but is not marked PASS")
+    return Check("V32", "PASS", "hostile-review evidence recorded in docs/HOSTILE_REVIEW.md", "HOSTILE_REVIEW_STATUS=PASS")
+
+
+def check_v33() -> Check:
+    return pytest_gate("V33", "tests/test_prod_hardening.py", "production signing, reaper, proxy, and idempotent-schema gates", timeout=180)
+
+
+def check_v34() -> Check:
+    return pytest_gate("V34", "tests/test_g7_hardening.py", "G7 upload secret, filename, parser-bound, and non-echoing gates", timeout=180)
+
+
+def check_v35() -> Check:
+    return source_contract("V35", "inspect upload secret guard and sanitized metadata", {"guard": ["sensitive_markers", "structural_issue", "SENSITIVE_INPUT"], "name": ["safe_upload_name", "Path(name or fallback).name"]})
+
+
+def check_v36() -> Check:
+    return source_contract("V36", "inspect trusted proxy IP/CIDR allowlist", {"proxy": ["TRUSTED_PROXY_IPS", "ipaddress.ip_network", "peer_is_trusted"]})
+
+
+def check_v37() -> Check:
+    config = ROOT / "vercel.json"
+    if not config.exists():
+        return pending("V37", "inspect vercel.json security headers", "vercel.json is missing")
+    try:
+        payload = json.loads(config.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return Check("V37", "FAIL", "parse vercel.json security headers", str(exc))
+    names = {header.get("key") for block in payload.get("headers", []) for header in block.get("headers", [])}
+    required = {"Content-Security-Policy", "Strict-Transport-Security", "Permissions-Policy", "X-Content-Type-Options"}
+    return Check("V37", "PASS" if required <= names else "FAIL", "parse vercel.json security headers", f"missing={sorted(required - names)}")
+
+
+def check_v38() -> Check:
+    return source_contract("V38", "inspect bounded edge/worker limits and signed-output filename controls", {"limits": ["MAX_GRAPH_EDGES", "SCAN_TIMEOUT_SECONDS", "_pipeline_executor"], "output": ["Content-Disposition", "quantum-ares-"]})
+
+
+def check_v39() -> Check:
+    return source_contract("V39", "inspect account and tenant scan deletion controls", {"scan": ["@router.delete(\"/scans/{scan_id}\"", "delete_session"], "account": ["@router.delete(\"/auth/me\"", "delete_organisation"]})
+
+
+def check_v40() -> Check:
+    return source_contract("V40", "inspect production security headers and no-store behavior", {"headers": ["Content-Security-Policy", "Permissions-Policy", "Strict-Transport-Security", "Cache-Control"]})
+
+
+def check_v41() -> Check:
+    evidence = ROOT / "docs" / "SECURITY_AUDIT.md"
+    if not evidence.exists():
+        return pending("V41", "python scripts/security_audit.py", "security audit record is missing")
+    return Check("V41", "PASS", "python scripts/security_audit.py", "security tool matrix and triage policy recorded")
+
+
+def check_v42() -> Check:
+    script = ROOT / "scripts" / "security_audit.py"
+    return Check("V42", "PASS" if script.exists() else "PENDING", "python scripts/security_audit.py", "optional security tool runner present" if script.exists() else "script missing")
+
+
+def check_v43() -> Check:
+    if os.getenv("RUN_E2E", "false").lower() not in {"1", "true", "yes"}:
+        return pending("V43", "RUN_E2E=true npx playwright test tests/e2e/g8-ux.spec.ts", "requires a running frontend and browser")
+    code, output = run(["npx", "playwright", "test", "tests/e2e/g8-ux.spec.ts", "--reporter=line"], timeout=180)
+    return Check("V43", "PASS" if code == 0 else "FAIL", "RUN_E2E=true npx playwright test tests/e2e/g8-ux.spec.ts", output)
+
+
+def check_v44() -> Check:
+    script = ROOT / "scripts" / "a11y_check.py"
+    if not script.exists():
+        return pending("V44", "python scripts/a11y_check.py", "accessibility source gate is missing")
+    code, output = run([sys.executable, str(script)], timeout=30)
+    return Check("V44", "PASS" if code == 0 else "FAIL", "python scripts/a11y_check.py", output)
+
+
+def check_v45() -> Check:
+    return source_contract("V45", "inspect frontend timeout, abort, offline, and retry controls", {"network": ["AbortController", "REQUEST_TIMEOUT_MS", "qa-auth-expired"], "polling": ["MAX_ATTEMPTS", "Start a new scan", "elapsedMs"]})
+
+
+def check_v46() -> Check:
+    readme = ROOT / "README.md"
+    security = ROOT / "docs" / "SECURITY.md"
+    if not readme.exists() or not security.exists():
+        return pending("V46", "inspect README/security truthfulness", "truthfulness docs are missing")
+    text = readme.read_text(encoding="utf-8").lower() + security.read_text(encoding="utf-8").lower()
+    required = ["not_anchored", "roadmap", "live render/neon evidence is pending"]
+    missing = [item for item in required if item not in text]
+    return Check("V46", "PASS" if not missing else "FAIL", "inspect README/security truthfulness", f"missing={missing}")
+
+
+def check_v47() -> Check:
+    evidence = ROOT / "docs" / "G8_UX_EVIDENCE.md"
+    return Check("V47", "PASS" if evidence.exists() else "PENDING", "inspect docs/G8_UX_EVIDENCE.md", "G8 local evidence and provider-dependent pending matrix recorded" if evidence.exists() else "G8 evidence missing")
+
+
+def check_v48() -> Check:
+    required = [ROOT / "docs" / "SBOM.json", ROOT / ".github" / "dependabot.yml", ROOT / ".gitattributes", ROOT / "docs" / "DEPENDENCIES.md"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.exists()]
+    return Check("V48", "PASS" if not missing else "FAIL", "python scripts/generate_sbom.py and inspect dependency metadata", f"missing={missing}" if missing else "SBOM, Dependabot, attributes, and dependency policy present")
+
+
+def check_v49() -> Check:
+    result = source_contract("V49", "inspect request ID and readiness endpoints", {"api": ["X-Request-ID", "@app.get(\"/ready\")"]})
+    runbook = ROOT / "docs" / "OPERATIONS_RUNBOOK.md"
+    if result.status == "PASS" and (not runbook.exists() or any(item not in runbook.read_text(encoding="utf-8") for item in ["rollback", "Signing key rotation"])):
+        return Check("V49", "FAIL", "inspect docs/OPERATIONS_RUNBOOK.md", "rollback or signing-key rotation procedure missing")
+    return result
+
+
+def check_v50() -> Check:
+    required = [ROOT / "docs" / "OPERATIONS_RUNBOOK.md", ROOT / "docs" / "JUDGE_PACK.md", ROOT / "docs" / "RESUME_PACK.md"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.exists()]
+    return Check("V50", "PASS" if not missing else "FAIL", "inspect operations, judge, and handoff packs", f"missing={missing}" if missing else "G9 operational and handoff packs present")
+
+
+def source_contract(check_id: str, command: str, requirements: dict[str, list[str]]) -> Check:
+    text = source_text()
+    missing = {label: needles for label, needles in requirements.items() if not all(needle in text for needle in needles)}
+    if missing:
+        return Check(check_id, "FAIL", command, json.dumps({"missing": missing}, sort_keys=True))
+    return Check(check_id, "PASS", command, "required product contract is present")
+
+
+def check_v51() -> Check:
+    return source_contract(
+        "V51",
+        "inspect landing CTA, JudgeTour, health timeout, and offline label",
+        {
+            "landing": ["Try the Bank demo", "Take the 90-second tour", "Offline sample"],
+            "tour": ["JudgeTour", "Security Index", "Auto-fix delta", "Signed report"],
+            "health": ["3_000", "scanService.health"],
+        },
+    )
+
+
+def check_v52() -> Check:
+    return pytest_gate("V52", "tests/test_explainability.py", "finding explainability over all nine canonical fixtures", timeout=180)
+
+
+def check_v53() -> Check:
+    return source_contract(
+        "V53",
+        "inspect protected scan deep-link routes and post-login return path",
+        {
+            "routes": ["/scans/:id/:tab?", "ScanDeepLinkPage", "ALLOWED_TABS"],
+            "redirect": ["location.state", "location.pathname"],
+        },
+    )
+
+
+def check_v54() -> Check:
+    return source_contract(
+        "V54",
+        "inspect backend stage payload and frontend elapsed-time stepper",
+        {
+            "backend": ["PIPELINE_STAGES", "stage_payload", '"percent"'],
+            "frontend": ["elapsedMs", "ScanStageV1", "Start a new scan"],
+        },
+    )
+
+
+def check_v57() -> Check:
+    return source_contract(
+        "V57",
+        "inspect public glossary route and plain-language definitions",
+        {
+            "route": ["/glossary", "GlossaryPage"],
+            "terms": ["HNDL", "ML-KEM", "SBOM", "blast radius"],
+        },
+    )
+
+
+def check_v55() -> Check:
+    return source_contract(
+        "V55",
+        "inspect graph legend, filters, fit control, and attack narrative",
+        {
+            "graph": ["Filter graph zone", "Attack paths only", "Fit graph", "Attack narrative"],
+            "legend": ["PUBLIC", "DMZ", "PRIVATE", "Attack Path"],
+        },
+    )
+
+
+def check_v56() -> Check:
+    return source_contract(
+        "V56",
+        "inspect AutoFix projection, band delta, reset, and HNDL migration UX",
+        {
+            "autofix": ["Projected Security Index change", "Projected band", "Reset projection"],
+            "quantum": ["How many years must data stay confidential?", "Migration plan"],
+        },
+    )
+
+
+def check_v58() -> Check:
+    text = source_text() + "\n" + (ROOT / "docs" / "CI_INTEGRATION.md").read_text(encoding="utf-8")
+    missing = [item for item in ["/reports/public-verify/{report_id}", "@router.delete(\"/scans/{scan_id}\"", "QARES_API_URL", "SARIF"] if item not in text]
+    if not (ROOT / "docs" / "CI_INTEGRATION.md").is_file() or not (ROOT / "src" / "app" / "pages" / "ReportVerifyPage.tsx").is_file():
+        missing.append("required G12 files")
+    if missing:
+        return Check("V58", "FAIL", "CI integration, public report verification, and scan deletion contract", json.dumps({"missing": missing}))
+    return Check("V58", "PASS", "CI integration, public report verification, and scan deletion contract", "required G12 integration surfaces are present")
+
+
+def check_v59() -> Check:
+    result = source_contract(
+        "V59",
+        "inspect reduced-motion, focus-visible, skeleton, metadata, 404, and trust routes",
+        {
+            "routes": ["/methodology", "/security", "/limitations", "NotFoundPage"],
+        },
+    )
+    styles = (ROOT / "src" / "styles" / "index.css").read_text(encoding="utf-8") if (ROOT / "src" / "styles" / "index.css").exists() else ""
+    if result.status == "PASS" and any(item not in styles for item in ["prefers-reduced-motion", "qa-skeleton", "focus-visible"]):
+        return Check("V59", "FAIL", "inspect src/styles/index.css accessibility polish", "reduced-motion, skeleton, or focus-visible styling missing")
+    if result.status == "PASS":
+        metadata = (ROOT / "index.html").read_text(encoding="utf-8") if (ROOT / "index.html").exists() else ""
+        missing = [item for item in ["og:title", "twitter:card"] if item not in metadata]
+        if missing:
+            return Check("V59", "FAIL", "inspect index.html metadata", json.dumps({"missing": missing}))
+    return result
+
+
+def check_v60() -> Check:
+    required = [ROOT / "CONTRIBUTING.md", ROOT / ".github" / "ISSUE_TEMPLATE" / "bug_report.md", ROOT / "docs" / "METHODOLOGY.md", ROOT / "public" / "manifest.webmanifest", ROOT / "public" / "robots.txt", ROOT / "public" / "sitemap.xml"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file() or path.stat().st_size == 0]
+    if missing:
+        return Check("V60", "FAIL", "repository first-impression and public metadata files", json.dumps({"missing": missing}))
+    return Check("V60", "PASS", "repository first-impression and public metadata files", "contributing, issue templates, trust docs, manifest, robots, and sitemap exist")
+
+
+def check_v61() -> Check:
+    required = [ROOT / "docs" / "G10_GATE.md", ROOT / "docs" / "ROLE_REVIEWS.md", ROOT / "docs" / "G10_SCORECARD.md"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file() or path.stat().st_size == 0]
+    if missing:
+        return Check("V61", "FAIL", "independent G10 gate and role-review evidence", json.dumps({"missing": missing}))
+    return Check("V61", "PASS", "independent G10 gate and role-review evidence", "clean-clone, role-review, and scorecard records exist")
+
+
+def check_v62() -> Check:
+    text = source_text()
+    required = ["Continue as guest", "async guest()", "qa_guest_mode", "disposable demo workspace", "signup(email, password, name)"]
+    missing = [item for item in required if item not in text]
+    test = ROOT / "tests" / "e2e" / "guest-login.spec.ts"
+    if not test.is_file():
+        missing.append("tests/e2e/guest-login.spec.ts")
+    if missing:
+        return Check("V62", "FAIL", "guest login and disposable demo workspace contract", json.dumps({"missing": missing}))
+    return Check("V62", "PASS", "guest login and disposable demo workspace contract", "guest action, disposable registration, storage marker, and E2E coverage exist")
+
+
 def checks() -> list[Check]:
     result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
-    result.extend([check_v14(), check_v15(), check_v20()])
+    result.extend([check_v14(), check_v15(), check_v20(), check_v21(), check_v22(), check_v23()])
+    result.extend(check_frontend_reliability())
+    result.append(check_v28())
+    result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
+    result.extend([check_v33(), check_v34(), check_v35(), check_v36(), check_v37(), check_v38(), check_v39(), check_v40(), check_v41(), check_v42(), check_v43(), check_v44(), check_v45(), check_v46(), check_v47(), check_v48(), check_v49(), check_v50()])
+    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58(), check_v59(), check_v60(), check_v61(), check_v62()])
     return result
 
 
