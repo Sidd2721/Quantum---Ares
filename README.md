@@ -1,5 +1,11 @@
 # QUANTUM-ARES
 
+## Current status and integration plan
+
+See [`docs/PROJECT_STATUS_AND_COMPARISON.md`](docs/PROJECT_STATUS_AND_COMPARISON.md) for the current workspace audit, comparison with the group repositories, supplied-contract gap analysis, and prioritized improvement plan.
+
+The canonical current API is documented in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md). The exact `/api/v1` compatibility target and migration rules are recorded in [`docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md`](docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md). The phased implementation plan is [`docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md`](docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md).
+
 QUANTUM-ARES validates infrastructure-as-code before deployment. It parses
 JSON, YAML, and Terraform into one canonical graph, runs five deterministic
 security engines, and produces a 0–100 Security Index — a CIBIL-style signal

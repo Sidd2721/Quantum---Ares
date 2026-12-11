@@ -81,3 +81,23 @@ The new Python 3.11.9 environment installed all pinned non-ML requirements from 
 The remaining external gate is H1/H2 deployment setup: Neon database and
 Render URL are required before live backend smoke and full deployment claims
 can be made. The Vercel frontend URL is now recorded above.
+
+## G1 freeze, baseline, and production-gap review — 2026-12-11
+
+- Fresh clone created at `C:\dev\QARES` from the canonical repository, pinned at `eec6c548`; branch `integrate/ultimate` and tag `baseline-v0` created.
+- The OneDrive checkout was not modified. Its uncommitted README/docs/verification artifacts were copied into the fresh clone for continuity.
+- Python 3.11 environment, pinned requirements, `npm ci`, TypeScript, and Vite build completed.
+- `pytest -q` passed: 32 tests, 2 warnings.
+- Gitleaks 8.30.1 passed both working-tree and all-history scans: no leaks in 42 commits.
+- Baseline verifier with gitleaks on PATH: V01–V15, V17, V19, and V20 PASS; V16 and V18 are PENDING until local services/browser are started.
+- The first verifier run reported a transient V11 failure; the targeted security test passed, and a fresh verifier run passed V11.
+- Added `docs/PROD_GAPS.md` with file/line findings for G2; no G2 production fixes were made during G1.
+- `npm ci` reported 20 audit vulnerabilities (2 low, 2 moderate, 12 high, 4 critical); this is an open supply-chain risk for G9.
+
+## Status and group-comparison audit — 2026-12-11
+
+- Read the authoritative goal file and all four referenced implementation reports in full.
+- Cloned the two group repositories read-only under `_group_review` and compared their architecture, UI, API, deployment, mock-data, and test/documentation posture with this checkout.
+- Fresh local matrix: V02–V20 **PASS**, V01 **PENDING** because `gitleaks` is not installed; V16 E2E and V18 smoke both passed against the current checkout.
+- Added [`PROJECT_STATUS_AND_COMPARISON.md`](PROJECT_STATUS_AND_COMPARISON.md), [`QUANTUM-ARES-BACKEND-API-CONTRACT.md`](QUANTUM-ARES-BACKEND-API-CONTRACT.md), and [`QUANTUM-ARES-INTEGRATION-ROADMAP.md`](QUANTUM-ARES-INTEGRATION-ROADMAP.md).
+- Identified the important compatibility decision: the current tested API is `/api` with session/camelCase responses, while the supplied group contract is `/api/v1` with scan/snake_case responses. No silent breaking rewrite was made.
