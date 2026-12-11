@@ -33,6 +33,12 @@ export const useAuth = () => {
     return true;
   };
 
-  return { user, login, logout, signup, loading, isAuthenticated: !!user };
+  const guest = async () => {
+    const response = await authService.guest();
+    setUser(response.user);
+    return true;
+  };
+
+  return { user, login, logout, signup, guest, loading, isAuthenticated: !!user };
 };
 

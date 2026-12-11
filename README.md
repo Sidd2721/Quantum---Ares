@@ -35,8 +35,9 @@ thresholds are defined in [`docs/SCORING.md`](docs/SCORING.md).
 ## 90-second demo
 
 1. Open the landing page and choose the Bank demo.
-2. Sign in or register a local user; production never relies on a known demo
-   password.
+2. Sign in, register a local user, or choose **Continue as guest**. Guest mode
+   creates a disposable demo account automatically; do not upload sensitive
+   data in that workspace. Production never relies on a known demo password.
 3. Show the graph, Security Index, five engines, QVI/HNDL findings, and the
    public-to-private attack path.
 4. Open AutoFix, select `FIX-Q-CRYPTO`, and show the independently recomputed
@@ -95,6 +96,18 @@ The generated contract is [`openapi.json`](openapi.json). Uploads are limited
 to 10 MiB and allowed extensions are `.json`, `.yaml`, `.yml`, and `.tf`.
 Responses include an `X-Request-ID` for support correlation; never paste bearer
 tokens or report bodies into issue comments.
+
+### Guest demo access
+
+The login screen includes **Continue as guest** for reviewers who need to try
+the product without creating an account manually. The frontend generates a
+unique disposable registration identity, uses the normal `/auth/register`
+contract, and labels the session as guest mode. Guest access is a convenience
+for demonstrations, not an anonymous security boundary: it still creates a
+normal local account, is subject to the same service limits, and must not be
+used for confidential uploads. Signing out removes the local guest marker and
+tokens; account retention and deletion follow the policy in
+[`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## Environment and deployment
 

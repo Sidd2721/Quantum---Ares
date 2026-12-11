@@ -1,5 +1,17 @@
 # QUANTUM-ARES — Progress Log
 
+## Guest login — 2026-12-11
+
+- Added a visible **Continue as guest** action to the login screen.
+- Guest access creates a unique disposable registration identity through the
+  normal authentication API, persists a local guest marker, and routes the
+  reviewer into the dashboard.
+- Added a Playwright journey covering the guest action and dashboard landing;
+  the source verifier records this as V62.
+- The feature is explicitly documented as evaluation-only. It does not claim
+  anonymous access or automatic server-side expiry; production operators must
+  configure registration limits and retention/cleanup policy.
+
 ## Current Phase: Ultimate completion — G2 complete (`LOCAL COMPLETE; LIVE CHECKPOINT PENDING`)
 
 - **Working repo:** `C:\dev\QARES`
