@@ -215,3 +215,24 @@ can be made. The Vercel frontend URL is now recorded above.
   assertion in `tests/test_api_v1.py`.
 - G6 commit is complete; G11–G13 must run before G7. Live/provider evidence
   remains PENDING and is not represented as a release pass.
+
+## G11 — cold-user journey, explainability, and answer-first results — 2026-12-11
+
+- Added a first-10-seconds landing flow with a one-click Bank demo CTA, a
+  labelled offline sample when health does not answer within three seconds,
+  and a six-step Judge Mode tour covering score, attack path, quantum risk,
+  compliance, AutoFix delta, and signed reports.
+- Added persisted scan lifecycle stages (`parse`, `graph`, `zero-trust`,
+  `quantum`, `attack-path`, `supply-chain`, `compliance`, `scoring`) with
+  backend percent/stage payloads, elapsed-time polling, failed-scan retry copy,
+  and additive finding explainability fields over all nine canonical fixtures.
+- Added score bands and a deterministic executive summary with an inverted QVI
+  treatment, severity-ranked top risks, and plain-language glossary/deep-link
+  routes. The stable shareable route is `/scans/:id/:tab?`; the dashboard form
+  remains supported for in-app navigation.
+- Evidence: `pytest -q` = **39 passed, 2 warnings**; typecheck and Vite build
+  pass; the real local bank demo → graph → score → AutoFix → signed PDF flow
+  passes in **8.9s**; the mocked v1 reliability/offline suite passes **2/2**;
+  G11 verifier checks V51, V52, V53, V54, and V57 pass after the final rerun.
+- G11 is intentionally local/provider-independent. Live Render/Neon/Vercel
+  verification remains pending until the deployment checkpoint is supplied.

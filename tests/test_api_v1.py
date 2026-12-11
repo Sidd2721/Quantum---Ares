@@ -44,11 +44,14 @@ def test_v1_contract_async_scan_search_reports_and_cross_tenant(tmp_path, monkey
             time.sleep(0.05)
         assert status["status"] == "complete", status
         assert status["progress"] == 100
+        assert status["stage"] == "scoring"
+        assert {item["state"] for item in status["stages"]} == {"complete"}
 
         detail = client.get(f"/api/v1/scans/{scan_id}", headers=headers)
         assert detail.status_code == 200
         assert {"graph_json", "findings", "security_index", "score_breakdown", "risk_summary", "ai_opinions", "auto_fix_patches", "created_at", "completed_at"} <= detail.json().keys()
         assert detail.json()["status"] == "complete"
+        assert detail.json()["percent"] == 100
 
         listing = client.get("/api/v1/scans?page=1&limit=20&q=bank", headers=headers)
         assert listing.status_code == 200
