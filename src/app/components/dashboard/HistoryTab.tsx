@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, Eye, FileText, ArrowLeft } from 'lucide-react';
+import { Search, Eye, FileText, ArrowLeft, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { useSessions } from '../../hooks/useSessions';
 import { useGraphContext } from '../../hooks/useGraphContext';
@@ -29,7 +29,7 @@ export function HistoryTab() {
   const [search, setSearch] = useState('');
   const [severity, setSeverity] = useState('All Severities');
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
-  const { sessions, isLoading, error } = useSessions();
+  const { sessions, isLoading, error, fetchSessions } = useSessions();
   const { loadSession } = useGraphContext();
 
   const filtered = sessions.filter((s: any) =>
@@ -39,6 +39,12 @@ export function HistoryTab() {
   const handleViewResults = async (sessionId: string) => {
     await loadSession(sessionId);
     setSelectedSessionId(sessionId);
+  };
+
+  const handleDelete = async (sessionId: string) => {
+    if (!window.confirm('Delete this scan and its derived report evidence? This cannot be undone.')) return;
+    try { await (await import('../../../services/scan.service')).scanService.delete(sessionId); await fetchSessions(search); }
+    catch { /* the hook's next refresh keeps the row visible if deletion fails */ }
   };
 
   if (selectedSessionId) {
@@ -178,6 +184,7 @@ export function HistoryTab() {
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button className="qa-action-btn" onClick={() => handleViewResults(s.id)}><Eye size={11} />View Results</button>
                         <button className="qa-action-btn" onClick={() => navigate('/dashboard/reports')}><FileText size={11} />Reports</button>
+                        <button className="qa-action-btn" aria-label={`Delete ${s.name}`} onClick={() => void handleDelete(s.id)}><Trash2 size={11} />Delete</button>
                       </div>
                     </td>
                   </tr>

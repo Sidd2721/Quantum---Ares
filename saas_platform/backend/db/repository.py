@@ -174,6 +174,22 @@ class Repository:
     def get_session_engine_results(self, org_id: str, session_id: str) -> List[EngineResultRecord]:
         return self.db.query(EngineResultRecord).filter(EngineResultRecord.org_id == str(org_id), EngineResultRecord.session_id == str(session_id)).all()
 
+    def delete_session(self, org_id: str, session_id: str, actor_id: str) -> bool:
+        """Delete a tenant-owned scan and its derived evidence atomically."""
+
+        session = self.get_session(org_id, session_id)
+        if session is None:
+            return False
+        graph_id = str(session.graph_id)
+        self.db.query(Report).filter(Report.org_id == str(org_id), Report.session_id == str(session_id)).delete(synchronize_session=False)
+        self.db.query(EngineResultRecord).filter(EngineResultRecord.org_id == str(org_id), EngineResultRecord.session_id == str(session_id)).delete(synchronize_session=False)
+        self.db.query(AuditLog).filter(AuditLog.org_id == str(org_id), AuditLog.session_id == str(session_id)).delete(synchronize_session=False)
+        self.db.delete(session)
+        self.db.query(GraphRecord).filter(GraphRecord.org_id == str(org_id), GraphRecord.graph_id == graph_id).delete(synchronize_session=False)
+        self.db.commit()
+        database.remove_search_record(session_id)
+        return True
+
     def list_reports(self, org_id: str) -> List[Report]:
         return self.db.query(Report).filter(Report.org_id == str(org_id)).order_by(Report.created_at.desc()).all()
 

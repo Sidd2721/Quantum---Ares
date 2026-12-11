@@ -11,6 +11,7 @@ const UploadTab = lazy(() => import('./components/dashboard/UploadTab').then((mo
 const ReportsTab = lazy(() => import('./components/dashboard/ReportsTab').then((module) => ({ default: module.ReportsTab })));
 const ScanDeepLinkPage = lazy(() => import('./pages/ScanDeepLinkPage').then((module) => ({ default: module.ScanDeepLinkPage })));
 const GlossaryPage = lazy(() => import('./pages/GlossaryPage').then((module) => ({ default: module.GlossaryPage })));
+const ReportVerifyPage = lazy(() => import('./pages/ReportVerifyPage').then((module) => ({ default: module.ReportVerifyPage })));
 
 /**
  * Protected layout — redirects to /login if no authenticated user found in localStorage.
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
     Component: LoginPage,
   },
   { path: '/glossary', Component: GlossaryPage },
+  { path: '/verify', Component: ReportVerifyPage },
   {
     // Wrapper that enforces authentication
     element: <ProtectedLayout />,

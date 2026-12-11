@@ -73,11 +73,16 @@ def test_v1_contract_async_scan_search_reports_and_cross_tenant(tmp_path, monkey
         report_id = report.json()["report_id"]
         assert client.get(f"/api/v1/reports/{report_id}/download", headers=headers).content.startswith(b"%PDF")
         assert client.post("/api/v1/verify", headers=headers, json={"report_id": report_id}).json()["valid"] is True
+        public_verify = client.get(f"/api/v1/reports/public-verify/{report_id}")
+        assert public_verify.status_code == 200
+        assert public_verify.json()["valid"] is True
 
         other = client.post("/api/v1/auth/register", json={"email": "v1-other@example.test", "password": "long-enough-password", "name": "Other"})
         assert other.status_code == 201
         other_headers = {"Authorization": f"Bearer {other.json()['access_token']}"}
         assert client.get(f"/api/v1/scans/{scan_id}", headers=other_headers).status_code == 404
+        assert client.delete(f"/api/v1/scans/{scan_id}", headers=headers).status_code == 204
+        assert client.get(f"/api/v1/scans/{scan_id}", headers=headers).status_code == 404
 
 
 def test_v1_upload_limit_and_proxy_rate_key(tmp_path, monkeypatch):

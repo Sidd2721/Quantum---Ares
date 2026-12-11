@@ -236,3 +236,17 @@ can be made. The Vercel frontend URL is now recorded above.
   G11 verifier checks V51, V52, V53, V54, and V57 pass after the final rerun.
 - G11 is intentionally local/provider-independent. Live Render/Neon/Vercel
   verification remains pending until the deployment checkpoint is supplied.
+
+## G12 — interaction UX, exports, and integration surfaces — 2026-12-11
+
+- Added graph zone filtering, attack-path-only filtering, fit-to-view, a red
+  path narrative, node details, and accessible graph controls.
+- Added an evidence-labelled compliance matrix, interactive HNDL confidentiality
+  horizon input with a migration plan, richer AutoFix projection output with
+  projected band/remaining findings, and JSON/CSV/SARIF export actions.
+- Added tenant-scoped `DELETE /api/v1/scans/{id}` with derived report/evidence
+  cleanup, report verification from the reports view, and public integrity-only
+  verification at `/verify` backed by `/api/v1/reports/public-verify/{id}`.
+- Added [`CI_INTEGRATION.md`](CI_INTEGRATION.md) with a token-safe CI polling
+  pattern and SARIF handoff guidance. Backend API, typecheck, and the existing
+  real browser suite remain green after these changes.

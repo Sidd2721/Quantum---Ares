@@ -5,6 +5,7 @@ import { ViolationPanel } from './ViolationPanel';
 import { QuantumPanel } from './QuantumPanel';
 import { ChatInterface } from './ChatInterface';
 import { AutoFixPanel } from './AutoFixPanel';
+import { CompliancePanel } from './CompliancePanel';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { normalizeApiError } from '../../../services/api';
 import { scanService } from '../../../services/scan.service';
@@ -18,6 +19,7 @@ const INNER_TABS = [
   { id: 'quantum', label: 'Quantum Risk' },
   { id: 'autofix', label: 'AutoFix' },
   { id: 'chat', label: 'AI Chat' },
+  { id: 'compliance', label: 'Compliance' },
 ];
 const GraphView = lazy(() => import('./GraphView').then((module) => ({ default: module.GraphView })));
 const ThreeDGraph = lazy(() => import('./ThreeDGraph').then((module) => ({ default: module.ThreeDGraph })));
@@ -32,6 +34,25 @@ const C = {
 };
 
 interface ValidationResultsProps { sessionName?: string; initialTab?: string; }
+
+function downloadText(filename: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+function ExportButtons({ sessionId, findings }: { sessionId: string; findings: any[] }) {
+  const exportRows = findings.map((finding) => ({ id: finding.rule_id || finding.id, severity: finding.severity, title: finding.title || finding.description || finding.rule_id, nodes: finding.affected_node_ids || finding.node_id || [] }));
+  return <div aria-label="Export scan findings" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+    <span style={{ color: C.textSub, fontSize: 12, fontWeight: 700 }}>Export</span>
+    <button type="button" onClick={() => downloadText(`quantum-ares-${sessionId}.json`, JSON.stringify({ session_id: sessionId, findings: exportRows }, null, 2), 'application/json')} style={{ padding: '8px 10px' }}>JSON</button>
+    <button type="button" onClick={() => downloadText(`quantum-ares-${sessionId}.csv`, ['id,severity,title,nodes', ...exportRows.map((row) => [row.id, row.severity, JSON.stringify(row.title), JSON.stringify(row.nodes)].join(','))].join('\n'), 'text/csv')} style={{ padding: '8px 10px' }}>CSV</button>
+    <button type="button" onClick={() => downloadText(`quantum-ares-${sessionId}.sarif`, JSON.stringify({ version: '2.1.0', runs: [{ tool: { driver: { name: 'QUANTUM-ARES' } }, results: exportRows.map((row) => ({ ruleId: row.id, level: String(row.severity).toLowerCase(), message: { text: row.title } })) }] }, null, 2), 'application/sarif+json')} style={{ padding: '8px 10px' }}>SARIF</button>
+  </div>;
+}
 
 export function ValidationResults({ sessionName: propName, initialTab = 'graph3d' }: ValidationResultsProps) {
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -118,6 +139,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
         </button>
       </div>
       {reportError && <div role="alert" style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{reportError}</div>}
+      {sessionId && <div style={{ margin: '12px 0 20px' }}><ExportButtons sessionId={sessionId} findings={violations} /></div>}
 
       {/* Tab bar */}
       <div style={{
@@ -159,6 +181,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
         {activeTab === 'quantum' && <QuantumPanel />}
         {activeTab === 'autofix' && <AutoFixPanel />}
           {activeTab === 'chat' && <ChatInterface sessionId={sessionId || ''} />}
+          {activeTab === 'compliance' && <CompliancePanel />}
         </div>
       </Suspense>
     </div>
