@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-11T17:02:09.910134+00:00`
-Commit: `1474eec9f5209bdd7a9ad1f788195ccd10f0d078`
+Generated: `2026-12-11T17:21:14.092286+00:00`
+Commit: `62a27ec4ddebffaf652307943e1da20d4bedae4f`
 
 | Check | Status | Command |
 |---|---|---|
@@ -65,6 +65,7 @@ Commit: `1474eec9f5209bdd7a9ad1f788195ccd10f0d078`
 | V58 | **PASS** | `CI integration, public report verification, and scan deletion contract` |
 | V59 | **PASS** | `inspect reduced-motion, focus-visible, skeleton, metadata, 404, and trust routes` |
 | V60 | **PASS** | `repository first-impression and public metadata files` |
+| V61 | **PASS** | `independent G10 gate and role-review evidence` |
 
 ## Trimmed command output
 
@@ -131,7 +132,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 39 passed, 2 warnings in 15.96s
+1 failed, 39 passed, 2 warnings in 19.40s
 scoring weight: CAUGHT
 ated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -143,7 +144,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 39 passed, 2 warnings in 14.48s
+1 failed, 39 passed, 2 warnings in 16.91s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -167,7 +168,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.06s
+1 passed, 13 deselected in 1.12s
 ```
 
 ### V08 — PASS
@@ -184,7 +185,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.89s
+1 passed, 2 warnings in 4.45s
 ```
 
 ### V09 — PASS
@@ -201,7 +202,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.78s
+1 passed, 3 deselected, 2 warnings in 4.07s
 ```
 
 ### V10 — PASS
@@ -218,7 +219,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.71s
+1 passed, 3 deselected, 2 warnings in 3.83s
 ```
 
 ### V11 — PASS
@@ -235,7 +236,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.61s
+1 passed, 3 deselected, 2 warnings in 4.01s
 ```
 
 ### V12 — PASS
@@ -252,7 +253,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.83s
+1 passed, 3 deselected, 2 warnings in 4.80s
 ```
 
 ### V13 — PASS
@@ -265,7 +266,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 4.40s
+1 passed, 3 deselected, 1 warning in 4.99s
 ```
 
 ### V16 — PASS
@@ -277,27 +278,27 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
 
 Running 5 tests using 4 workers
 
-(node:22008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:12824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
-(node:14516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:17744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
-(node:22116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:32100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
-(node:22636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:28080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 [1/5] tests\e2e\frontend-reliability.spec.ts:13:1 â€º v1 frontend pending-to-complete flow renders the result views
-[2/5] tests\e2e\quantum-ares.spec.ts:3:1 â€º bank demo renders graph, score, AutoFix delta and signed PDF download
+[2/5] tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
 [3/5] tests\e2e\g8-ux.spec.ts:3:1 â€º public trust surfaces, 404, glossary, and report verification are usable
-[4/5] tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
+[4/5] tests\e2e\quantum-ares.spec.ts:3:1 â€º bank demo renders graph, score, AutoFix delta and signed PDF download
 tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
-V28_GRAPH_SCALE_MS=2793
+V28_GRAPH_SCALE_MS=4660
 
 [5/5] tests\e2e\frontend-reliability.spec.ts:55:1 â€º offline banner and client upload validation are visible
-  5 passed (12.6s)
+  5 passed (15.2s)
 ```
 
 ### V17 — PASS
@@ -397,9 +398,9 @@ SMOKE_PASS
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=85% fixtures=9
-benchmark_1000=2.911s peak=1MiB
-benchmark_5000=14.697s peak=5MiB
-benchmark_10000=34.215s peak=10MiB
+benchmark_1000=3.411s peak=1MiB
+benchmark_5000=17.725s peak=5MiB
+benchmark_10000=37.282s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -421,7 +422,7 @@ warning: in the working copy of 'openapi.json', CRLF will be replaced by LF the 
 > vite build
 
 vite v6.3.5 building for production...
-(node:27656) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:25116) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 âœ“ 2272 modules transformed.
@@ -470,7 +471,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 4.92s
+1 passed, 1 deselected, 2 warnings in 4.75s
 ```
 
 ### V22 — PASS
@@ -487,7 +488,7 @@ tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.59s
+1 passed, 1 deselected, 2 warnings in 3.58s
 ```
 
 ### V23 — PASS
@@ -504,7 +505,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 4.05s
+1 passed, 1 deselected, 2 warnings in 4.81s
 ```
 
 ### V24 — PASS
@@ -536,14 +537,14 @@ V27 PASS initial_js_raw=283.81KB gzip=91.40KB delta_vs_g1=-84.3%
 ```text
 Running 1 test using 1 worker
 
-(node:18732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:23740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 [1/1] tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
 tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
-V28_GRAPH_SCALE_MS=2171
+V28_GRAPH_SCALE_MS=2172
 
-  1 passed (6.0s)
+  1 passed (6.2s)
 ```
 
 ### V29 — PENDING
@@ -584,7 +585,7 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-4 passed, 2 warnings in 8.97s
+4 passed, 2 warnings in 7.69s
 ```
 
 ### V34 — PASS
@@ -601,7 +602,7 @@ tests/test_g7_hardening.py::test_upload_guard_rejects_secrets_without_echoing_va
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 4.49s
+1 passed, 2 warnings in 3.64s
 ```
 
 ### V35 — PASS
@@ -657,11 +658,11 @@ optional security tool runner present
 ```text
 Running 1 test using 1 worker
 
-(node:3556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:19412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 [1/1] tests\e2e\g8-ux.spec.ts:3:1 â€º public trust surfaces, 404, glossary, and report verification are usable
-  1 passed (3.5s)
+  1 passed (3.0s)
 ```
 
 ### V44 — PASS
@@ -721,7 +722,7 @@ required product contract is present
 
 ```text
 .                                                                        [100%]
-1 passed in 3.64s
+1 passed in 3.63s
 ```
 
 ### V53 — PASS
@@ -770,4 +771,10 @@ required product contract is present
 
 ```text
 contributing, issue templates, trust docs, manifest, robots, and sitemap exist
+```
+
+### V61 — PASS
+
+```text
+clean-clone, role-review, and scorecard records exist
 ```
