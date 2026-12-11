@@ -77,7 +77,10 @@ def test_refresh_tampering_expiry_and_report_key_size(tmp_path, monkeypatch):
     with _client(tmp_path, monkeypatch) as client:
         headers = _login(client)
         login = client.post("/api/auth/login", json={"email": "admin@bank.com", "password": "password"}).json()
-        tampered = login["refreshToken"][:-1] + ("a" if login["refreshToken"][-1] != "a" else "b")
+        token_parts = login["refreshToken"].split(".")
+        signature = token_parts[-1]
+        token_parts[-1] = ("a" if signature[0] != "a" else "b") + signature[1:]
+        tampered = ".".join(token_parts)
         assert client.post("/api/auth/refresh", json={"refreshToken": tampered}).status_code == 401
         expired = jwt.encode({"sub": "expired", "type": "refresh", "exp": datetime.now(timezone.utc) - timedelta(seconds=1)}, SECRET_KEY, algorithm=ALGORITHM)
         assert client.post("/api/auth/refresh", json={"refreshToken": expired}).status_code == 401
