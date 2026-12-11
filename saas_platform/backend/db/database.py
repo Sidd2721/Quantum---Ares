@@ -106,6 +106,16 @@ def upsert_search_record(session_id: str, org_id: str, name: str) -> None:
         pass
 
 
+def remove_search_record(session_id: str) -> None:
+    """Remove a deleted scan from the tenant search index."""
+
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DELETE FROM scan_search WHERE session_id = :session_id"), {"session_id": str(session_id)})
+    except Exception:
+        pass
+
+
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:

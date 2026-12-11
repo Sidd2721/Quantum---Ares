@@ -283,6 +283,13 @@ async def scan_patches(scan_id: str, user: User = Depends(_current_user), db: Or
     return {"patches": patches, "total": len(patches)}
 
 
+@router.delete("/scans/{scan_id}", status_code=204)
+async def delete_scan(scan_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    if not Repository(db).delete_session(str(user.org_id), scan_id, str(user.user_id)):
+        raise HTTPException(status_code=404, detail="Scan not found")
+    return Response(status_code=204)
+
+
 @router.get("/scans/{scan_id}/opinion")
 async def scan_opinion(scan_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
     return _opinion_for(db, user, scan_id)
@@ -320,6 +327,17 @@ async def autofix(data: AutoFixApplyRequest, user: User = Depends(_current_user)
 @router.get("/reports/public-key")
 def public_key():
     return report_public_key()
+
+
+@router.get("/reports/public-verify/{report_id}")
+def public_verify(report_id: str, db: OrmSession = Depends(get_db)):
+    """Public integrity check for a shared report identifier; no topology is returned."""
+
+    report = db.query(Report).filter(Report.report_id == str(report_id)).first()
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    valid = _verify_values(report.canonical_json, report.sha256_hash, report.rsa_signature, report.signature_public_key)
+    return {"valid": valid, "report_id": str(report.report_id), "sha256": report.sha256_hash, "signer": report.signer, "anchor_status": report.anchor_status, "verified_at": datetime.now(timezone.utc).isoformat(), "message": "Report signature and hash are valid" if valid else "Report hash or signature is invalid"}
 
 
 @router.get("/reports")

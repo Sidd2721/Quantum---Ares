@@ -65,10 +65,13 @@ export function GraphProvider({ children }: { children: React.ReactNode }) {
                 violations: data.findings || [],
                 violationDetails: data.findings?.map((v: any) => ({
                     id: v.rule_id,
+                    title: v.title || v.description || v.rule_id,
+                    description: v.description || '',
                     severity: v.severity,
                     mitreId: v.mitre_technique_id || v.mitre_id || '—',
                     mitreName: v.mitre_name || '—',
                     node: v.node_id || v.affected_node_ids?.[0],
+                    complianceClauses: v.compliance_clauses || v.standard_mappings || [],
                     engine: v.engine,
                     remediation: v.remediation_steps || v.remediation
                 })) || [],

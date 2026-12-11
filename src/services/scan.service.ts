@@ -23,6 +23,9 @@ export const scanService = {
   detail(id: string, signal?: AbortSignal) {
     return api.get<ScanDetailV1>(`/scans/${encodeURIComponent(id)}`, signal);
   },
+  delete(id: string) {
+    return api.delete(`/scans/${encodeURIComponent(id)}`);
+  },
   patches(id: string, signal?: AbortSignal) {
     return api.get<PatchListV1>(`/scans/${encodeURIComponent(id)}/patches`, signal);
   },
@@ -46,6 +49,12 @@ export const scanService = {
   },
   downloadReport(reportId: string, signal?: AbortSignal) {
     return api.download(`/reports/${encodeURIComponent(reportId)}/download`, signal);
+  },
+  verifyReport(reportId: string) {
+    return api.post<{ valid: boolean; message: string; sha256: string; anchor_status?: string }>('/reports/verify', { report_id: reportId });
+  },
+  publicVerifyReport(reportId: string) {
+    return api.get<{ valid: boolean; report_id: string; message: string; sha256: string; anchor_status?: string }>(`/reports/public-verify/${encodeURIComponent(reportId)}`);
   },
   health(signal?: AbortSignal) {
     return api.get<{ status: string; db: string; fts: string; version?: string }>('/health', signal);

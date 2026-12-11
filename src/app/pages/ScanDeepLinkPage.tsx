@@ -4,7 +4,7 @@ import { ValidationResults } from '../components/results/ValidationResults';
 import { useGraphContext } from '../hooks/useGraphContext';
 import { normalizeApiError } from '../../services/api';
 
-const ALLOWED_TABS = new Set(['graph3d', 'graph', 'score', 'violations', 'quantum', 'autofix', 'chat']);
+const ALLOWED_TABS = new Set(['graph3d', 'graph', 'score', 'violations', 'quantum', 'autofix', 'chat', 'compliance']);
 
 export function ScanDeepLinkPage() {
   const { id, tab } = useParams();

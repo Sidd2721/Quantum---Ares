@@ -186,6 +186,7 @@ export const api = {
     method: 'POST',
     body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
   }, { retryGet: false }),
+  delete: (path: string, signal?: AbortSignal) => request<void>(path, { method: 'DELETE', signal }, { retryGet: false }),
   download: (path: string, signal?: AbortSignal) => request<Blob>(path, { method: 'GET', signal, headers: { Accept: 'application/pdf' } }, { responseType: 'blob' }),
 };
 

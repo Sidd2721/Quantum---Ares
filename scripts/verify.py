@@ -488,6 +488,38 @@ def check_v57() -> Check:
     )
 
 
+def check_v55() -> Check:
+    return source_contract(
+        "V55",
+        "inspect graph legend, filters, fit control, and attack narrative",
+        {
+            "graph": ["Filter graph zone", "Attack paths only", "Fit graph", "Attack narrative"],
+            "legend": ["PUBLIC", "DMZ", "PRIVATE", "Attack Path"],
+        },
+    )
+
+
+def check_v56() -> Check:
+    return source_contract(
+        "V56",
+        "inspect AutoFix projection, band delta, reset, and HNDL migration UX",
+        {
+            "autofix": ["Projected Security Index change", "Projected band", "Reset projection"],
+            "quantum": ["How many years must data stay confidential?", "Migration plan"],
+        },
+    )
+
+
+def check_v58() -> Check:
+    text = source_text() + "\n" + (ROOT / "docs" / "CI_INTEGRATION.md").read_text(encoding="utf-8")
+    missing = [item for item in ["/reports/public-verify/{report_id}", "@router.delete(\"/scans/{scan_id}\"", "QARES_API_URL", "SARIF"] if item not in text]
+    if not (ROOT / "docs" / "CI_INTEGRATION.md").is_file() or not (ROOT / "src" / "app" / "pages" / "ReportVerifyPage.tsx").is_file():
+        missing.append("required G12 files")
+    if missing:
+        return Check("V58", "FAIL", "CI integration, public report verification, and scan deletion contract", json.dumps({"missing": missing}))
+    return Check("V58", "PASS", "CI integration, public report verification, and scan deletion contract", "required G12 integration surfaces are present")
+
+
 def checks() -> list[Check]:
     result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
@@ -496,7 +528,7 @@ def checks() -> list[Check]:
     result.append(check_v28())
     result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
     result.append(check_v33())
-    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v57()])
+    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58()])
     return result
 
 
