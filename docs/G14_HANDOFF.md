@@ -5,15 +5,15 @@ Repository: `Sidd2721/Quantum---Ares`
 
 ## Completed
 
-- Verified implementation branch: `integrate/ultimate`, pushed to GitHub at
-  the final evidence commit `85fc48b`.
+- Verified implementation branch: `codex/ultimate-pr`, with the guest-demo
+  feature committed as `1135d8d` before the evidence commit.
 - Ancestry-correct review branch: `codex/ultimate-pr`, based on GitHub
   `main` and merged with the verified tree without overwriting `main`.
 - Draft pull request: [#2](https://github.com/Sidd2721/Quantum---Ares/pull/2).
-- Final local evidence: `docs/EVIDENCE.md`, V01–V61, **59 PASS / 2 PENDING**.
-- Final code checks: 40 Python tests, typecheck/build, five Playwright tests,
-  1,000-node graph check, smoke flow, clean-clone checks, and production-only
-  npm audit all passed.
+- Final local evidence: `docs/EVIDENCE.md`, V01–V62, **60 PASS / 2 PENDING**.
+- Final code checks: 40 Python tests, typecheck/build, six Playwright tests,
+  guest-login browser coverage, 1,000-node graph check, smoke flow,
+  clean-clone checks, and production-only npm audit all passed twice.
 
 ## Deliberately not claimed
 

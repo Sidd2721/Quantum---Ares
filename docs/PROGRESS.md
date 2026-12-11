@@ -15,7 +15,7 @@
 ## Current Phase: Ultimate completion — G2 complete (`LOCAL COMPLETE; LIVE CHECKPOINT PENDING`)
 
 - **Working repo:** `C:\dev\QARES`
-- **Branch:** `integrate/ultimate`
+- **Branch:** `codex/ultimate-pr`
 - **Baseline Tag:** `baseline-v0` (`eec6c548`)
 - **Canonical origin:** `https://github.com/Sidd2721/Quantum---Ares`
 - **Read-only source preserved:** `C:\dev\Quantum_Ares`; no changes were made there.
