@@ -290,3 +290,20 @@ can be made. The Vercel frontend URL is now recorded above.
   evidence and keeps axe/Lighthouse, Firefox/WebKit, and live restart/provider
   checks explicitly PENDING until those environments are available.
 - G8 V43–V47 are the recorded gates; local source accessibility checks PASS.
+
+## G9 — operational readiness, supply-chain traceability, and handoff — 2026-12-11
+
+- Added `X-Request-ID` response correlation and a database-backed `/ready`
+  endpoint, plus an operations runbook covering rollback, stale scans, key
+  rotation, recovery, and retention responsibilities.
+- Added a generated CycloneDX-style [`SBOM.json`](SBOM.json), Dependabot config,
+  `.gitattributes`, dependency/license posture, and a deterministic generator
+  command. The direct React Router dependency is now 7.18.7 and the transitive
+  Recharts lodash dependency is pinned to 4.18.1 through an npm override;
+  `npm audit --audit-level=high --omit=dev` now reports **0 vulnerabilities**.
+  Optional Bandit, pip-audit, Semgrep, and Trivy checks remain explicit PENDING
+  controls until their executables are installed in release CI.
+- Added judge and resume packs so a reviewer can reproduce the 90-second flow
+  and the next agent can resume without touching the read-only legacy checkout.
+- G9 V48–V50 are the recorded repository/operations gates. Provider live
+  evidence and the final remote/tag/PR gate remain for G10/G14.

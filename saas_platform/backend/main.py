@@ -1,5 +1,6 @@
 import logging
 import os
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -49,7 +50,10 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    incoming_id = request.headers.get("x-request-id", "")
+    request_id = incoming_id[:80] if incoming_id and incoming_id.replace("-", "").isalnum() else str(uuid.uuid4())
     response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "same-origin"
@@ -59,6 +63,7 @@ async def security_headers(request: Request, call_next):
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if request.url.path.startswith("/api/") and (request.headers.get("authorization") or request.url.path.endswith("/download")):
         response.headers["Cache-Control"] = "no-store"
+    logger.info("request_id=%s method=%s path=%s status=%s", request_id, request.method, request.url.path, response.status_code)
     return response
 
 
@@ -111,3 +116,13 @@ def health():
         logger.exception("health database check failed: %s", exc)
         db_status = "error"
     return {"status": "ok" if db_status == "ok" else "degraded", "version": VERSION, "db": db_status, "fts": database.fts_status(), "ml_enabled": os.getenv("ENABLE_ML", "false").lower() == "true"}
+
+
+@app.get("/ready")
+def ready():
+    try:
+        with database.engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return {"ready": True, "db": "ok", "request_contract": "v1"}
+    except Exception:
+        return JSONResponse(status_code=503, content={"ready": False, "db": "error"})
