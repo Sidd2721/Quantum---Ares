@@ -1,0 +1,312 @@
+"""Additive v1 compatibility API.
+
+The existing /api contract remains untouched. This router translates the
+legacy session/camelCase model into the documented scan/snake_case contract.
+"""
+
+import os
+import secrets
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import Response
+from sqlalchemy.orm import Session as OrmSession
+
+from quantum_ares_core.advisory.advisor import AIAdvisor
+from quantum_ares_core.autofix.engine import list_fixes
+from saas_platform.backend.api.routes import (
+    ALLOWED_EXTENSIONS,
+    DEMO_DIR,
+    MAX_UPLOAD_BYTES,
+    _auth_response,
+    _current_user,
+    _download_bytes,
+    _session_payload,
+    _signed_report,
+    _user_info,
+    _verify_values,
+    limiter,
+    report_public_key,
+)
+from saas_platform.backend.api.schemas import AutoFixApplyRequest, LoginRequest, ReportGenerateRequest, SignupRequest, VerifyRequest, WhatIfRequest
+from saas_platform.backend.api.status import public_status
+from saas_platform.backend.auth.jwt_auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token, decode_token, get_current_user, get_password_hash, verify_password
+from saas_platform.backend.db import database
+from saas_platform.backend.db.database import get_db
+from saas_platform.backend.db.models import Report, User
+from saas_platform.backend.db.repository import Repository
+from saas_platform.backend.tasks.background import submit_validation
+
+
+router = APIRouter()
+
+
+def _v1_auth_response(user: User) -> dict:
+    legacy = _auth_response(user)
+    return {
+        "access_token": legacy["accessToken"],
+        "token_type": "bearer",
+        "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        "accessToken": legacy["accessToken"],
+        "refreshToken": legacy["refreshToken"],
+        "user": legacy["user"],
+    }
+
+
+def _error(code: str, message: str) -> HTTPException:
+    return HTTPException(status_code=400, detail={"error": {"code": code, "message": message}})
+
+
+def _risk_summary(findings: list[dict]) -> dict:
+    counts: dict[str, int] = {}
+    for finding in findings:
+        severity = str(finding.get("severity", "UNKNOWN")).lower()
+        counts[severity] = counts.get(severity, 0) + 1
+    return {"total_findings": len(findings), "by_severity": counts}
+
+
+def _patches() -> list[dict]:
+    result = []
+    for item in list_fixes():
+        result.append({
+            "id": item.get("fix_id"),
+            "title": item.get("title") or item.get("fix_id"),
+            "severity": item.get("severity", "medium"),
+            "description": item.get("description", ""),
+            "rule_id": item.get("rule_id"),
+        })
+    return result
+
+
+def _opinion_for(db: OrmSession, user: User, scan_id: str) -> dict:
+    context = _session_payload(db, user, scan_id)
+    answer = AIAdvisor().answer("Summarize the most important security risks and the first actions an executive should take.", context)
+    opinion = answer.get("answer", "No opinion is available for this scan.")
+    return {
+        "opinion": opinion,
+        "confidence": answer.get("confidence", context.get("metadata", {}).get("confidence", {}).get("overall", 0.0)),
+        "ciso_summary": opinion,
+        "tier": answer.get("tier", 1),
+        "sources": answer.get("sources", []),
+    }
+
+
+def _v1_detail(db: OrmSession, user: User, scan_id: str) -> dict:
+    session = Repository(db).get_session(str(user.org_id), scan_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    payload = _session_payload(db, user, scan_id)
+    findings = payload.get("violations", [])
+    opinion = _opinion_for(db, user, scan_id)
+    return {
+        "id": str(session.session_id),
+        "org_id": str(session.org_id),
+        "name": session.name or "Infrastructure scan",
+        "status": public_status(session.status),
+        "graph_json": payload.get("graph", {"nodes": [], "edges": []}),
+        "findings": findings,
+        "security_index": session.security_index,
+        "score_breakdown": payload.get("scores", {}),
+        "risk_summary": _risk_summary(findings),
+        "ai_opinions": opinion,
+        "auto_fix_patches": _patches(),
+        "created_at": session.created_at.isoformat() if session.created_at else None,
+        "completed_at": session.completed_at.isoformat() if session.completed_at else None,
+        "error": session.error_message,
+    }
+
+
+def _queue_path(db: OrmSession, user: User, name: str, path: str, delete_after: bool) -> dict:
+    session = Repository(db).create_pending_validation_session(str(user.org_id), name, str(user.user_id))
+    submit_validation(str(session.session_id), str(user.org_id), str(user.user_id), name, path, delete_after=delete_after)
+    return {"scan_id": str(session.session_id), "status": "pending", "message": "scan queued"}
+
+
+@router.post("/auth/login")
+@limiter.limit("5/minute")
+async def login(request: Request, data: LoginRequest, db: OrmSession = Depends(get_db)):
+    user = Repository(db).get_user_by_email(data.email)
+    if user is None or not verify_password(data.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    return _v1_auth_response(user)
+
+
+@router.post("/auth/register", status_code=201)
+@router.post("/auth/signup", status_code=201)
+async def register(data: SignupRequest, db: OrmSession = Depends(get_db)):
+    repo = Repository(db)
+    if repo.get_user_by_email(data.email):
+        raise HTTPException(status_code=409, detail="User already exists")
+    full_name = data.name or data.email.split("@", 1)[0]
+    _, user = repo.create_organisation_and_user(data.email, get_password_hash(data.password), full_name)
+    return _v1_auth_response(user)
+
+
+@router.post("/auth/refresh")
+async def refresh(request: dict[str, Any], db: OrmSession = Depends(get_db)):
+    token = request.get("refresh_token") or request.get("refreshToken")
+    if not token:
+        raise HTTPException(status_code=401, detail="Refresh token required")
+    payload = decode_token(token, expected_type="refresh")
+    user = Repository(db).get_user_by_id(payload["sub"])
+    if user is None:
+        raise HTTPException(status_code=401, detail="User is no longer active")
+    access = create_access_token({"sub": str(user.user_id), "org_id": str(user.org_id), "role": user.role})
+    return {"access_token": access, "token_type": "bearer", "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60, "accessToken": access}
+
+
+@router.get("/auth/me")
+async def me(user: User = Depends(_current_user)):
+    return _user_info(user)
+
+
+@router.get("/health")
+def health():
+    try:
+        with database.engine.connect() as connection:
+            connection.exec_driver_sql("SELECT 1")
+        db_status = "ok"
+    except Exception:
+        db_status = "error"
+    return {"status": "ok" if db_status == "ok" else "degraded", "db": db_status, "fts": database.fts_status(), "version": "7.45"}
+
+
+@router.post("/validate")
+@limiter.limit("10/minute")
+async def validate(request: Request, file: Optional[UploadFile] = File(None), name: Optional[str] = Form(None), evidence_source: Optional[str] = Form(None), user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    if file is None or not file.filename:
+        raise _error("INVALID_UPLOAD", "Upload a .json, .yaml, .yml, or .tf file")
+    extension = Path(file.filename).suffix.lower()
+    if extension not in ALLOWED_EXTENSIONS:
+        raise _error("INVALID_FILE_TYPE", "Upload a .json, .yaml, .yml, or .tf file")
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"Uploaded file exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit")
+    temp_name: Optional[str] = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp:
+            temp.write(content)
+            temp_name = temp.name
+        return _queue_path(db, user, name or file.filename, temp_name, True)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Unable to queue scan") from exc
+
+
+@router.post("/demo/{scenario}")
+@limiter.limit("10/minute")
+async def demo(request: Request, scenario: str, db: OrmSession = Depends(get_db)):
+    name = Path(scenario).stem.lower()
+    if name not in {"bank", "hospital", "government"}:
+        raise HTTPException(status_code=404, detail="Unknown demo scenario")
+    # The demo is public; the password is generated and never returned.
+    demo_user = Repository(db).ensure_demo_user("demo@quantum-ares.local", get_password_hash(os.getenv("DEMO_PASSWORD") or secrets.token_urlsafe(32)))
+    return _queue_path(db, demo_user, f"{name}.json", str(DEMO_DIR / f"{name}.json"), False)
+
+
+@router.get("/demo")
+async def demos(user: User = Depends(_current_user)):
+    return {"scenarios": [{"id": name, "name": name.title(), "description": f"{name.title()} infrastructure demo", "filename": f"{name}.json"} for name in ("bank", "hospital", "government")]}
+
+
+@router.get("/scans")
+async def scans(page: int = Query(1, ge=1), limit: int = Query(20, ge=1, le=100), q: Optional[str] = Query(None, max_length=120), user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    rows, total = Repository(db).list_sessions(str(user.org_id), limit=limit, offset=(page - 1) * limit, q=q)
+    return {"scans": [{"id": str(row.session_id), "name": row.name or "Infrastructure scan", "status": public_status(row.status), "security_index": row.security_index, "created_at": row.created_at.isoformat() if row.created_at else None} for row in rows], "total": total, "page": page, "limit": limit}
+
+
+@router.get("/scans/{scan_id}/status")
+async def scan_status(scan_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    session = Repository(db).get_session(str(user.org_id), scan_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    error = {"code": "SCAN_FAILED", "message": session.error_message} if session.error_message else None
+    return {"status": public_status(session.status), "progress": session.progress or 0, "current_stage": session.current_stage, "error": error}
+
+
+@router.get("/scans/{scan_id}")
+async def scan_detail(scan_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    return _v1_detail(db, user, scan_id)
+
+
+@router.get("/scans/{scan_id}/patches")
+async def scan_patches(scan_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    if Repository(db).get_session(str(user.org_id), scan_id) is None:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    patches = _patches()
+    return {"patches": patches, "total": len(patches)}
+
+
+@router.get("/scans/{scan_id}/opinion")
+async def scan_opinion(scan_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    return _opinion_for(db, user, scan_id)
+
+
+@router.post("/whatif")
+async def whatif(data: WhatIfRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    from saas_platform.backend.api.routes import _what_if_result
+
+    return _what_if_result(db, user, data)
+
+
+@router.get("/autofix")
+@router.get("/autofix/fixes")
+async def autofix_options(user: User = Depends(_current_user)):
+    return {"patches": _patches(), "fixes": _patches()}
+
+
+@router.post("/autofix")
+async def autofix(data: AutoFixApplyRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    fixes = data.fix_ids or data.fixes or []
+    projected = _what_if_result(db, user, WhatIfRequest(session_id=data.session_id, fixes=fixes))
+    return {"scan_id": data.session_id, "applied_fixes": fixes, "updated_scores": projected["projected_scores"], "delta": projected["delta"], "remaining_violations": max(0, len(_v1_detail(db, user, data.session_id)["findings"]) - len(fixes))}
+
+
+@router.get("/reports/public-key")
+def public_key():
+    return report_public_key()
+
+
+@router.get("/reports")
+async def reports(user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    rows = Repository(db).list_reports(str(user.org_id))
+    return {"reports": [{"id": str(row.report_id), "session_id": str(row.session_id), "name": row.name or "Security report", "created_at": row.created_at.isoformat() if row.created_at else None, "sha256": row.sha256_hash, "anchor_status": row.anchor_status} for row in rows], "total": len(rows)}
+
+
+@router.post("/reports")
+async def create_report(data: ReportGenerateRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    repo = Repository(db)
+    payload = _session_payload(db, user, data.session_id)
+    canonical, digest, signature, public_key_value, ephemeral = _signed_report(payload)
+    report = Report(session_id=data.session_id, org_id=str(user.org_id), name=payload["name"], canonical_json=canonical, sha256_hash=digest, rsa_signature=signature, signature_public_key=public_key_value, signer="ephemeral-rsa-2048" if ephemeral else "configured-rsa-2048", signature_ephemeral=1 if ephemeral else 0, anchor_status="not_anchored")
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+    return {"report_id": str(report.report_id), "session_id": data.session_id, "sha256": digest, "signature": signature, "download_url": f"/api/v1/reports/{report.report_id}/download"}
+
+
+@router.get("/reports/{report_id}/download")
+async def report_download(report_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    report = Repository(db).get_report(str(user.org_id), report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    return Response(content=_download_bytes(report), media_type="application/pdf", headers={"Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="quantum-ares-{report.report_id}.pdf"'})
+
+
+@router.post("/reports/verify")
+@router.post("/verify")
+async def verify(data: VerifyRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    if not data.report_id:
+        raise HTTPException(status_code=422, detail="report_id is required")
+    report = Repository(db).get_report(str(user.org_id), data.report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    canonical = data.canonical_json or report.canonical_json
+    digest = data.sha256 or report.sha256_hash
+    signature = data.signature or report.rsa_signature
+    valid = _verify_values(canonical, digest, signature, report.signature_public_key)
+    return {"valid": valid, "report_id": str(report.report_id), "sha256": digest, "signer": report.signer, "anchor_status": report.anchor_status, "verified_at": datetime.now(timezone.utc).isoformat(), "message": "Report signature and hash are valid" if valid else "Report hash or signature is invalid"}

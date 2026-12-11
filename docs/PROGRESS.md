@@ -1,10 +1,12 @@
 # QUANTUM-ARES — Progress Log
 
-## Current Phase: Phase 6 — Credibility (`LOCAL COMPLETE; LIVE CHECKPOINT PENDING`)
+## Current Phase: Ultimate completion — G2 complete (`LOCAL COMPLETE; LIVE CHECKPOINT PENDING`)
 
-- **Branch:** `finish/quantum-ares`
-- **Baseline Tag:** `pre-cleanup` (`fa05eb8`)
-- **Base Decision:** Option B — `https://github.com/Sidd2721/Quantum---Ares` (`fa05eb8`) cloned to `C:\dev\Quantum_Ares` (OneDrive directory out of scope due to cloud file dehydration).
+- **Working repo:** `C:\dev\QARES`
+- **Branch:** `integrate/ultimate`
+- **Baseline Tag:** `baseline-v0` (`eec6c548`)
+- **Canonical origin:** `https://github.com/Sidd2721/Quantum---Ares`
+- **Read-only source preserved:** `C:\dev\Quantum_Ares`; no changes were made there.
 
 ---
 
@@ -101,3 +103,25 @@ can be made. The Vercel frontend URL is now recorded above.
 - Fresh local matrix: V02–V20 **PASS**, V01 **PENDING** because `gitleaks` is not installed; V16 E2E and V18 smoke both passed against the current checkout.
 - Added [`PROJECT_STATUS_AND_COMPARISON.md`](PROJECT_STATUS_AND_COMPARISON.md), [`QUANTUM-ARES-BACKEND-API-CONTRACT.md`](QUANTUM-ARES-BACKEND-API-CONTRACT.md), and [`QUANTUM-ARES-INTEGRATION-ROADMAP.md`](QUANTUM-ARES-INTEGRATION-ROADMAP.md).
 - Identified the important compatibility decision: the current tested API is `/api` with session/camelCase responses, while the supplied group contract is `/api/v1` with scan/snake_case responses. No silent breaking rewrite was made.
+
+## G2 — API v1 and production hardening — 2026-12-11
+
+- Added the additive `/api/v1` contract while preserving `/api` compatibility.
+- Added organization-scoped scan listing/search, detail, status polling, patches,
+  opinion, what-if, autofix, reports, signed downloads, public-key discovery,
+  and report verification.
+- Added an in-process bounded background queue with `pending -> running ->
+  complete|failed`, persisted progress/error fields, and startup stale-scan
+  reaping. No Celery or Redis was introduced.
+- Added real SQLite FTS5 probing and PostgreSQL tsvector/GIN schema support,
+  guarded idempotent migrations, 10 MiB upload enforcement, proxy-aware rate
+  limiting, production signing-key enforcement, security headers, and the v1
+  health check path.
+- Added generated TypeScript v1 response types and regenerated `openapi.json`
+  from the actual FastAPI app (43 paths, 25 schemas).
+- Evidence: `pytest -q` = **38 passed**; typecheck and Vite build = **PASS**;
+  V21, V22, V23, and V33 = **PASS**. V16 and V18 remain **PENDING** until the
+  local services/browser are started for the final live-style checks.
+- Known risks carried forward: npm audit reports 20 vulnerabilities and live
+  Render/Neon evidence is still pending. These are scheduled for the hardening
+  and deployment gates rather than being represented as complete.

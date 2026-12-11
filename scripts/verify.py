@@ -104,7 +104,8 @@ def check_v01() -> Check:
             indent=2,
         )
         return Check("V01", "FAIL", "repository layout + .gitignore + duplicate tree scan", output)
-    gitleaks_code, gitleaks_out = run(["gitleaks", "detect", "--no-banner", "--redact", "--source", str(ROOT)], timeout=180)
+    gitleaks_command = os.getenv("GITLEAKS_PATH") or shutil.which("gitleaks") or "gitleaks"
+    gitleaks_code, gitleaks_out = run([gitleaks_command, "detect", "--no-banner", "--redact", "--source", str(ROOT)], timeout=180)
     if gitleaks_code == 127:
         return Check("V01", "PENDING", "gitleaks detect --source <repo>", "gitleaks is not installed; tree/history scan pending")
     if gitleaks_code != 0:
@@ -334,10 +335,26 @@ def check_v20() -> Check:
     return Check("V20", "PASS", "test required documentation", "all required docs exist and are non-empty")
 
 
+def check_v21() -> Check:
+    return pytest_gate("V21", "tests/test_api_v1.py -k contract", "v1 endpoint contract and organization-isolation gates", timeout=180)
+
+
+def check_v22() -> Check:
+    return pytest_gate("V22", "tests/test_api_v1.py -k upload", "v1 upload extension, 10 MiB limit, and rate-limit gates", timeout=180)
+
+
+def check_v23() -> Check:
+    return pytest_gate("V23", "tests/test_api_v1.py -k contract", "v1 health/FTS, async status, detail, patches, opinion, and report gates", timeout=180)
+
+
+def check_v33() -> Check:
+    return pytest_gate("V33", "tests/test_prod_hardening.py", "production signing, reaper, proxy, and idempotent-schema gates", timeout=180)
+
+
 def checks() -> list[Check]:
     result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
-    result.extend([check_v14(), check_v15(), check_v20()])
+    result.extend([check_v14(), check_v15(), check_v20(), check_v21(), check_v22(), check_v23(), check_v33()])
     return result
 
 

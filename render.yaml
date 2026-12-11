@@ -5,17 +5,25 @@ services:
     region: ohio
     plan: free
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /health
+    healthCheckPath: /api/v1/health
     envVars:
       - key: ENV
         value: production
       - key: ENABLE_ML
         value: "false"
       - key: SEED_DEMO
-        value: "true"
+        value: "false"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      - key: REPORT_SIGNING_KEY
+        sync: false
+      - key: MAX_UPLOAD_BYTES
+        value: "10485760"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: STALE_SCAN_SECONDS
+        value: "900"

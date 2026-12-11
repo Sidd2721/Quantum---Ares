@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-11T13:29:47.557905+00:00`
-Commit: `eec6c548d2e76db15486dc0c352629352f7532c1`
+Generated: `2026-12-11T14:07:27.354191+00:00`
+Commit: `645fcc87b525c91f6f021ff68d6e758345af2009`
 
 | Check | Status | Command |
 |---|---|---|
@@ -25,16 +25,20 @@ Commit: `eec6c548d2e76db15486dc0c352629352f7532c1`
 | V14 | **PASS** | `python backend/scripts/export_openapi.py && git diff --exit-code -- openapi.json` |
 | V15 | **PASS** | `npm run typecheck && npm run build` |
 | V20 | **PASS** | `test required documentation` |
+| V21 | **PASS** | `v1 endpoint contract and organization-isolation gates` |
+| V22 | **PASS** | `v1 upload extension, 10 MiB limit, and rate-limit gates` |
+| V23 | **PASS** | `v1 health/FTS, async status, detail, patches, opinion, and report gates` |
+| V33 | **PASS** | `production signing, reaper, proxy, and idempotent-schema gates` |
 
 ## Trimmed command output
 
 ### V01 — PASS
 
 ```text
-6:56PM INF Unknown SCM platform. Use --platform to include links in findings. host=
-6:56PM INF 42 commits scanned.
-6:56PM INF scanned ~1133824 bytes (1.13 MB) in 966ms
-6:56PM INF no leaks found
+7:33PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+7:33PM INF 43 commits scanned.
+7:33PM INF scanned ~1169420 bytes (1.17 MB) in 1.14s
+7:33PM INF no leaks found
 ```
 
 ### V02 — PASS
@@ -52,13 +56,13 @@ no banned patterns found
 ### V04 — PASS
 
 ```text
-................................                                         [100%]
+......................................                                   [100%]
 ============================== warnings summary ===============================
 .venv311\Lib\site-packages\starlette\testclient.py:36
   C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
-tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_advisory
+tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenant
   C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
     _argon2_cffi.__version__, max_version)
 
@@ -76,7 +80,7 @@ quantum_ares_core\autofix\__init__.py               2      0   100%
 quantum_ares_core\autofix\engine.py                83     16    81%
 quantum_ares_core\cli.py                           34     34     0%
 quantum_ares_core\compliance\__init__.py            0      0   100%
-quantum_ares_core\compliance\
+quantum_ares_core\compliance\m
 ...[trimmed]
 ```
 
@@ -87,28 +91,28 @@ ZT rule id: CAUGHT
 cated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
-tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_advisory
+tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenant
   C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 31 passed, 2 warnings in 8.56s
+1 failed, 37 passed, 2 warnings in 14.64s
 scoring weight: CAUGHT
 ated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
-tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_advisory
+tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenant
   C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 31 passed, 2 warnings in 8.00s
+1 failed, 37 passed, 2 warnings in 13.67s
 attack-path condition: CAUGHT
-:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.me
+716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
 ```
 
@@ -130,7 +134,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.01s
+1 passed, 13 deselected in 1.10s
 ```
 
 ### V08 — PASS
@@ -147,7 +151,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.46s
+1 passed, 2 warnings in 3.99s
 ```
 
 ### V09 — PASS
@@ -164,7 +168,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.56s
+1 passed, 3 deselected, 2 warnings in 3.71s
 ```
 
 ### V10 — PASS
@@ -181,7 +185,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.37s
+1 passed, 3 deselected, 2 warnings in 3.60s
 ```
 
 ### V11 — PASS
@@ -198,7 +202,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.40s
+1 passed, 3 deselected, 2 warnings in 3.57s
 ```
 
 ### V12 — PASS
@@ -215,7 +219,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.65s
+1 passed, 3 deselected, 2 warnings in 3.49s
 ```
 
 ### V13 — PASS
@@ -228,7 +232,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 4.06s
+1 passed, 3 deselected, 1 warning in 4.08s
 ```
 
 ### V16 — PENDING
@@ -254,7 +258,8 @@ services:
       CORS_ORIGINS: http://localhost
       DATABASE_URL: postgresql://quantum_ares:quantum_ares_local_only@db:5432/quantum_ares
       ENABLE_ML: "false"
-      ENV: production
+      ENV: development
+      MAX_UPLOAD_BYTES: "10485760"
       SECRET_KEY: local-compose-only-change-me
       SEED_DEMO: "true"
     networks:
@@ -320,10 +325,10 @@ requires running services; set RUN_SMOKE=true to execute
 ```text
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
-rules=20 templates=10 coverage=86% fixtures=9
-benchmark_1000=2.889s peak=1MiB
-benchmark_5000=15.192s peak=5MiB
-benchmark_10000=30.948s peak=10MiB
+rules=20 templates=10 coverage=85% fixtures=9
+benchmark_1000=2.835s peak=1MiB
+benchmark_5000=15.053s peak=5MiB
+benchmark_10000=30.427s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -344,7 +349,7 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:21740) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:6244) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 âœ“ 2256 modules transformed.
@@ -353,7 +358,7 @@ computing gzip size...
 dist/index.html                     0.45 kB â”‚ gzip:   0.30 kB
 dist/assets/index-NgpZIa4C.css     89.43 kB â”‚ gzip:  14.44 kB
 dist/assets/index-C6c4ZrFh.js   1,809.12 kB â”‚ gzip: 510.00 kB
-âœ“ built in 11.15s
+âœ“ built in 11.28s
 ```
 
 ### V20 — PASS
@@ -362,31 +367,70 @@ dist/assets/index-C6c4ZrFh.js   1,809.12 kB â”‚ gzip: 510.00 kB
 all required docs exist and are non-empty
 ```
 
-## G1 command evidence — 2026-12-11
+### V21 — PASS
 
 ```text
-git clone <canonical-local-repo> C:\dev\QARES
-BASE_HEAD=eec6c548d2e76db15486dc0c352629352f7532c1
-BRANCH=integrate/ultimate
-TAG=baseline-v0
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
-pytest -q
-32 passed, 2 warnings in 13.58s
+tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenant
+  C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
 
-gitleaks 8.30.1
-working tree: 42 commits scanned; no leaks found; exit 0
-history: 42 commits scanned; no leaks found; exit 0
-
-npm ci
-added 359 packages; 20 vulnerabilities (2 low, 2 moderate, 12 high, 4 critical)
-
-npm run typecheck
-exit 0
-
-npm run build
-2256 modules transformed
-dist/assets/index-C6c4ZrFh.js 1,809.12 kB; gzip 510.00 kB
-built in 11.60s
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 deselected, 2 warnings in 3.83s
 ```
 
-G1 production findings are recorded in [`docs/PROD_GAPS.md`](PROD_GAPS.md).
+### V22 — PASS
+
+```text
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
+  C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 deselected, 2 warnings in 3.26s
+```
+
+### V23 — PASS
+
+```text
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenant
+  C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 deselected, 2 warnings in 3.70s
+```
+
+### V33 — PASS
+
+```text
+....                                                                     [100%]
+============================== warnings summary ===============================
+.venv311\Lib\site-packages\starlette\testclient.py:36
+  C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_reload
+  C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+4 passed, 2 warnings in 7.57s
+```
