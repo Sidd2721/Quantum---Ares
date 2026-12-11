@@ -33,7 +33,7 @@ from saas_platform.backend.api.routes import (
     report_public_key,
 )
 from saas_platform.backend.api.schemas import AutoFixApplyRequest, ChatRequest, LoginRequest, ReportGenerateRequest, SignupRequest, VerifyRequest, WhatIfRequest
-from saas_platform.backend.api.status import public_status
+from saas_platform.backend.api.status import public_status, stage_payload
 from saas_platform.backend.auth.jwt_auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token, decode_token, get_current_user, get_password_hash, verify_password
 from saas_platform.backend.db import database
 from saas_platform.backend.db.database import get_db
@@ -82,6 +82,40 @@ def _patches() -> list[dict]:
     return result
 
 
+def _explain_findings(findings: list[dict], confidence: Any) -> list[dict]:
+    """Additive explainability fields for executive and engineer views."""
+
+    patch_by_rule = {str(item.get("rule_id")): item.get("id") for item in _patches() if item.get("rule_id")}
+    confidence_value = confidence.get("overall", confidence.get("score", 0.0)) if isinstance(confidence, dict) else confidence
+    try:
+        confidence_value = round(float(confidence_value), 2)
+    except (TypeError, ValueError):
+        confidence_value = 0.0
+    explained = []
+    for index, finding in enumerate(findings):
+        item = dict(finding)
+        rule_id = str(item.get("rule_id") or item.get("id") or f"finding-{index + 1}")
+        nodes = item.get("affected_node_ids") or item.get("node_ids") or ([item.get("node_id")] if item.get("node_id") else [])
+        remediation = item.get("remediation_steps") or item.get("remediation") or []
+        if isinstance(remediation, str):
+            remediation = [remediation]
+        standards = item.get("compliance_clauses") or item.get("standards") or []
+        if isinstance(standards, str):
+            standards = [standards]
+        item.update({
+            "id": item.get("id") or rule_id,
+            "title": item.get("title") or rule_id.replace("-", " ").title(),
+            "why_it_matters": item.get("why_it_matters") or item.get("description") or "This condition can increase exposure in the assessed architecture.",
+            "evidence": item.get("evidence") or {"node_ids": nodes},
+            "standard_mappings": standards,
+            "recommended_fix": remediation,
+            "patch_id": item.get("patch_id") or patch_by_rule.get(rule_id),
+            "confidence": item.get("confidence", confidence_value),
+        })
+        explained.append(item)
+    return explained
+
+
 def _opinion_for(db: OrmSession, user: User, scan_id: str) -> dict:
     context = _session_payload(db, user, scan_id)
     answer = AIAdvisor().answer("Summarize the most important security risks and the first actions an executive should take.", context)
@@ -100,8 +134,9 @@ def _v1_detail(db: OrmSession, user: User, scan_id: str) -> dict:
     if session is None:
         raise HTTPException(status_code=404, detail="Scan not found")
     payload = _session_payload(db, user, scan_id)
-    findings = payload.get("violations", [])
+    findings = _explain_findings(payload.get("violations", []), (payload.get("metadata") or {}).get("confidence", {}))
     opinion = _opinion_for(db, user, scan_id)
+    lifecycle = stage_payload(session.status, session.current_stage, session.progress)
     return {
         "id": str(session.session_id),
         "org_id": str(session.org_id),
@@ -117,6 +152,7 @@ def _v1_detail(db: OrmSession, user: User, scan_id: str) -> dict:
         "created_at": session.created_at.isoformat() if session.created_at else None,
         "completed_at": session.completed_at.isoformat() if session.completed_at else None,
         "error": session.error_message,
+        **lifecycle,
     }
 
 
@@ -231,7 +267,7 @@ async def scan_status(scan_id: str, user: User = Depends(_current_user), db: Orm
     if session is None:
         raise HTTPException(status_code=404, detail="Scan not found")
     error = {"code": "SCAN_FAILED", "message": session.error_message} if session.error_message else None
-    return {"status": public_status(session.status), "progress": session.progress or 0, "current_stage": session.current_stage, "error": error}
+    return {"status": public_status(session.status), "progress": session.progress or 0, "current_stage": session.current_stage, "error": error, **stage_payload(session.status, session.current_stage, session.progress)}
 
 
 @router.get("/scans/{scan_id}")

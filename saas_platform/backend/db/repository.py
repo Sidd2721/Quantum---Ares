@@ -94,6 +94,16 @@ class Repository:
         self.db.refresh(session)
         return session
 
+    def update_session_stage(self, org_id: str, session_id: str, stage: str, progress: int) -> Optional[Session]:
+        session = self.get_session(org_id, session_id)
+        if session is None or session.status != "RUNNING":
+            return session
+        session.current_stage = stage
+        session.progress = max(0, min(99, int(progress)))
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
     def complete_pending_session(self, org_id: str, session_id: str, graph_json: Dict[str, Any], pipeline_result: Dict[str, Any], duration_ms: int) -> Optional[Session]:
         session = self.get_session(org_id, session_id)
         if session is None:

@@ -8,6 +8,7 @@ import { AutoFixPanel } from './AutoFixPanel';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { normalizeApiError } from '../../../services/api';
 import { scanService } from '../../../services/scan.service';
+import { scoreBand, securityIndex } from '../../data/scoring';
 
 const INNER_TABS = [
   { id: 'graph3d', label: '⬡ 3D Graph' },
@@ -30,16 +31,17 @@ const C = {
   textSub: 'var(--c-text-sub)',
 };
 
-interface ValidationResultsProps { sessionName?: string; }
+interface ValidationResultsProps { sessionName?: string; initialTab?: string; }
 
-export function ValidationResults({ sessionName: propName }: ValidationResultsProps) {
-  const [activeTab, setActiveTab] = useState('graph3d');
+export function ValidationResults({ sessionName: propName, initialTab = 'graph3d' }: ValidationResultsProps) {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const { sessionName, sessionId, scores, nodes, violations } = useGraphContext();
   const { loading: graphLoading, error: graphError } = useGraphContext();
 
-  const totalScore = Math.round(scores.zeroTrust * 0.35 + (100 - scores.quantumVuln) * 0.2 + scores.attackPath * 0.25 + scores.supplyChain * 0.1 + scores.compliance * 0.1);
+  const totalScore = securityIndex(scores);
+  const band = scoreBand(totalScore);
 
   if (graphLoading) return <div role="status" style={{ padding: 32, color: C.textSub }}>Loading scan results…</div>;
   if (graphError) return <div role="alert" style={{ padding: 32, color: '#b91c1c' }}>Unable to load this scan: {graphError}</div>;
@@ -75,8 +77,9 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
             {sessionName || propName}
           </div>
           <div style={{ color: C.textSub, fontSize: 13 }}>
-            Entities: {nodes.length} · Critical Faults: {violations.length} · ID: {sessionId || 'NEW'}
+            Entities: {nodes.length} · Findings: {violations.length} · ID: {sessionId || 'NEW'}
           </div>
+          <div style={{ marginTop: 6, color: band.color, fontSize: 12, fontWeight: 800 }}>Security posture: {band.name}</div>
         </div>
 
         <button
@@ -129,6 +132,8 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
+            aria-pressed={activeTab === tab.id}
+            aria-label={tab.label.replace('⬡ ', '')}
             style={{
               flex: 1, minWidth: 'max-content',
               padding: '9px 18px', borderRadius: 8, border: 'none',

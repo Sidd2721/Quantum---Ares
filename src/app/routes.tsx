@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { createBrowserRouter, Navigate, Outlet } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from './hooks/useAuth';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
@@ -9,17 +9,20 @@ const OverviewTab = lazy(() => import('./components/dashboard/OverviewTab').then
 const HistoryTab = lazy(() => import('./components/dashboard/HistoryTab').then((module) => ({ default: module.HistoryTab })));
 const UploadTab = lazy(() => import('./components/dashboard/UploadTab').then((module) => ({ default: module.UploadTab })));
 const ReportsTab = lazy(() => import('./components/dashboard/ReportsTab').then((module) => ({ default: module.ReportsTab })));
+const ScanDeepLinkPage = lazy(() => import('./pages/ScanDeepLinkPage').then((module) => ({ default: module.ScanDeepLinkPage })));
+const GlossaryPage = lazy(() => import('./pages/GlossaryPage').then((module) => ({ default: module.GlossaryPage })));
 
 /**
  * Protected layout — redirects to /login if no authenticated user found in localStorage.
  */
 function ProtectedLayout() {
   const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
   if (loading) {
     return <div style={{ padding: 32 }}>Checking session…</div>;
   }
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
   }
   return <Outlet />;
 }
@@ -33,6 +36,7 @@ export const router = createBrowserRouter([
     path: '/login',
     Component: LoginPage,
   },
+  { path: '/glossary', Component: GlossaryPage },
   {
     // Wrapper that enforces authentication
     element: <ProtectedLayout />,
@@ -45,8 +49,11 @@ export const router = createBrowserRouter([
           { path: 'history', Component: HistoryTab },
           { path: 'upload', Component: UploadTab },
           { path: 'reports', Component: ReportsTab },
+          { path: 'scans/:id/:tab?', Component: ScanDeepLinkPage },
         ],
       },
+      // Shareable scan URLs remain stable even when the viewer is outside the dashboard shell.
+      { path: '/scans/:id/:tab?', Component: ScanDeepLinkPage },
     ],
   },
   {

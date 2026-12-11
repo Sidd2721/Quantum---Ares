@@ -23,11 +23,16 @@ export interface ScanSummaryV1 {
   created_at: string | null;
 }
 
+export interface ScanStageV1 { name: string; state: 'pending' | 'running' | 'complete' | 'failed'; }
+
 export interface ScanStatusV1 {
   status: ScanStatus;
   progress: number;
   current_stage?: string | null;
   error?: { code: string; message: string } | null;
+  stage?: string | null;
+  stages?: ScanStageV1[];
+  percent?: number;
 }
 
 export interface ScanDetailV1 {
@@ -45,6 +50,9 @@ export interface ScanDetailV1 {
   created_at: string | null;
   completed_at: string | null;
   error?: string | null;
+  stage?: string | null;
+  stages?: ScanStageV1[];
+  percent?: number;
 }
 
 export interface ScanListResponseV1 {

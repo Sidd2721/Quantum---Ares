@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { Shield, Zap, Package, FileCheck, Upload, GitBranch, BarChart3, FileText, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
+import { scanService } from '../../services/scan.service';
+import { JudgeTour } from '../components/home/JudgeTour';
 
 const NAV_LINKS = ['Features', 'How It Works', 'Why India'];
 const ThreeJSHero = lazy(() => import('../components/home/ThreeJSHero').then((module) => ({ default: module.ThreeJSHero })));
@@ -11,7 +13,7 @@ const FEATURES = [
   {
     icon: Shield,
     title: 'Zero-Trust Validation',
-    desc: '100+ rules mapped to MITRE ATT&CK. Every trust boundary validated.',
+    desc: '20 deterministic rules mapped to trust boundaries. Every finding explains the evidence and fix.',
   },
   {
     icon: Zap,
@@ -65,9 +67,12 @@ const C = {
 export function HomePage() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, signup } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [backendState, setBackendState] = useState<'checking' | 'ready' | 'offline'>('checking');
+  const [tourOpen, setTourOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -75,9 +80,31 @@ export function HomePage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(() => { if (active && backendState === 'checking') setBackendState('offline'); }, 3_000);
+    void scanService.health().then(() => { if (active) setBackendState('ready'); }).catch(() => { if (active) setBackendState('offline'); });
+    return () => { active = false; window.clearTimeout(timer); };
+  }, []);
+
   const handleCTA = () => {
     if (isAuthenticated) navigate('/dashboard');
     else navigate('/login');
+  };
+
+  const tryBankDemo = async () => {
+    setDemoBusy(true);
+    try {
+      if (!isAuthenticated) {
+        const suffix = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+        await signup(`demo-${suffix}@example.invalid`, `Demo-${suffix}-Qa9!`, 'Bank demo viewer');
+      }
+      navigate('/dashboard/upload?demo=bank');
+    } catch {
+      navigate('/login?demo=bank');
+    } finally {
+      setDemoBusy(false);
+    }
   };
 
   return (
@@ -493,8 +520,8 @@ export function HomePage() {
           </p>
 
           <div style={{ display: 'flex', gap: 16, marginBottom: 40, flexWrap: 'wrap' }}>
-            <button className="qa-btn-navy" onClick={handleCTA}>Try Demo →</button>
-            <button className="qa-btn-outline-navy">Watch How It Works</button>
+            <button className="qa-btn-navy" onClick={() => void tryBankDemo()} disabled={demoBusy}>{demoBusy ? 'Preparing demo…' : 'Try the Bank demo →'}</button>
+            <button className="qa-btn-outline-navy" onClick={() => setTourOpen(true)}>Take the 90-second tour</button>
           </div>
 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -507,6 +534,10 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <JudgeTour open={tourOpen} onClose={() => setTourOpen(false)} />
+
+      {backendState === 'offline' && <section aria-label="Offline sample" style={{ padding: '16px 80px', background: C.bgAlt, borderTop: `1px solid ${C.border}` }}><div style={{ maxWidth: 900, margin: '0 auto', padding: 16, borderRadius: 10, border: `1px solid ${C.border}`, background: C.bgCard, color: C.textSub }}><strong style={{ color: C.navy }}>Offline sample</strong> — the live backend did not answer within 3 seconds. This illustrative 0–100 flow is not a user scan; retry the Bank demo when the backend is ready.</div></section>}
 
       {/* SECTION 2 — CIBIL ANALOGY */}
       <section id="features" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router';
+import { useNavigate, Link, useLocation } from 'react-router';
 import { Eye, EyeOff, Shield, Zap, Link2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
@@ -20,6 +20,7 @@ const C = {
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, signup, isAuthenticated } = useAuth();
   const [isSignUp, setIsSignUp] = useState(false);
   const [name, setName] = useState('');
@@ -31,9 +32,9 @@ export function LoginPage() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated) { navigate('/dashboard', { replace: true }); return; }
+    if (isAuthenticated) { navigate((location.state as { from?: string } | null)?.from || '/dashboard', { replace: true }); return; }
     setMounted(true);
-  }, []);
+  }, [isAuthenticated, location.state, navigate]);
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -52,7 +53,7 @@ export function LoginPage() {
         if (!success) setError('Invalid email or password.');
       }
 
-      if (success) navigate('/dashboard', { replace: true });
+      if (success) navigate((location.state as { from?: string } | null)?.from || '/dashboard', { replace: true });
     } catch (err: any) {
       setError(err?.data?.detail || err?.message || 'An unexpected error occurred.');
     } finally {

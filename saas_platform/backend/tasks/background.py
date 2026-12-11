@@ -42,9 +42,11 @@ def _run_validation(session_id: str, org_id: str, actor_id: str, name: str, path
     db = database.SessionLocal()
     try:
         repo = Repository(db)
-        if repo.mark_session_running(org_id, session_id, stage="analysis", progress=10) is None:
+        if repo.mark_session_running(org_id, session_id, stage="parse", progress=5) is None:
             return
+        repo.update_session_stage(org_id, session_id, stage="graph", progress=15)
         result = run_pipeline(path)
+        repo.update_session_stage(org_id, session_id, stage="scoring", progress=85)
         graph_json = _graph_json(result["graph"])
         if len(graph_json.get("nodes", [])) > MAX_NODES:
             raise ValueError(f"Graph exceeds the {MAX_NODES}-node limit")

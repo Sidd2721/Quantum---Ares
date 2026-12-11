@@ -431,6 +431,63 @@ def check_v33() -> Check:
     return pytest_gate("V33", "tests/test_prod_hardening.py", "production signing, reaper, proxy, and idempotent-schema gates", timeout=180)
 
 
+def source_contract(check_id: str, command: str, requirements: dict[str, list[str]]) -> Check:
+    text = source_text()
+    missing = {label: needles for label, needles in requirements.items() if not all(needle in text for needle in needles)}
+    if missing:
+        return Check(check_id, "FAIL", command, json.dumps({"missing": missing}, sort_keys=True))
+    return Check(check_id, "PASS", command, "required product contract is present")
+
+
+def check_v51() -> Check:
+    return source_contract(
+        "V51",
+        "inspect landing CTA, JudgeTour, health timeout, and offline label",
+        {
+            "landing": ["Try the Bank demo", "Take the 90-second tour", "Offline sample"],
+            "tour": ["JudgeTour", "Security Index", "Auto-fix delta", "Signed report"],
+            "health": ["3_000", "scanService.health"],
+        },
+    )
+
+
+def check_v52() -> Check:
+    return pytest_gate("V52", "tests/test_explainability.py", "finding explainability over all nine canonical fixtures", timeout=180)
+
+
+def check_v53() -> Check:
+    return source_contract(
+        "V53",
+        "inspect protected scan deep-link routes and post-login return path",
+        {
+            "routes": ["/scans/:id/:tab?", "ScanDeepLinkPage", "ALLOWED_TABS"],
+            "redirect": ["location.state", "location.pathname"],
+        },
+    )
+
+
+def check_v54() -> Check:
+    return source_contract(
+        "V54",
+        "inspect backend stage payload and frontend elapsed-time stepper",
+        {
+            "backend": ["PIPELINE_STAGES", "stage_payload", '"percent"'],
+            "frontend": ["elapsedMs", "ScanStageV1", "Start a new scan"],
+        },
+    )
+
+
+def check_v57() -> Check:
+    return source_contract(
+        "V57",
+        "inspect public glossary route and plain-language definitions",
+        {
+            "route": ["/glossary", "GlossaryPage"],
+            "terms": ["HNDL", "ML-KEM", "SBOM", "blast radius"],
+        },
+    )
+
+
 def checks() -> list[Check]:
     result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
@@ -439,6 +496,7 @@ def checks() -> list[Check]:
     result.append(check_v28())
     result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
     result.append(check_v33())
+    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v57()])
     return result
 
 

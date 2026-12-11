@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-11T15:32:16.994046+00:00`
-Commit: `73cc8ad4c8cb02139e01cd5448ed2b7ef834c173`
+Generated: `2026-12-11T16:17:35.031742+00:00`
+Commit: `d1275a8fad4e8f0497d5a29bffc138f098ad7f94`
 
 | Check | Status | Command |
 |---|---|---|
@@ -32,21 +32,26 @@ Commit: `73cc8ad4c8cb02139e01cd5448ed2b7ef834c173`
 | V25 | **PASS** | `python scripts/frontend_reliability_check.py` |
 | V26 | **PASS** | `python scripts/frontend_reliability_check.py` |
 | V27 | **PASS** | `python scripts/frontend_reliability_check.py` |
-| V28 | **PASS** | `RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts` |
+| V28 | **PENDING** | `RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts` |
 | V29 | **PENDING** | `RENDER_URL=<url> VERCEL_URL=<url> RUN_LIVE=true python scripts/verify.py` |
 | V30 | **PASS** | `python scripts/measure_claims.py (V19) && compare README.md with docs/CLAIMS.md` |
 | V31 | **PASS** | `fresh-clone evidence recorded in docs/FRESH_CLONE_EVIDENCE.md` |
 | V32 | **PASS** | `hostile-review evidence recorded in docs/HOSTILE_REVIEW.md` |
 | V33 | **PASS** | `production signing, reaper, proxy, and idempotent-schema gates` |
+| V51 | **PASS** | `inspect landing CTA, JudgeTour, health timeout, and offline label` |
+| V52 | **PASS** | `finding explainability over all nine canonical fixtures` |
+| V53 | **PASS** | `inspect protected scan deep-link routes and post-login return path` |
+| V54 | **PASS** | `inspect backend stage payload and frontend elapsed-time stepper` |
+| V57 | **PASS** | `inspect public glossary route and plain-language definitions` |
 
 ## Trimmed command output
 
 ### V01 — PASS
 
 ```text
-8:52PM INF 47 commits scanned.
-8:52PM INF scanned ~1343416 bytes (1.34 MB) in 1.06s
-8:52PM INF no leaks found
+9:44PM INF 48 commits scanned.
+9:44PM INF scanned ~1372596 bytes (1.37 MB) in 805ms
+9:44PM INF no leaks found
 ```
 
 ### V02 — PASS
@@ -64,7 +69,7 @@ no banned patterns found
 ### V04 — PASS
 
 ```text
-......................................                                   [100%]
+.......................................                                  [100%]
 ============================== warnings summary ===============================
 .venv311\Lib\site-packages\starlette\testclient.py:36
   C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
@@ -106,7 +111,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 37 passed, 2 warnings in 14.63s
+1 failed, 38 passed, 2 warnings in 11.15s
 scoring weight: CAUGHT
 ated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -118,7 +123,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 37 passed, 2 warnings in 13.72s
+1 failed, 38 passed, 2 warnings in 10.75s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -142,7 +147,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.07s
+1 passed, 13 deselected in 0.85s
 ```
 
 ### V08 — PASS
@@ -159,7 +164,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.89s
+1 passed, 2 warnings in 3.00s
 ```
 
 ### V09 — PASS
@@ -176,7 +181,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.69s
+1 passed, 3 deselected, 2 warnings in 2.88s
 ```
 
 ### V10 — PASS
@@ -193,7 +198,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.75s
+1 passed, 3 deselected, 2 warnings in 2.79s
 ```
 
 ### V11 — PASS
@@ -210,7 +215,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.83s
+1 passed, 3 deselected, 2 warnings in 2.85s
 ```
 
 ### V12 — PASS
@@ -227,7 +232,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.74s
+1 passed, 3 deselected, 2 warnings in 2.84s
 ```
 
 ### V13 — PASS
@@ -240,7 +245,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 4.52s
+1 passed, 3 deselected, 1 warning in 3.43s
 ```
 
 ### V16 — PENDING
@@ -334,9 +339,9 @@ requires running services; set RUN_SMOKE=true to execute
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=85% fixtures=9
-benchmark_1000=3.144s peak=1MiB
-benchmark_5000=16.160s peak=5MiB
-benchmark_10000=31.381s peak=10MiB
+benchmark_1000=2.080s peak=1MiB
+benchmark_5000=10.633s peak=5MiB
+benchmark_10000=21.704s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -358,31 +363,31 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:25420) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:27004) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
-âœ“ 2262 modules transformed.
+âœ“ 2267 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                              0.45 kB â”‚ gzip:   0.30 kB
-dist/assets/index-Dcob3k4d.css              89.46 kB â”‚ gzip:  14.45 kB
-dist/assets/clock-D7z3GkHM.js                0.36 kB â”‚ gzip:   0.28 kB
-dist/assets/eye-CzN-q12V.js                  0.44 kB â”‚ gzip:   0.31 kB
-dist/assets/zap-DV96AG0-.js                  0.45 kB â”‚ gzip:   0.32 kB
-dist/assets/download-DFjjjMB2.js             0.45 kB â”‚ gzip:   0.33 kB
-dist/assets/shield-B5So-R_y.js               0.45 kB â”‚ gzip:   0.33 kB
-dist/assets/file-text-BfEbVvsT.js            0.52 kB â”‚ gzip:   0.33 kB
-dist/assets/useSessions-DF0iPbo2.js          0.62 kB â”‚ gzip:   0.40 kB
-dist/assets/upload-BQxieXhF.js               1.30 kB â”‚ gzip:   0.52 kB
-dist/assets/createLucideIcon-eDZGifDd.js     1.74 kB â”‚ gzip:   0.73 kB
-dist/assets/ThreeJSHero-B4hZ9OZw.js          2.52 kB â”‚ gzip:   1.34 kB
-dist/assets/ReportsTab-Cb80r83t.js           2.95 kB â”‚ gzip:   1.32 kB
-dist/assets/HistoryTab-h-dxpRvG.js           7.22 kB â”‚ gzip:   2.52 kB
-dist/assets/OverviewTab-jv4qa5md.js          8.38 kB â”‚ gzip:   2.92 kB
-dist/assets/ThreeDGraph-CM3CosN_.js          8.41 kB â”‚ gzip:   3.60 kB
-dist/assets/LoginPage-BXdZ_sTX.js            9.97 kB â”‚ gzip:   3.56 kB
-dist/assets/UploadTab-DTwyx8dM.js           10.28 kB â”‚ gzip:   3.79 kB
-dist/assets/DashboardPage-Tib793F4.js       1
+dist/assets/index-B716SW-2.css              89.50 kB â”‚ gzip:  14.46 kB
+dist/assets/clock-CIXlpm5c.js                0.36 kB â”‚ gzip:   0.28 kB
+dist/assets/eye-CMoQB9x9.js                  0.44 kB â”‚ gzip:   0.31 kB
+dist/assets/zap-CSpy8ug9.js                  0.45 kB â”‚ gzip:   0.32 kB
+dist/assets/download-DG8C5Q0a.js             0.45 kB â”‚ gzip:   0.33 kB
+dist/assets/shield-D-vWX3RJ.js               0.45 kB â”‚ gzip:   0.34 kB
+dist/assets/file-text-CT7U8nS5.js            0.52 kB â”‚ gzip:   0.33 kB
+dist/assets/useSessions-0oqlCuqm.js          0.62 kB â”‚ gzip:   0.40 kB
+dist/assets/ScanDeepLinkPage-D7_aNVv7.js     0.72 kB â”‚ gzip:   0.49 kB
+dist/assets/upload-DO8bBnu2.js               1.30 kB â”‚ gzip:   0.52 kB
+dist/assets/createLucideIcon-DqJ0_Yb1.js     1.74 kB â”‚ gzip:   0.73 kB
+dist/assets/GlossaryPage-CT2nfxt1.js         2.16 kB â”‚ gzip:   1.20 kB
+dist/assets/ThreeJSHero-BK8apnAp.js          2.52 kB â”‚ gzip:   1.35 kB
+dist/assets/ReportsTab-GnHIyba8.js           2.95 kB â”‚ gzip:   1.32 kB
+dist/assets/HistoryTab-gSS8In9h.js           7.22 kB â”‚ gzip:   2.52 kB
+dist/assets/OverviewTab-Dnq2gKI3.js          8.38 kB â”‚ gzip:   2.92 kB
+dist/assets/ThreeDGraph-Bv4bZaGk.js          8.41 kB â”‚ gzip:   3.60 kB
+dist/assets/LoginPage-DGJ5I0ZM.js           1
 ...[trimmed]
 ```
 
@@ -406,7 +411,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.78s
+1 passed, 1 deselected, 2 warnings in 3.10s
 ```
 
 ### V22 — PASS
@@ -423,7 +428,7 @@ tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.44s
+1 passed, 1 deselected, 2 warnings in 2.88s
 ```
 
 ### V23 — PASS
@@ -440,7 +445,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.83s
+1 passed, 1 deselected, 2 warnings in 3.16s
 ```
 
 ### V24 — PASS
@@ -464,22 +469,13 @@ V26 PASS frontend reliability contract
 ### V27 — PASS
 
 ```text
-V27 PASS initial_js_raw=274.99KB gzip=88.52KB delta_vs_g1=-84.8%
+V27 PASS initial_js_raw=276.37KB gzip=89.04KB delta_vs_g1=-84.7%
 ```
 
-### V28 — PASS
+### V28 — PENDING
 
 ```text
-Running 1 test using 1 worker
-
-(node:24188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-
-[1/1] tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
-tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
-V28_GRAPH_SCALE_MS=1722
-
-  1 passed (6.4s)
+requires a running frontend and browser
 ```
 
 ### V29 — PENDING
@@ -491,14 +487,13 @@ live Render URL, Vercel URL, Neon confirmation, and provider actions are require
 ### V30 — PASS
 
 ```text
-.\.venv311\Scripts\python.exe -c "from scripts.verify import check_v30; print(check_v30())"
-Check(check_id='V30', status='PASS', command='python scripts/measure_claims.py (V19) && compare README.md with docs/CLAIMS.md', output='V19 regenerated CLAIMS.md; README measured claims match and stale production claims are absent')
+V19 regenerated CLAIMS.md; README measured claims match and stale production claims are absent
 ```
 
 ### V31 — PASS
 
 ```text
-FRESH_CLONE_STATUS=PASS; see docs/FRESH_CLONE_EVIDENCE.md
+FRESH_CLONE_STATUS=PASS
 ```
 
 ### V32 — PASS
@@ -521,43 +516,36 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-4 passed, 2 warnings in 35.76s
+4 passed, 2 warnings in 6.24s
 ```
 
-## G5/G6 supplemental evidence
-
-### G5 local canonical smoke
+### V51 — PASS
 
 ```text
-PASS health
-PASS register
-PASS login
-PASS refresh
-PASS demo_validate
-PASS poll
-PASS scans
-PASS whatif
-PASS pdf
-PASS verify
-PASS cors_preflight
-PASS frontend
-SMOKE_PASS
+required product contract is present
 ```
 
-The public Vercel bundle inspection recorded `HTTP 200`, `1809117` bytes,
-`undefined_api_count=2`, `v1_count=0`, and `offline_sample_count=0`; live V29
-remains PENDING until the current Render URL and Neon state are supplied.
-
-### G6 independent clone
+### V52 — PASS
 
 ```text
-fresh clone: 38 passed, 2 warnings
-typecheck: PASS
-build: PASS; 2262 modules transformed; built in 8.01s
-Playwright: 3 passed; graph scale 2289 ms; bank flow 1 passed (8.9s)
+.                                                                        [100%]
+1 passed in 2.56s
 ```
 
-The first bank-flow attempt failed because it assumed a seeded credential in a
-development without `SEED_DEMO`; the README correctly makes that credential
-non-production. The explicit development-only rerun passed and found/fixed the
-missing v1 autofix helper import, now covered by `tests/test_api_v1.py`.
+### V53 — PASS
+
+```text
+required product contract is present
+```
+
+### V54 — PASS
+
+```text
+required product contract is present
+```
+
+### V57 — PASS
+
+```text
+required product contract is present
+```
