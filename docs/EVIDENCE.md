@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-11T14:44:52.877234+00:00`
-Commit: `eb3c092876413df750d13aa3715cd3b667c4f536`
+Generated: `2026-12-11T15:32:16.994046+00:00`
+Commit: `73cc8ad4c8cb02139e01cd5448ed2b7ef834c173`
 
 | Check | Status | Command |
 |---|---|---|
@@ -15,7 +15,7 @@ Commit: `eb3c092876413df750d13aa3715cd3b667c4f536`
 | V08 | **PASS** | `auth, tenancy, upload, what-if, report and advisory gates` |
 | V09 | **PASS** | `contract, input bounds, CORS and error-envelope gates` |
 | V10 | **PASS** | `refresh-token tamper and expiry gates` |
-| V11 | **FAIL** | `RSA signing, verification and anchor-status gates` |
+| V11 | **PASS** | `RSA signing, verification and anchor-status gates` |
 | V12 | **PASS** | `login rate-limit gate` |
 | V13 | **PASS** | `production secret configuration gate` |
 | V16 | **PENDING** | `RUN_E2E=true npm run test:e2e` |
@@ -33,6 +33,10 @@ Commit: `eb3c092876413df750d13aa3715cd3b667c4f536`
 | V26 | **PASS** | `python scripts/frontend_reliability_check.py` |
 | V27 | **PASS** | `python scripts/frontend_reliability_check.py` |
 | V28 | **PASS** | `RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts` |
+| V29 | **PENDING** | `RENDER_URL=<url> VERCEL_URL=<url> RUN_LIVE=true python scripts/verify.py` |
+| V30 | **PASS** | `python scripts/measure_claims.py (V19) && compare README.md with docs/CLAIMS.md` |
+| V31 | **PASS** | `fresh-clone evidence recorded in docs/FRESH_CLONE_EVIDENCE.md` |
+| V32 | **PASS** | `hostile-review evidence recorded in docs/HOSTILE_REVIEW.md` |
 | V33 | **PASS** | `production signing, reaper, proxy, and idempotent-schema gates` |
 
 ## Trimmed command output
@@ -40,10 +44,9 @@ Commit: `eb3c092876413df750d13aa3715cd3b667c4f536`
 ### V01 — PASS
 
 ```text
-8:10PM INF Unknown SCM platform. Use --platform to include links in findings. host=
-8:10PM INF 45 commits scanned.
-8:10PM INF scanned ~1311197 bytes (1.31 MB) in 1.34s
-8:10PM INF no leaks found
+8:52PM INF 47 commits scanned.
+8:52PM INF scanned ~1343416 bytes (1.34 MB) in 1.06s
+8:52PM INF no leaks found
 ```
 
 ### V02 — PASS
@@ -103,7 +106,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 37 passed, 2 warnings in 15.42s
+1 failed, 37 passed, 2 warnings in 14.63s
 scoring weight: CAUGHT
 ated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -115,7 +118,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 37 passed, 2 warnings in 14.23s
+1 failed, 37 passed, 2 warnings in 13.72s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -139,7 +142,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.08s
+1 passed, 13 deselected in 1.07s
 ```
 
 ### V08 — PASS
@@ -156,7 +159,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.91s
+1 passed, 2 warnings in 3.89s
 ```
 
 ### V09 — PASS
@@ -173,7 +176,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.79s
+1 passed, 3 deselected, 2 warnings in 3.69s
 ```
 
 ### V10 — PASS
@@ -193,32 +196,21 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
 1 passed, 3 deselected, 2 warnings in 3.75s
 ```
 
-### V11 — FAIL
+### V11 — PASS
 
 ```text
-F                                                                        [100%]
-================================== FAILURES ===================================
-______________ test_refresh_tampering_expiry_and_report_key_size ______________
-
-tmp_path = WindowsPath('C:/Users/avadu/AppData/Local/Temp/pytest-of-avadu/pytest-523/test_refresh_tampering_expiry_0')
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000224439B3490>
-
-    def test_refresh_tampering_expiry_and_report_key_size(tmp_path, monkeypatch):
-        with _client(tmp_path, monkeypatch) as client:
-            headers = _login(client)
-            login = client.post("/api/auth/login", json={"email": "admin@bank.com", "password": "password"}).json()
-            tampered = login["refreshToken"][:-1] + ("a" if login["refreshToken"][-1] != "a" else "b")
->           assert client.post("/api/auth/refresh", json={"refreshToken": tampered}).status_code == 401
-E           AssertionError: assert 200 == 401
-E            +  where 200 = <Response [200 OK]>.status_code
-E            +    where <Response [200 OK]> = post('/api/auth/refresh', json={'refreshToken': '[REDACTED_JWT]'})
-E            +      where post = <starlette.testclient.TestClient object at 0x00000224438CF910>.post
-
-tests\test_security_gates.py:81: AssertionError
+.                                                                        [100%]
 ============================== warnings summary ===============================
 .venv311\Lib\site-packages\starlette\testclient.py:36
   C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-...[trimmed]
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
+  C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 deselected, 2 warnings in 3.83s
 ```
 
 ### V12 — PASS
@@ -235,7 +227,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.81s
+1 passed, 3 deselected, 2 warnings in 3.74s
 ```
 
 ### V13 — PASS
@@ -248,7 +240,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 4.40s
+1 passed, 3 deselected, 1 warning in 4.52s
 ```
 
 ### V16 — PENDING
@@ -342,9 +334,9 @@ requires running services; set RUN_SMOKE=true to execute
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=85% fixtures=9
-benchmark_1000=12.994s peak=1MiB
-benchmark_5000=15.467s peak=5MiB
-benchmark_10000=30.004s peak=10MiB
+benchmark_1000=3.144s peak=1MiB
+benchmark_5000=16.160s peak=5MiB
+benchmark_10000=31.381s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -366,7 +358,7 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:3376) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:25420) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 âœ“ 2262 modules transformed.
@@ -390,7 +382,7 @@ dist/assets/OverviewTab-jv4qa5md.js          8.38 kB â”‚ gzip:   2.92 kB
 dist/assets/ThreeDGraph-CM3CosN_.js          8.41 kB â”‚ gzip:   3.60 kB
 dist/assets/LoginPage-BXdZ_sTX.js            9.97 kB â”‚ gzip:   3.56 kB
 dist/assets/UploadTab-DTwyx8dM.js           10.28 kB â”‚ gzip:   3.79 kB
-dist/assets/DashboardPage-Tib793F4.js       10
+dist/assets/DashboardPage-Tib793F4.js       1
 ...[trimmed]
 ```
 
@@ -414,7 +406,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.92s
+1 passed, 1 deselected, 2 warnings in 3.78s
 ```
 
 ### V22 — PASS
@@ -448,7 +440,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.79s
+1 passed, 1 deselected, 2 warnings in 3.83s
 ```
 
 ### V24 — PASS
@@ -480,14 +472,39 @@ V27 PASS initial_js_raw=274.99KB gzip=88.52KB delta_vs_g1=-84.8%
 ```text
 Running 1 test using 1 worker
 
-(node:364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:24188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 [1/1] tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
 tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
-V28_GRAPH_SCALE_MS=1760
+V28_GRAPH_SCALE_MS=1722
 
-  1 passed (7.6s)
+  1 passed (6.4s)
+```
+
+### V29 — PENDING
+
+```text
+live Render URL, Vercel URL, Neon confirmation, and provider actions are required; see docs/DEPLOY.md
+```
+
+### V30 — PASS
+
+```text
+.\.venv311\Scripts\python.exe -c "from scripts.verify import check_v30; print(check_v30())"
+Check(check_id='V30', status='PASS', command='python scripts/measure_claims.py (V19) && compare README.md with docs/CLAIMS.md', output='V19 regenerated CLAIMS.md; README measured claims match and stale production claims are absent')
+```
+
+### V31 — PASS
+
+```text
+FRESH_CLONE_STATUS=PASS; see docs/FRESH_CLONE_EVIDENCE.md
+```
+
+### V32 — PASS
+
+```text
+HOSTILE_REVIEW_STATUS=PASS
 ```
 
 ### V33 — PASS
@@ -504,17 +521,14 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-4 passed, 2 warnings in 7.28s
+4 passed, 2 warnings in 35.76s
 ```
 
-## G5 deployment evidence
+## G5/G6 supplemental evidence
 
-### V29 — PENDING (external inputs required)
-
-Local canonical smoke passed with:
+### G5 local canonical smoke
 
 ```text
-PYTHON_BIN=/c/dev/QARES/.venv311/Scripts/python.exe scripts/smoke.sh http://127.0.0.1:8000/api/v1 http://127.0.0.1:5178
 PASS health
 PASS register
 PASS login
@@ -530,25 +544,20 @@ PASS frontend
 SMOKE_PASS
 ```
 
-The public Vercel bundle inspection was:
+The public Vercel bundle inspection recorded `HTTP 200`, `1809117` bytes,
+`undefined_api_count=2`, `v1_count=0`, and `offline_sample_count=0`; live V29
+remains PENDING until the current Render URL and Neon state are supplied.
+
+### G6 independent clone
 
 ```text
-HTTP 200 https://quantum-ares.vercel.app/
-bundle bytes=1809117
-undefined_api_count=2
-v1_count=0
-offline_sample_count=0
+fresh clone: 38 passed, 2 warnings
+typecheck: PASS
+build: PASS; 2262 modules transformed; built in 8.01s
+Playwright: 3 passed; graph scale 2289 ms; bank flow 1 passed (8.9s)
 ```
 
-The live gate remains PENDING until the current Render URL is supplied, Neon
-connectivity is confirmed, and the current branch is redeployed. Required
-follow-up command:
-
-```bash
-scripts/smoke.sh https://<render-service>.onrender.com/api/v1 https://<production>.vercel.app
-```
-
-The same live run must record HTTPS/security headers, CORS rejection, 429 rate
-limit, 10 MiB+1 upload rejection, cross-tenant 404, report verification after
-restart, Neon persistence, stale-scan reaping, secret-free logs, and cold-start
-time. Those account/provider-dependent checks are not represented as PASS.
+The first bank-flow attempt failed because it assumed a seeded credential in a
+development without `SEED_DEMO`; the README correctly makes that credential
+non-production. The explicit development-only rerun passed and found/fixed the
+missing v1 autofix helper import, now covered by `tests/test_api_v1.py`.

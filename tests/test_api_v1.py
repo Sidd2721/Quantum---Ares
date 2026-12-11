@@ -55,6 +55,11 @@ def test_v1_contract_async_scan_search_reports_and_cross_tenant(tmp_path, monkey
         assert listing.json()["total"] >= 1
         assert client.get(f"/api/v1/scans/{scan_id}/patches", headers=headers).status_code == 200
         assert client.get(f"/api/v1/scans/{scan_id}/opinion", headers=headers).status_code == 200
+        what_if = client.post("/api/v1/whatif", headers=headers, json={"session_id": scan_id, "fixes": ["FIX-Q-CRYPTO"]})
+        assert what_if.status_code == 200
+        autofix = client.post("/api/v1/autofix", headers=headers, json={"session_id": scan_id, "fix_ids": ["FIX-Q-CRYPTO"]})
+        assert autofix.status_code == 200
+        assert "delta" in autofix.json()
 
         public_key = client.get("/api/v1/reports/public-key")
         assert public_key.status_code == 200
