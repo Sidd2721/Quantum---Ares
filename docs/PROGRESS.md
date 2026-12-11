@@ -322,3 +322,12 @@ can be made. The Vercel frontend URL is now recorded above.
 - Added verifier V61 for the independent gate records. The next release step
   is a branch push/draft review; provider V29 and release-tag decisions remain
   explicitly blocked on actual Render/Neon/Vercel evidence.
+
+## G14 — GitHub handoff — 2026-12-11
+
+- Pushed `integrate/ultimate` at `85fc48b` and created ancestry-correct
+  `codex/ultimate-pr` from GitHub `main`.
+- Opened draft [PR #2](https://github.com/Sidd2721/Quantum---Ares/pull/2).
+- No production tag or deployment claim was made while V01 gitleaks and V29
+  provider evidence remain pending. `docs/G14_HANDOFF.md` contains the exact
+  completion checklist.
