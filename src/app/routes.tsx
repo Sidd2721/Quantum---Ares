@@ -12,6 +12,8 @@ const ReportsTab = lazy(() => import('./components/dashboard/ReportsTab').then((
 const ScanDeepLinkPage = lazy(() => import('./pages/ScanDeepLinkPage').then((module) => ({ default: module.ScanDeepLinkPage })));
 const GlossaryPage = lazy(() => import('./pages/GlossaryPage').then((module) => ({ default: module.GlossaryPage })));
 const ReportVerifyPage = lazy(() => import('./pages/ReportVerifyPage').then((module) => ({ default: module.ReportVerifyPage })));
+const TrustDocsPage = lazy(() => import('./pages/TrustDocsPage').then((module) => ({ default: module.TrustDocsPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 
 /**
  * Protected layout — redirects to /login if no authenticated user found in localStorage.
@@ -39,6 +41,9 @@ export const router = createBrowserRouter([
   },
   { path: '/glossary', Component: GlossaryPage },
   { path: '/verify', Component: ReportVerifyPage },
+  { path: '/methodology', Component: TrustDocsPage },
+  { path: '/security', Component: TrustDocsPage },
+  { path: '/limitations', Component: TrustDocsPage },
   {
     // Wrapper that enforces authentication
     element: <ProtectedLayout />,
@@ -60,6 +65,6 @@ export const router = createBrowserRouter([
   },
   {
     path: '*',
-    element: <Navigate to="/" replace />,
+    Component: NotFoundPage,
   },
 ]);
