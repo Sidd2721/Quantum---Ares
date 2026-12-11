@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useGraphContext } from '../../hooks/useGraphContext';
 
@@ -17,24 +17,30 @@ const SEVERITY_CONFIG: Record<string, { bg: string; color: string }> = {
   HIGH: { bg: 'var(--c-warning-bg)', color: 'var(--c-warning)' },
   MEDIUM: { bg: 'rgba(202,138,4,0.12)', color: '#ca8a04' },
   LOW: { bg: 'var(--c-accent-hover)', color: 'var(--c-accent)' },
+  REMEDIATED: { bg: 'var(--c-success-bg)', color: 'var(--c-success)' },
 };
 
 const ENGINES = ['All Engines', 'Zero-Trust', 'Quantum Risk', 'Supply Chain', 'Compliance'];
 const SEVERITIES = ['All Severities', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+const PAGE_SIZE = 20;
 
 export function ViolationPanel() {
   const [engineFilter, setEngineFilter] = useState('All Engines');
   const [severityFilter, setSeverityFilter] = useState('All Severities');
   const [search, setSearch] = useState('');
   const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const { violationDetails } = useGraphContext();
 
   const filtered = violationDetails.filter((v) => {
     const matchEngine = engineFilter === 'All Engines' || v.engine === engineFilter;
     const matchSeverity = severityFilter === 'All Severities' || v.severity === severityFilter;
-    const matchSearch = !search || v.id.toLowerCase().includes(search.toLowerCase()) || v.node.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !search || String(v.id || '').toLowerCase().includes(search.toLowerCase()) || String(v.node || '').toLowerCase().includes(search.toLowerCase());
     return matchEngine && matchSeverity && matchSearch;
   });
+  useEffect(() => { setPage(1); }, [engineFilter, severityFilter, search]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const handleRowClick = (id: string, node: string) => {
     setHighlighted(id);
@@ -106,8 +112,8 @@ export function ViolationPanel() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((v) => {
-                const sev = SEVERITY_CONFIG[v.severity];
+              {pageRows.map((v) => {
+                const sev = SEVERITY_CONFIG[v.severity] || { bg: 'var(--c-bg-alt)', color: C.textSub };
                 return (
                   <tr
                     key={v.id}
@@ -140,12 +146,18 @@ export function ViolationPanel() {
                   </tr>
                 );
               })}
+              {pageRows.length === 0 && <tr><td colSpan={6} style={{ padding: 32, textAlign: 'center', color: C.textMuted }}>No findings match the current filters.</td></tr>}
             </tbody>
           </table>
         </div>
         <div style={{ padding: '12px 20px', borderTop: `1px solid ${C.border}`, background: '#f8faff' }}>
           <span style={{ color: C.textSub, fontSize: 12 }}>
-            {filtered.length} violation{filtered.length !== 1 ? 's' : ''} shown · Click a row to highlight node in Graph view
+            <span>{filtered.length} violation{filtered.length !== 1 ? 's' : ''} shown · Click a row to highlight node in Graph view</span>
+            <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', marginLeft: 12 }}>
+              <button type="button" aria-label="Previous findings page" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</button>
+              <span aria-live="polite">Page {Math.min(page, pageCount)} of {pageCount}</span>
+              <button type="button" aria-label="Next findings page" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>Next</button>
+            </span>
           </span>
         </div>
       </div>
