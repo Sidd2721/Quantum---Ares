@@ -25,7 +25,10 @@ def main() -> int:
         if name == "gitleaks" and os.getenv("GITLEAKS_PATH"):
             command = [os.environ["GITLEAKS_PATH"], *command[1:]]
             executable = command[0]
-        available = shutil.which(executable) or shutil.which(f"{executable}.cmd") if executable != sys.executable else executable
+        if executable == "npm" and os.name == "nt":
+            command = ["npm.cmd", *command[1:]]
+            executable = command[0]
+        available = executable if executable == sys.executable else shutil.which(executable)
         if not available:
             print(f"{name} PENDING tool unavailable")
             continue

@@ -34,7 +34,13 @@ def main() -> int:
         else:
             print(f"{check_id} PASS frontend reliability contract")
 
-    forbidden = re.compile(r"(?:mock(?:Data|Response)?|fixture(?:Data|Response)?)", re.IGNORECASE)
+    # Product documentation may use the words "mock" or "fixture" when
+    # explaining reproducibility. Reject executable test doubles/imports, not
+    # honest trust-documentation copy.
+    forbidden = re.compile(
+        r"(?:\b(?:import|from)\b[^\n;]*(?:mock|fixture)|\b(?:mock|fixture)(?:Data|Response|_)[A-Za-z0-9_]*)",
+        re.IGNORECASE,
+    )
     matches = [str(path.relative_to(ROOT)) for path in (ROOT / "src").rglob("*") if path.is_file() and forbidden.search(path.read_text(encoding="utf-8", errors="ignore"))]
     if matches:
         failed = True

@@ -23,6 +23,10 @@ def test_v1_contract_async_scan_search_reports_and_cross_tenant(tmp_path, monkey
         assert health.status_code == 200
         assert health.json()["db"] == "ok"
         assert health.json()["fts"] == "ok"
+        ready = client.get("/ready", headers={"X-Request-ID": "g9-test-1"})
+        assert ready.status_code == 200
+        assert ready.json()["ready"] is True
+        assert ready.headers["X-Request-ID"] == "g9-test-1"
 
         login = client.post("/api/v1/auth/login", json={"email": "admin@bank.com", "password": "password"})
         assert login.status_code == 200

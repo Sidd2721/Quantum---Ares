@@ -84,7 +84,7 @@ returns 404 so it does not disclose resource existence.
 
 | Capability | Endpoint |
 |---|---|
-| Health | `GET /api/v1/health` |
+| Health/readiness | `GET /api/v1/health`, `GET /ready` |
 | Auth | `POST /api/v1/auth/register`, `/login`, `/refresh`; `GET /auth/me` |
 | Validate | `POST /api/v1/validate` or public `POST /demo/{scenario}` |
 | Scan lifecycle | `GET /scans`, `/scans/{id}`, `/scans/{id}/status` |
@@ -93,6 +93,8 @@ returns 404 so it does not disclose resource existence.
 
 The generated contract is [`openapi.json`](openapi.json). Uploads are limited
 to 10 MiB and allowed extensions are `.json`, `.yaml`, `.yml`, and `.tf`.
+Responses include an `X-Request-ID` for support correlation; never paste bearer
+tokens or report bodies into issue comments.
 
 ## Environment and deployment
 

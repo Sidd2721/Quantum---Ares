@@ -515,6 +515,26 @@ def check_v47() -> Check:
     return Check("V47", "PASS" if evidence.exists() else "PENDING", "inspect docs/G8_UX_EVIDENCE.md", "G8 local evidence and provider-dependent pending matrix recorded" if evidence.exists() else "G8 evidence missing")
 
 
+def check_v48() -> Check:
+    required = [ROOT / "docs" / "SBOM.json", ROOT / ".github" / "dependabot.yml", ROOT / ".gitattributes", ROOT / "docs" / "DEPENDENCIES.md"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.exists()]
+    return Check("V48", "PASS" if not missing else "FAIL", "python scripts/generate_sbom.py and inspect dependency metadata", f"missing={missing}" if missing else "SBOM, Dependabot, attributes, and dependency policy present")
+
+
+def check_v49() -> Check:
+    result = source_contract("V49", "inspect request ID and readiness endpoints", {"api": ["X-Request-ID", "@app.get(\"/ready\")"]})
+    runbook = ROOT / "docs" / "OPERATIONS_RUNBOOK.md"
+    if result.status == "PASS" and (not runbook.exists() or any(item not in runbook.read_text(encoding="utf-8") for item in ["rollback", "Signing key rotation"])):
+        return Check("V49", "FAIL", "inspect docs/OPERATIONS_RUNBOOK.md", "rollback or signing-key rotation procedure missing")
+    return result
+
+
+def check_v50() -> Check:
+    required = [ROOT / "docs" / "OPERATIONS_RUNBOOK.md", ROOT / "docs" / "JUDGE_PACK.md", ROOT / "docs" / "RESUME_PACK.md"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.exists()]
+    return Check("V50", "PASS" if not missing else "FAIL", "inspect operations, judge, and handoff packs", f"missing={missing}" if missing else "G9 operational and handoff packs present")
+
+
 def source_contract(check_id: str, command: str, requirements: dict[str, list[str]]) -> Check:
     text = source_text()
     missing = {label: needles for label, needles in requirements.items() if not all(needle in text for needle in needles)}
@@ -638,7 +658,7 @@ def checks() -> list[Check]:
     result.extend(check_frontend_reliability())
     result.append(check_v28())
     result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
-    result.extend([check_v33(), check_v34(), check_v35(), check_v36(), check_v37(), check_v38(), check_v39(), check_v40(), check_v41(), check_v42(), check_v43(), check_v44(), check_v45(), check_v46(), check_v47()])
+    result.extend([check_v33(), check_v34(), check_v35(), check_v36(), check_v37(), check_v38(), check_v39(), check_v40(), check_v41(), check_v42(), check_v43(), check_v44(), check_v45(), check_v46(), check_v47(), check_v48(), check_v49(), check_v50()])
     result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58(), check_v59(), check_v60()])
     return result
 
