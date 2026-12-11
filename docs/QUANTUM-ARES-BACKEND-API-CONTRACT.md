@@ -1,31 +1,121 @@
-# QUANTUM-ARES Backend API Contract Review
+# QUANTUM-ARES Backend API Contract
 
-This file records the contract decision required by the supplied integration documents. The current, generated contract is [`API_CONTRACT.md`](API_CONTRACT.md) and is verified against [`openapi.json`](../openapi.json).
+## Contract decision
 
-## Current canonical contract
+`/api/v1` is the canonical public contract. The existing `/api` routes remain
+available as a backward-compatible legacy layer for the shipped frontend.
 
-- Base path: `/api`; root health is `/health`.
-- Authentication response: `accessToken`, `refreshToken`, and `user`.
-- Core resource name: `session`, not `scan`.
-- Status values: `PENDING`, `RUNNING`, `COMPLETE`, `FAILED`.
-- Upload input: multipart `file` or a permitted demo scenario.
-- Result payload: `graph`, `scores`, `violations`, `attack_paths`, `qvi_results`, `sbom`, `compliance`, and `metadata`.
-- Equivalent remediation/advisory routes: `/api/autofix`, `/api/whatif`, and `/api/chat`.
+## Public v1 endpoints
 
-## Supplied external contract
+| Method | Endpoint | Auth | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/v1/auth/login` | No | Login and bearer token |
+| POST | `/api/v1/auth/register` | No | Create an organization and user |
+| POST | `/api/v1/auth/refresh` | Refresh token | Issue a new access token |
+| GET | `/api/v1/auth/me` | Yes | Current user |
+| GET | `/api/v1/health` | No | Database and FTS readiness |
+| POST | `/api/v1/validate` | Yes | Queue a scan |
+| POST | `/api/v1/demo/{scenario}` | No | Queue a labelled public demo |
+| GET | `/api/v1/scans` | Yes | Paginated/searchable scan list |
+| GET | `/api/v1/scans/{id}` | Yes | Full scan detail |
+| GET | `/api/v1/scans/{id}/status` | Yes | Lowercase lifecycle status |
+| GET | `/api/v1/scans/{id}/patches` | Yes | Auto-fix patch registry |
+| GET | `/api/v1/scans/{id}/opinion` | Yes | Grounded scan opinion |
+| POST | `/api/v1/whatif` | Yes | Projected remediation delta |
+| GET/POST | `/api/v1/autofix` | Yes | List or project fixes |
+| GET/POST | `/api/v1/reports` | Yes | List or create reports |
+| GET | `/api/v1/reports/{id}/download` | Yes | Signed PDF download |
+| GET | `/api/v1/reports/public-key` | No | Active signing public key |
+| POST | `/api/v1/reports/verify` | Yes | Verify a stored report |
+| POST | `/api/v1/verify` | Yes | Compatibility verify route |
 
-The supplied documents describe `/api/v1` with `scan` resources, snake_case login fields, `fts` health, lowercase statuses, `qa_token`, `/patches`, and `/opinion`. That is not wire-compatible with the current API.
+## Login response
 
-## Decision and safe migration rule
+```json
+{
+  "access_token": "<bearer-token>",
+  "token_type": "bearer",
+  "expires_in": 86400
+}
+```
 
-The current contract must remain stable for the shipped frontend. If another group client requires `/api/v1`, implement a separate compatibility router with explicit request/response adapters:
+Additional compatibility fields may be returned for the current frontend.
 
-1. Keep `/api` unchanged.
-2. Add `/api/v1/auth/login`, `/health`, `/validate`, `/scans`, `/scans/{id}`, `/status`, `/patches`, and `/opinion` only through adapter functions.
-3. Translate `sessionId ↔ scan_id`, camelCase ↔ snake_case, uppercase ↔ lowercase statuses, and result field names.
-4. Define the `fts` health meaning; do not return a fabricated value.
-5. Add contract tests for valid responses, 401, 404, 413, pagination, and organization isolation.
-6. Update the frontend only after both contracts pass against the same backend.
+## Health response
 
-Until that work is authorized and tested, the `/api/v1` document is a compatibility target, not a claim about the deployed current API.
+```json
+{
+  "status": "ok",
+  "db": "ok",
+  "fts": "ok",
+  "version": "7.45"
+}
+```
 
+`fts` is the result of a real SQLite FTS5 or PostgreSQL tsvector/GIN probe. It
+may be `disabled` when the configured database cannot provide the index.
+
+## Queue response
+
+```json
+{
+  "scan_id": "uuid",
+  "status": "pending",
+  "message": "scan queued"
+}
+```
+
+The background lifecycle is:
+
+```text
+pending -> running -> complete
+pending -> running -> failed
+```
+
+The public status values are exactly:
+
+```text
+pending | running | complete | failed
+```
+
+## Scan detail
+
+Completed scans include:
+
+```text
+id
+org_id
+name
+status
+graph_json
+findings
+security_index
+score_breakdown
+risk_summary
+ai_opinions
+auto_fix_patches
+created_at
+completed_at
+```
+
+## Security and errors
+
+- Protected routes require `Authorization: Bearer <access_token>`.
+- Cross-tenant resources return 404, avoiding existence leaks.
+- Invalid credentials return 401.
+- Invalid input returns a structured error envelope.
+- Oversized uploads return 413.
+- Rate limits return 429.
+- Unexpected production errors return a generic 500 envelope.
+- Upload types are `.json`, `.yaml`, `.yml`, and `.tf`.
+- The upload limit is 10 MiB (`10485760` bytes).
+- Production requires `REPORT_SIGNING_KEY` and explicit `CORS_ORIGINS`.
+- The client token convention is `qa_token`; localStorage XSS trade-offs are
+  documented in `SECURITY.md`.
+
+## Compatibility rule
+
+The legacy `/api` contract is not silently rewritten. Adapters translate
+legacy sessions/camelCase/uppercase statuses to v1 scans/snake_case/lowercase
+statuses. OpenAPI is generated from the running application so the two route
+families cannot drift from the deployed code.
