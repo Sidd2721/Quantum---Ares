@@ -152,3 +152,22 @@ can be made. The Vercel frontend URL is now recorded above.
   complete, result views, reports empty state, offline banner, and zero console
   errors. Result: **2 passed**. Full backend suite remains **38 passed**.
 - V24–V27 frontend reliability/build gates are implemented and pass locally.
+
+## G4 — selective integration and graph scale — 2026-12-11
+
+- Added [`INTEGRATION_MAP.md`](INTEGRATION_MAP.md) with source repository,
+  observed commit, cost/risk, and ACCEPT/ADAPT/REJECT decisions. Mock auth,
+  mock data, unfinished middleware, generated stores, dist/media, and the
+  conflicted README are explicitly rejected.
+- Adapted only the visual/product ideas that fit the current real-data stack:
+  CISO executive summary on Score, severity semantics including remediated,
+  responsive result layout, findings pagination, graph node search/focus, and
+  visible large-graph batching.
+- Graph scale uses 250-node batches once a result exceeds 1,000 nodes, filters
+  edges to the visible batch, exposes `PUBLIC`/`DMZ`/`PRIVATE` colors and red
+  attack paths, and preserves node search/focus.
+- V28 Playwright scale evidence: a real mocked v1 1,000-node graph rendered
+  through the application with a visible `0/1000 → 1000/1000` batching state in
+  **1,977 ms**, no timeout, and no browser failure. The 10-second responsiveness
+  guard passed. This is browser evidence for batching/responsiveness, not a
+  claim that 1,000 nodes render within 500 ms.

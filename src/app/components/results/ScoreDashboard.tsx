@@ -66,9 +66,18 @@ export function ScoreDashboard() {
   ];
 
   const radarData = engines.map((e) => ({ subject: e.name, score: e.score }));
+  const securityIndex = Math.round((scores.zeroTrust * 0.35) + ((100 - scores.quantumVuln) * 0.2) + (scores.attackPath * 0.25) + (scores.supplyChain * 0.1) + (scores.compliance * 0.1));
+  const posture = securityIndex >= 80 ? 'strong' : securityIndex >= 60 ? 'needs attention' : 'at risk';
+  const priority = engines.slice().sort((left, right) => left.score - right.score)[0];
 
   return (
-    <div style={{ display: 'flex', gap: 24, padding: 16 }}>
+    <div style={{ padding: 16 }}>
+      <section aria-label="CISO executive summary" style={{ marginBottom: 24, padding: 20, background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: '0 2px 8px rgba(10,22,40,0.05)' }}>
+        <div style={{ color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', marginBottom: 8 }}>CISO EXECUTIVE SUMMARY</div>
+        <h2 style={{ margin: 0, color: C.navy, fontFamily: "'Syne', sans-serif", fontSize: 20 }}>Security posture is {posture} at {securityIndex}/100.</h2>
+        <p style={{ margin: '8px 0 0', color: C.textSub, lineHeight: 1.6 }}>The first remediation conversation should focus on <strong>{priority.name}</strong> ({Math.round(priority.score)}/100). This summary is derived from the five measured engine scores; blockchain anchoring is not assumed.</p>
+      </section>
+      <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
       {/* Radar Chart side */}
       <div style={{ flex: 1, minWidth: 320, background: '#f8faff', borderRadius: 12, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24 }}>
         <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
@@ -101,6 +110,7 @@ export function ScoreDashboard() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

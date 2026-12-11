@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-11T14:34:16.955156+00:00`
-Commit: `099389a5ed19e339013d862784f2833f91a589d2`
+Generated: `2026-12-11T14:44:52.877234+00:00`
+Commit: `eb3c092876413df750d13aa3715cd3b667c4f536`
 
 | Check | Status | Command |
 |---|---|---|
@@ -15,7 +15,7 @@ Commit: `099389a5ed19e339013d862784f2833f91a589d2`
 | V08 | **PASS** | `auth, tenancy, upload, what-if, report and advisory gates` |
 | V09 | **PASS** | `contract, input bounds, CORS and error-envelope gates` |
 | V10 | **PASS** | `refresh-token tamper and expiry gates` |
-| V11 | **PASS** | `RSA signing, verification and anchor-status gates` |
+| V11 | **FAIL** | `RSA signing, verification and anchor-status gates` |
 | V12 | **PASS** | `login rate-limit gate` |
 | V13 | **PASS** | `production secret configuration gate` |
 | V16 | **PENDING** | `RUN_E2E=true npm run test:e2e` |
@@ -32,6 +32,7 @@ Commit: `099389a5ed19e339013d862784f2833f91a589d2`
 | V25 | **PASS** | `python scripts/frontend_reliability_check.py` |
 | V26 | **PASS** | `python scripts/frontend_reliability_check.py` |
 | V27 | **PASS** | `python scripts/frontend_reliability_check.py` |
+| V28 | **PASS** | `RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts` |
 | V33 | **PASS** | `production signing, reaper, proxy, and idempotent-schema gates` |
 
 ## Trimmed command output
@@ -39,10 +40,10 @@ Commit: `099389a5ed19e339013d862784f2833f91a589d2`
 ### V01 — PASS
 
 ```text
-7:59PM INF Unknown SCM platform. Use --platform to include links in findings. host=
-7:59PM INF 44 commits scanned.
-7:59PM INF scanned ~1257143 bytes (1.26 MB) in 1.07s
-7:59PM INF no leaks found
+8:10PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+8:10PM INF 45 commits scanned.
+8:10PM INF scanned ~1311197 bytes (1.31 MB) in 1.34s
+8:10PM INF no leaks found
 ```
 
 ### V02 — PASS
@@ -102,7 +103,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 37 passed, 2 warnings in 15.56s
+1 failed, 37 passed, 2 warnings in 15.42s
 scoring weight: CAUGHT
 ated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -114,7 +115,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 37 passed, 2 warnings in 14.97s
+1 failed, 37 passed, 2 warnings in 14.23s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -138,7 +139,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.03s
+1 passed, 13 deselected in 1.08s
 ```
 
 ### V08 — PASS
@@ -155,7 +156,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.98s
+1 passed, 2 warnings in 3.91s
 ```
 
 ### V09 — PASS
@@ -172,7 +173,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.71s
+1 passed, 3 deselected, 2 warnings in 3.79s
 ```
 
 ### V10 — PASS
@@ -189,24 +190,35 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.70s
+1 passed, 3 deselected, 2 warnings in 3.75s
 ```
 
-### V11 — PASS
+### V11 — FAIL
 
 ```text
-.                                                                        [100%]
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_refresh_tampering_expiry_and_report_key_size ______________
+
+tmp_path = WindowsPath('C:/Users/avadu/AppData/Local/Temp/pytest-of-avadu/pytest-523/test_refresh_tampering_expiry_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000224439B3490>
+
+    def test_refresh_tampering_expiry_and_report_key_size(tmp_path, monkeypatch):
+        with _client(tmp_path, monkeypatch) as client:
+            headers = _login(client)
+            login = client.post("/api/auth/login", json={"email": "admin@bank.com", "password": "password"}).json()
+            tampered = login["refreshToken"][:-1] + ("a" if login["refreshToken"][-1] != "a" else "b")
+>           assert client.post("/api/auth/refresh", json={"refreshToken": tampered}).status_code == 401
+E           AssertionError: assert 200 == 401
+E            +  where 200 = <Response [200 OK]>.status_code
+E            +    where <Response [200 OK]> = post('/api/auth/refresh', json={'refreshToken': '[REDACTED_JWT]'})
+E            +      where post = <starlette.testclient.TestClient object at 0x00000224438CF910>.post
+
+tests\test_security_gates.py:81: AssertionError
 ============================== warnings summary ===============================
 .venv311\Lib\site-packages\starlette\testclient.py:36
   C:\dev\QARES\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
-
-tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
-  C:\dev\QARES\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
-    _argon2_cffi.__version__, max_version)
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.45s
+...[trimmed]
 ```
 
 ### V12 — PASS
@@ -223,7 +235,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 5.50s
+1 passed, 3 deselected, 2 warnings in 3.81s
 ```
 
 ### V13 — PASS
@@ -236,7 +248,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 6.56s
+1 passed, 3 deselected, 1 warning in 4.40s
 ```
 
 ### V16 — PENDING
@@ -330,9 +342,9 @@ requires running services; set RUN_SMOKE=true to execute
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=85% fixtures=9
-benchmark_1000=3.585s peak=1MiB
-benchmark_5000=15.521s peak=5MiB
-benchmark_10000=30.169s peak=10MiB
+benchmark_1000=12.994s peak=1MiB
+benchmark_5000=15.467s peak=5MiB
+benchmark_10000=30.004s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -354,7 +366,7 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:412) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:3376) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 âœ“ 2262 modules transformed.
@@ -362,23 +374,23 @@ rendering chunks...
 computing gzip size...
 dist/index.html                              0.45 kB â”‚ gzip:   0.30 kB
 dist/assets/index-Dcob3k4d.css              89.46 kB â”‚ gzip:  14.45 kB
-dist/assets/clock-Dmeo2juB.js                0.36 kB â”‚ gzip:   0.28 kB
-dist/assets/eye-CCgHKG-u.js                  0.44 kB â”‚ gzip:   0.31 kB
-dist/assets/zap-BaS6gpQX.js                  0.45 kB â”‚ gzip:   0.32 kB
-dist/assets/download-DJsagFML.js             0.45 kB â”‚ gzip:   0.33 kB
-dist/assets/shield-B1R_lJ8u.js               0.45 kB â”‚ gzip:   0.33 kB
-dist/assets/file-text-DWiYre-B.js            0.52 kB â”‚ gzip:   0.33 kB
-dist/assets/useSessions-Bzuds6UV.js          0.62 kB â”‚ gzip:   0.40 kB
-dist/assets/upload-OYzY_vUJ.js               1.30 kB â”‚ gzip:   0.52 kB
-dist/assets/createLucideIcon-DDk6UOMx.js     1.74 kB â”‚ gzip:   0.73 kB
-dist/assets/ThreeJSHero-DU5R1GJC.js          2.52 kB â”‚ gzip:   1.35 kB
-dist/assets/ReportsTab-Ce2CrzMs.js           2.95 kB â”‚ gzip:   1.32 kB
-dist/assets/HistoryTab-CegBLn6G.js           7.22 kB â”‚ gzip:   2.52 kB
-dist/assets/OverviewTab-7MqcqmlI.js          8.38 kB â”‚ gzip:   2.92 kB
-dist/assets/ThreeDGraph-CAFa1CP7.js          8.41 kB â”‚ gzip:   3.60 kB
-dist/assets/LoginPage-BpKOJIzY.js            9.97 kB â”‚ gzip:   3.56 kB
-dist/assets/UploadTab-DXlVotVS.js           10.28 kB â”‚ gzip:   3.79 kB
-dist/assets/DashboardPage-DctQrzfN.js       10.
+dist/assets/clock-D7z3GkHM.js                0.36 kB â”‚ gzip:   0.28 kB
+dist/assets/eye-CzN-q12V.js                  0.44 kB â”‚ gzip:   0.31 kB
+dist/assets/zap-DV96AG0-.js                  0.45 kB â”‚ gzip:   0.32 kB
+dist/assets/download-DFjjjMB2.js             0.45 kB â”‚ gzip:   0.33 kB
+dist/assets/shield-B5So-R_y.js               0.45 kB â”‚ gzip:   0.33 kB
+dist/assets/file-text-BfEbVvsT.js            0.52 kB â”‚ gzip:   0.33 kB
+dist/assets/useSessions-DF0iPbo2.js          0.62 kB â”‚ gzip:   0.40 kB
+dist/assets/upload-BQxieXhF.js               1.30 kB â”‚ gzip:   0.52 kB
+dist/assets/createLucideIcon-eDZGifDd.js     1.74 kB â”‚ gzip:   0.73 kB
+dist/assets/ThreeJSHero-B4hZ9OZw.js          2.52 kB â”‚ gzip:   1.34 kB
+dist/assets/ReportsTab-Cb80r83t.js           2.95 kB â”‚ gzip:   1.32 kB
+dist/assets/HistoryTab-h-dxpRvG.js           7.22 kB â”‚ gzip:   2.52 kB
+dist/assets/OverviewTab-jv4qa5md.js          8.38 kB â”‚ gzip:   2.92 kB
+dist/assets/ThreeDGraph-CM3CosN_.js          8.41 kB â”‚ gzip:   3.60 kB
+dist/assets/LoginPage-BXdZ_sTX.js            9.97 kB â”‚ gzip:   3.56 kB
+dist/assets/UploadTab-DTwyx8dM.js           10.28 kB â”‚ gzip:   3.79 kB
+dist/assets/DashboardPage-Tib793F4.js       10
 ...[trimmed]
 ```
 
@@ -402,7 +414,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 4.85s
+1 passed, 1 deselected, 2 warnings in 3.92s
 ```
 
 ### V22 — PASS
@@ -419,7 +431,7 @@ tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.74s
+1 passed, 1 deselected, 2 warnings in 3.44s
 ```
 
 ### V23 — PASS
@@ -436,7 +448,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 4.60s
+1 passed, 1 deselected, 2 warnings in 3.79s
 ```
 
 ### V24 — PASS
@@ -463,6 +475,21 @@ V26 PASS frontend reliability contract
 V27 PASS initial_js_raw=274.99KB gzip=88.52KB delta_vs_g1=-84.8%
 ```
 
+### V28 — PASS
+
+```text
+Running 1 test using 1 worker
+
+(node:364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
+tests\e2e\graph-scale.spec.ts:11:1 â€º 1000-node graph uses visible batching and remains responsive
+V28_GRAPH_SCALE_MS=1760
+
+  1 passed (7.6s)
+```
+
 ### V33 — PASS
 
 ```text
@@ -477,5 +504,5 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-4 passed, 2 warnings in 8.39s
+4 passed, 2 warnings in 7.28s
 ```

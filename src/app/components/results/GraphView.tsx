@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { X } from 'lucide-react';
@@ -20,11 +20,43 @@ const ZONE_COLORS: Record<string, string> = {
 };
 
 type SelectedNode = { id: string; label: string; zone: string; cvss: number };
+const LARGE_GRAPH_THRESHOLD = 1000;
+const GRAPH_BATCH_SIZE = 250;
 
 export function GraphView() {
   const cyRef = useRef<HTMLDivElement>(null);
   const [selectedNode, setSelectedNode] = useState<SelectedNode | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [visibleNodeCount, setVisibleNodeCount] = useState(0);
+  const [isBatching, setIsBatching] = useState(false);
   const { nodes, edges, violationDetails } = useGraphContext();
+
+  useEffect(() => {
+    if (nodes.length <= LARGE_GRAPH_THRESHOLD) {
+      setVisibleNodeCount(nodes.length);
+      setIsBatching(false);
+      return;
+    }
+    let count = 0;
+    let frame = 0;
+    let active = true;
+    setVisibleNodeCount(0);
+    setIsBatching(true);
+    const appendBatch = () => {
+      if (!active) return;
+      count = Math.min(nodes.length, count + GRAPH_BATCH_SIZE);
+      setVisibleNodeCount(count);
+      if (count < nodes.length) frame = window.requestAnimationFrame(appendBatch);
+      else setIsBatching(false);
+    };
+    frame = window.requestAnimationFrame(appendBatch);
+    return () => { active = false; window.cancelAnimationFrame(frame); };
+  }, [nodes.length]);
+
+  const renderNodes = useMemo(() => nodes.slice(0, visibleNodeCount), [nodes, visibleNodeCount]);
+  const renderNodeIds = useMemo(() => new Set(renderNodes.map((node) => node.id)), [renderNodes]);
+  const renderEdges = useMemo(() => edges.filter((edge) => renderNodeIds.has(edge.source) && renderNodeIds.has(edge.target)), [edges, renderNodeIds]);
+  const searchMatches = useMemo(() => renderNodes.filter((node) => `${node.id} ${node.label}`.toLowerCase().includes(searchQuery.trim().toLowerCase())), [renderNodes, searchQuery]);
 
   useEffect(() => {
     if (!cyRef.current) return;
@@ -428,7 +460,7 @@ export function GraphView() {
     };
 
     const elements = [
-      ...nodes.map((node) => ({
+      ...renderNodes.map((node) => ({
         data: {
           id: node.id,
           label: node.label,
@@ -437,7 +469,7 @@ export function GraphView() {
           icon: getIconSvg(node.label)
         }
       })),
-      ...edges.map((edge, i) => ({ data: { id: `e${i}`, source: edge.source, target: edge.target, attackPath: edge.attackPath ? 'yes' : 'no' } })),
+      ...renderEdges.map((edge, i) => ({ data: { id: `e${i}`, source: edge.source, target: edge.target, attackPath: edge.attackPath ? 'yes' : 'no' } })),
     ];
 
     const cy = cytoscape({
@@ -521,13 +553,27 @@ export function GraphView() {
     });
     cy.on('tap', (evt) => { if (evt.target === cy) setSelectedNode(null); });
 
+    const firstMatch = searchMatches[0];
+    if (firstMatch) {
+      const match = cy.getElementById(firstMatch.id);
+      match.select();
+      cy.center(match);
+    }
+
     return () => cy.destroy();
-  }, [nodes, edges]);
+  }, [renderNodes, renderEdges, searchMatches]);
 
   const nodeViolations = selectedNode ? violationDetails.filter(v => v.node === selectedNode.id) : [];
 
   return (
-    <div style={{ display: 'flex', gap: 0, height: 520, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+        <label htmlFor="graph-node-search" style={{ color: C.textSub, fontSize: 12, fontWeight: 700 }}>Find a node</label>
+        <input id="graph-node-search" aria-label="Search graph nodes" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search node name or ID" style={{ minWidth: 220, padding: '9px 12px', borderRadius: 8, border: `1px solid ${C.border}`, color: C.navy }} />
+        <span role="status" style={{ color: C.textMuted, fontSize: 12 }}>{searchQuery ? `${searchMatches.length} match${searchMatches.length === 1 ? '' : 'es'}` : `${renderNodes.length}/${nodes.length} nodes visible`}</span>
+        {isBatching && <span role="status" style={{ color: C.blue, fontSize: 12, fontWeight: 700 }}>Batching large graph… {renderNodes.length}/{nodes.length}</span>}
+      </div>
+      <div style={{ display: 'flex', gap: 0, height: 500 }}>
       {/* Legend */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
         <div style={{ padding: '12px 16px', background: '#f8faff', border: `1px solid ${C.border}`, borderRight: 'none', borderRadius: '8px 0 0 8px' }}>
@@ -561,7 +607,9 @@ export function GraphView() {
           border: `1px solid ${C.border}`,
           borderLeft: 'none',
         }}
-      />
+      >
+        {nodes.length === 0 && <div role="status" style={{ padding: 32, color: C.textSub }}>No graph nodes were returned for this scan.</div>}
+      </div>
 
       {/* Node details panel */}
       {selectedNode && (
@@ -624,6 +672,7 @@ export function GraphView() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

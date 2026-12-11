@@ -324,6 +324,7 @@ def check_v20() -> Check:
         "docs/API_CONTRACT.md",
         "docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md",
         "docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md",
+        "docs/INTEGRATION_MAP.md",
         "docs/PROJECT_STATUS_AND_COMPARISON.md",
         "docs/CLAIMS.md",
         "docs/AUDIT.md",
@@ -361,6 +362,13 @@ def check_frontend_reliability() -> list[Check]:
     return results
 
 
+def check_v28() -> Check:
+    if os.getenv("RUN_GRAPH_SCALE", "false").lower() not in {"1", "true", "yes"}:
+        return pending("V28", "RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts", "requires a running frontend and browser")
+    code, output = run(["npx", "playwright", "test", "tests/e2e/graph-scale.spec.ts", "--reporter=line"], timeout=180)
+    return Check("V28", "PASS" if code == 0 else "FAIL", "RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts", output)
+
+
 def check_v33() -> Check:
     return pytest_gate("V33", "tests/test_prod_hardening.py", "production signing, reaper, proxy, and idempotent-schema gates", timeout=180)
 
@@ -370,6 +378,7 @@ def checks() -> list[Check]:
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
     result.extend([check_v14(), check_v15(), check_v20(), check_v21(), check_v22(), check_v23()])
     result.extend(check_frontend_reliability())
+    result.append(check_v28())
     result.append(check_v33())
     return result
 
