@@ -16,7 +16,7 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren, Erro
   render() {
     if (!this.state.hasError) return this.props.children;
     return (
-      <main role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--c-bg-alt)', color: 'var(--c-primary)', fontFamily: "'DM Sans', sans-serif" }}>
+      <main role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--c-bg-alt)', color: 'var(--c-primary)', fontFamily: "'Manrope', sans-serif" }}>
         <section style={{ maxWidth: 520, padding: 32, background: 'var(--c-bg-card)', border: '1px solid var(--c-border)', borderRadius: 16, boxShadow: '0 8px 30px var(--c-shadow)' }}>
           <h1 style={{ marginTop: 0 }}>The dashboard needs a refresh</h1>
           <p style={{ color: 'var(--c-text-sub)' }}>{this.state.message}</p>

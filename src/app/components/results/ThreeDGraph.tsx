@@ -28,7 +28,7 @@ function makeTextSprite(text: string, color: string) {
     canvas.width = 384; canvas.height = 80;
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, 384, 80);
-    ctx.font = 'bold 26px DM Sans, sans-serif';
+    ctx.font = 'bold 26px Manrope, sans-serif';
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -265,7 +265,7 @@ export function ThreeDGraph() {
     const nodeViolations = violations.filter(v => v.node_id === selected);
 
     return (
-        <div style={{ display: 'flex', gap: 0, fontFamily: "'DM Sans', sans-serif", background: '#040c1a', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(59,130,246,0.2)' }}>
+        <div style={{ display: 'flex', gap: 0, fontFamily: "'Manrope', sans-serif", background: '#040c1a', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(59,130,246,0.2)' }}>
             <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
                 <div ref={mountRef} style={{ width: '100%', height: 560, display: 'block' }} />
 
@@ -279,7 +279,7 @@ export function ThreeDGraph() {
                 {selected && selNode && (
                     <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 300, background: 'rgba(6,15,32,0.95)', borderLeft: '1px solid rgba(59,130,246,0.2)', padding: 20, overflowY: 'auto' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
-                            <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{selNode.label || selNode.id}</div>
+                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{selNode.label || selNode.id}</div>
                             <button onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
                         </div>
 

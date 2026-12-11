@@ -40,7 +40,7 @@ function ScoreRing({ score, size = 120 }: { score: number; size?: number }) {
         />
       </svg>
       <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-        <div style={{ fontFamily: "'Syne', sans-serif", fontSize: size > 100 ? 32 : 20, fontWeight: 800, color: C.blue, lineHeight: 1 }}>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: size > 100 ? 32 : 20, fontWeight: 800, color: C.blue, lineHeight: 1 }}>
           {displayed}
         </div>
         <div style={{ color: C.textSub, fontSize: 11 }}>/100</div>
@@ -78,7 +78,7 @@ export function ScoreDashboard() {
     <div style={{ padding: 16 }}>
       <section className="qa-panel" aria-label="CISO executive summary" style={{ marginBottom: 24, padding: 20 }}>
         <div style={{ color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', marginBottom: 8 }}>CISO EXECUTIVE SUMMARY</div>
-        <h2 style={{ margin: 0, color: C.navy, fontFamily: "'Syne', sans-serif", fontSize: 20 }}>Security Index: {index}/100 · {band.name}</h2>
+        <h2 style={{ margin: 0, color: C.navy, fontFamily: "'Space Grotesk', sans-serif", fontSize: 20 }}>Security Index: {index}/100 · {band.name}</h2>
         <p style={{ margin: '8px 0 0', color: C.textSub, lineHeight: 1.6 }}>The first remediation conversation should focus on <strong>{priority.name}</strong>. This summary uses the five measured engine scores and {violationDetails.length} findings; blockchain anchoring is not assumed.</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}><span style={{ color: band.color, fontWeight: 800 }}>{band.name}</span><span style={{ color: C.textSub }}>Higher is safer; Quantum Vuln is inverted because higher QVI is risk.</span></div>
         <div aria-label="Top risks" style={{ marginTop: 16, display: 'grid', gap: 6 }}>
@@ -89,14 +89,14 @@ export function ScoreDashboard() {
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
       {/* Radar Chart side */}
       <div className="qa-panel" style={{ flex: 1, minWidth: 320, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24 }}>
-        <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
           Risk Surface Mapping
         </div>
         <div style={{ width: '100%', height: 280 }}>
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
               <PolarGrid stroke="rgba(10,22,40,0.08)" />
-              <PolarAngleAxis dataKey="subject" tick={{ fill: C.textSub, fontSize: 12, fontFamily: 'DM Sans, sans-serif' }} />
+              <PolarAngleAxis dataKey="subject" tick={{ fill: C.textSub, fontSize: 12, fontFamily: 'Manrope, sans-serif' }} />
               <Radar name="Score" dataKey="score" stroke={C.blue} fill={C.blue} fillOpacity={0.15} strokeWidth={2} />
               <Tooltip
                 contentStyle={{ background: '#ffffff', border: `1px solid ${C.border}`, borderRadius: 8, color: C.navy }}
@@ -108,7 +108,7 @@ export function ScoreDashboard() {
       </div>
       {/* Individual Scores side */}
       <div className="qa-panel" style={{ flex: 1, padding: 24 }}>
-        <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
           Individual Scores
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center' }}>

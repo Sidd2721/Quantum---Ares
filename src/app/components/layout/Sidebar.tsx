@@ -76,7 +76,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
           background: none;
           border: none;
           font-size: 14px;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           cursor: pointer;
           width: 100%;
           text-align: left;

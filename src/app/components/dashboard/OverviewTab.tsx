@@ -68,7 +68,7 @@ export function OverviewTab() {
           font-weight: 600;
           cursor: pointer;
           transition: all 0.15s;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           border: 1px solid var(--c-border-accent);
           background: var(--c-accent-light);
           color: ${C.blue};
@@ -103,7 +103,7 @@ export function OverviewTab() {
                 <card.icon size={16} color={card.color} />
               </div>
             </div>
-            <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 42, fontWeight: 800, color: card.color, lineHeight: 1 }}>
+            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 42, fontWeight: 800, color: card.color, lineHeight: 1 }}>
               {card.value}<span style={{ fontSize: 18, fontWeight: 400, color: C.textSub }}>{card.unit}</span>
             </div>
             <div style={{ color: C.textMuted, fontSize: 13, marginTop: 6 }}>{card.label}</div>
@@ -114,7 +114,7 @@ export function OverviewTab() {
       {/* Recent Sessions */}
       <div className="qa-surface" style={{ background: C.card, borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
         <div style={{ padding: '20px 24px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: C.navy, fontSize: 16 }}>Recent Sessions</div>
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, fontSize: 16 }}>Recent Sessions</div>
         </div>
         <div style={{ overflowX: 'auto' }}>
           {error ? (
@@ -142,7 +142,7 @@ export function OverviewTab() {
                         display: 'inline-block', padding: '3px 10px', borderRadius: 12,
                         background: `${getScoreColor(s.score)}18`,
                         color: getScoreColor(s.score),
-                        fontSize: 13, fontWeight: 700, fontFamily: "'Syne', sans-serif",
+                        fontSize: 13, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif",
                       }}>
                         {Math.round(s.score)}
                       </span>
@@ -183,7 +183,7 @@ export function OverviewTab() {
           style={{
             padding: '12px 24px', borderRadius: 8, background: C.navy,
             color: '#ffffff', border: 'none', fontWeight: 700,
-            fontFamily: "'Syne', sans-serif", fontSize: 14,
+            fontFamily: "'Space Grotesk', sans-serif", fontSize: 14,
             cursor: 'pointer', transition: 'all 0.2s',
             boxShadow: '0 4px 12px rgba(10,22,40,0.2)',
           }}
@@ -197,7 +197,7 @@ export function OverviewTab() {
           style={{
             padding: '12px 24px', borderRadius: 8, background: 'transparent',
             color: C.blue, border: `1.5px solid ${C.blue}`, fontWeight: 600,
-            fontFamily: "'DM Sans', sans-serif", fontSize: 14,
+            fontFamily: "'Manrope', sans-serif", fontSize: 14,
             cursor: 'pointer', transition: 'all 0.2s',
           }}
           onMouseEnter={e => (e.currentTarget.style.background = C.blueLight)}

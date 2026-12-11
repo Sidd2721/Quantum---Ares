@@ -88,13 +88,13 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
               strokeDasharray={`${(totalScore / 100) * 175.9} 175.9`} strokeLinecap="round" />
           </svg>
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-            <span style={{ fontFamily: "'Syne', sans-serif", fontSize: 20, fontWeight: 800, color: C.blue, lineHeight: 1 }}>{totalScore}</span>
+            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 800, color: C.blue, lineHeight: 1 }}>{totalScore}</span>
             <span style={{ color: C.textSub, fontSize: 9 }}>/100</span>
           </div>
         </div>
 
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 18, fontWeight: 800, color: C.navy, marginBottom: 4 }}>
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 18, fontWeight: 800, color: C.navy, marginBottom: 4 }}>
             {sessionName || propName}
           </div>
           <div style={{ color: C.textSub, fontSize: 13 }}>
@@ -128,7 +128,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
             padding: '10px 18px', borderRadius: 8,
             background: 'var(--c-gradient-brand)', color: '#ffffff',
             border: 'none', cursor: 'pointer',
-            fontFamily: "'Syne', sans-serif", fontSize: 13, fontWeight: 700,
+            fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, fontWeight: 700,
             transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(10,22,40,0.2)',
           }}
           disabled={!sessionId || reportLoading}
@@ -159,7 +159,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
             style={{
               flex: 1, minWidth: 'max-content',
               padding: '9px 18px', borderRadius: 8, border: 'none',
-              cursor: 'pointer', fontFamily: "'DM Sans', sans-serif",
+              cursor: 'pointer', fontFamily: "'Manrope', sans-serif",
               fontSize: 13, fontWeight: 600, transition: 'all 0.2s',
               background: activeTab === tab.id ? C.blueLight : 'transparent',
               color: activeTab === tab.id ? C.blue : C.textSub,

@@ -101,14 +101,14 @@ export function UploadTab() {
 
   if (stage === 'done') {
     return (
-      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
         <button
           onClick={() => { setStage('idle'); setActiveSessionId(null); }}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
             background: 'none', border: 'none', color: C.blue,
             cursor: 'pointer', fontSize: 14, fontWeight: 600,
-            marginBottom: 24, fontFamily: "'DM Sans', sans-serif", padding: 0,
+            marginBottom: 24, fontFamily: "'Manrope', sans-serif", padding: 0,
           }}
         >
           ← New Validation
@@ -119,7 +119,7 @@ export function UploadTab() {
   }
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
       <style>{`
         .upload-zone {
           border: 2px dashed rgba(37,99,235,0.3);
@@ -142,7 +142,7 @@ export function UploadTab() {
           background: var(--c-bg-elevated);
           color: ${C.navy};
           font-size: 14px;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-weight: 500;
           cursor: pointer;
           transition: all 0.2s;
@@ -179,7 +179,7 @@ export function UploadTab() {
         <div style={{ width: 64, height: 64, background: C.blueLight, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
           <UploadCloud size={32} color={C.blue} />
         </div>
-        <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 20, fontWeight: 700, color: C.navy, marginBottom: 8 }}>
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 700, color: C.navy, marginBottom: 8 }}>
           Drop your infrastructure file here
         </div>
         <div style={{ color: C.textSub, fontSize: 14, marginBottom: 8 }}>

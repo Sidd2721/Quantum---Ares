@@ -50,14 +50,14 @@ export function HistoryTab() {
   if (selectedSessionId) {
     const session = sessions.find((s: any) => s.id === selectedSessionId) as any;
     return (
-      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
         <button
           onClick={() => setSelectedSessionId(null)}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
             background: 'none', border: 'none', color: C.blue,
             cursor: 'pointer', fontSize: 14, fontWeight: 600,
-            marginBottom: 24, fontFamily: "'DM Sans', sans-serif", padding: 0,
+            marginBottom: 24, fontFamily: "'Manrope', sans-serif", padding: 0,
           }}
         >
           <ArrowLeft size={16} /> Back to History
@@ -68,7 +68,7 @@ export function HistoryTab() {
   }
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
       <style>{`
         .qa-table-row { transition: background 0.15s; }
         .qa-table-row:hover { background: ${C.blueLight} !important; }
@@ -80,7 +80,7 @@ export function HistoryTab() {
           border-radius: 8px;
           outline: none;
           font-size: 13px;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           transition: border-color 0.2s;
           width: 220px;
         }
@@ -94,7 +94,7 @@ export function HistoryTab() {
           border-radius: 8px;
           outline: none;
           font-size: 13px;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           cursor: pointer;
         }
         .qa-action-btn {
@@ -104,7 +104,7 @@ export function HistoryTab() {
           font-weight: 600;
           cursor: pointer;
           transition: all 0.15s;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           border: 1px solid rgba(37,99,235,0.25);
           background: transparent;
           color: ${C.blue};
@@ -143,7 +143,7 @@ export function HistoryTab() {
               <thead>
                 <tr style={{ borderBottom: `1px solid ${C.border}` }}>
                   {['#', 'Session Name', 'Date', 'Security Index', 'Violations', 'Status', 'Actions'].map((h) => (
-                    <th key={h} style={{ padding: '12px 20px', textAlign: 'left', color: C.textSub, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', whiteSpace: 'nowrap', background: '#f8faff' }}>
+                    <th key={h} style={{ padding: '12px 20px', textAlign: 'left', color: C.textSub, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
                       {h.toUpperCase()}
                     </th>
                   ))}
@@ -160,7 +160,7 @@ export function HistoryTab() {
                         display: 'inline-block', padding: '3px 10px', borderRadius: 12,
                         background: `${getScoreColor(s.score)}18`,
                         color: getScoreColor(s.score),
-                        fontSize: 13, fontWeight: 700, fontFamily: "'Syne', sans-serif",
+                        fontSize: 13, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif",
                       }}>
                         {Math.round(s.score)}
                       </span>

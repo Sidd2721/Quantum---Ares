@@ -45,7 +45,7 @@ export function ViolationPanel() {
   const handleRowClick = (id: string, node: string) => {
     setHighlighted(id);
     toast.success(`Node highlighted in Graph view: ${node}`, {
-      style: { background: '#ffffff', border: '1px solid rgba(37,99,235,0.25)', color: '#0a1628' },
+      style: { background: 'var(--c-bg-card)', border: '1px solid var(--c-border-accent)', color: 'var(--c-text-main)' },
       duration: 2500,
     });
   };
@@ -57,25 +57,25 @@ export function ViolationPanel() {
         .qa-viol-row:hover { background: ${C.blueLight} !important; }
         .qa-viol-row.highlighted { background: ${C.blueLight} !important; outline: 1px solid rgba(37,99,235,0.2); }
         .qa-filter-select {
-          background: #ffffff;
+          background: var(--c-bg-elevated);
           border: 1.5px solid rgba(10,22,40,0.15);
           color: ${C.navy};
           padding: 8px 12px;
           border-radius: 7px;
           outline: none;
           font-size: 13px;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           cursor: pointer;
         }
         .qa-filter-input {
-          background: #ffffff;
+          background: var(--c-bg-elevated);
           border: 1.5px solid rgba(10,22,40,0.15);
           color: ${C.navy};
           padding: 8px 12px;
           border-radius: 7px;
           outline: none;
           font-size: 13px;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           width: 180px;
         }
         .qa-filter-input::placeholder { color: ${C.textSub}; }
@@ -101,11 +101,11 @@ export function ViolationPanel() {
       {/* Table */}
       <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 2px 8px rgba(10,22,40,0.05)' }}>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="qa-table" style={{ borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: `1px solid ${C.border}` }}>
                 {['Rule ID', 'Severity', 'MITRE Technique', 'Affected Node', 'Engine', 'Remediation'].map((h) => (
-                  <th key={h} style={{ padding: '12px 20px', textAlign: 'left', color: C.textSub, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', whiteSpace: 'nowrap', background: '#f8faff' }}>
+                  <th key={h} style={{ padding: '12px 20px', textAlign: 'left', color: C.textSub, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
                     {h.toUpperCase()}
                   </th>
                 ))}
@@ -122,7 +122,7 @@ export function ViolationPanel() {
                     onClick={() => handleRowClick(v.id, v.node)}
                   >
                     <td style={{ padding: '12px 20px' }}>
-                      <span style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: C.blue, fontSize: 13 }}>{v.id}</span>
+                      <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.blue, fontSize: 13 }}>{v.id}</span>
                     </td>
                     <td style={{ padding: '12px 20px' }}>
                       <span style={{ padding: '3px 9px', borderRadius: 10, background: sev.bg, color: sev.color, fontSize: 11, fontWeight: 700, letterSpacing: '0.05em' }}>
@@ -150,7 +150,7 @@ export function ViolationPanel() {
             </tbody>
           </table>
         </div>
-        <div style={{ padding: '12px 20px', borderTop: `1px solid ${C.border}`, background: '#f8faff' }}>
+        <div style={{ padding: '12px 20px', borderTop: `1px solid ${C.border}`, background: 'var(--c-accent-light)' }}>
           <span style={{ color: C.textSub, fontSize: 12 }}>
             <span>{filtered.length} violation{filtered.length !== 1 ? 's' : ''} shown · Click a row to highlight node in Graph view</span>
             <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', marginLeft: 12 }}>

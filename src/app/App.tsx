@@ -24,7 +24,7 @@ export default function App() {
               background: 'var(--c-bg-card)',
               border: '1px solid var(--c-border-accent)',
               color: 'var(--c-text-main)',
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Manrope', sans-serif",
             },
           }}
         />

@@ -33,12 +33,12 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
       <style>{`
         .qa-chat-input {
           flex: 1;
-          background: #f8faff;
+          background: var(--c-bg-elevated);
           border: none;
           color: ${C.navy};
           padding: 10px 14px;
           font-size: 14px;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           outline: none;
           border-radius: 8px 0 0 8px;
         }
@@ -50,12 +50,12 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
       `}</style>
 
       {/* Header */}
-      <div style={{ padding: '16px 20px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 10, background: '#f8faff' }}>
-        <div style={{ width: 36, height: 36, background: '#eff6ff', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ padding: '16px 20px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 10, background: 'var(--c-accent-light)' }}>
+        <div style={{ width: 36, height: 36, background: 'var(--c-accent-hover)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Zap size={18} color={C.blue} />
         </div>
         <div>
-          <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: C.navy, fontSize: 14 }}>ARES AI Assistant</div>
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, fontSize: 14 }}>ARES AI Assistant</div>
           <div style={{ color: C.textSub, fontSize: 12 }}>{sessionId ? `Context: ${sessionId.slice(0, 8)}` : 'Rule Engine · RAG Search'}</div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -69,7 +69,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
         {messages.map((msg, idx) => (
           <div key={idx} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start', gap: 10, alignItems: 'flex-start' }}>
             {msg.role === 'assistant' && (
-              <div style={{ width: 30, height: 30, background: '#eff6ff', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
+              <div style={{ width: 30, height: 30, background: 'var(--c-accent-hover)', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
                 <Zap size={14} color={C.blue} />
               </div>
             )}
@@ -77,7 +77,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
               maxWidth: '78%',
               padding: '12px 16px',
               borderRadius: msg.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-              background: msg.role === 'user' ? C.blueLight : '#f8faff',
+              background: msg.role === 'user' ? C.blueLight : 'var(--c-bg-elevated)',
               border: `1px solid ${msg.role === 'user' ? 'rgba(37,99,235,0.25)' : C.border}`,
               color: C.navy,
               fontSize: 14,
@@ -85,11 +85,11 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
             }}>
               {msg.role === 'assistant' && (
                 <div style={{ marginBottom: 6, display: 'flex', gap: 6 }}>
-                  <span style={{ background: '#eff6ff', color: C.blue, padding: '2px 8px', borderRadius: 8, fontSize: 11, fontWeight: 700 }}>
+                  <span style={{ background: 'var(--c-accent-light)', color: C.blue, padding: '2px 8px', borderRadius: 8, fontSize: 11, fontWeight: 700 }}>
                     {(msg as any).badge || 'Advisor'}
                   </span>
                   {(msg as any).tier === 2 && (
-                    <span style={{ background: '#f0fdf4', color: '#16a34a', padding: '2px 8px', borderRadius: 8, fontSize: 10, fontWeight: 600 }}>
+                    <span style={{ background: 'var(--c-success-bg)', color: 'var(--c-success)', padding: '2px 8px', borderRadius: 8, fontSize: 10, fontWeight: 600 }}>
                       RAG Verified
                     </span>
                   )}
@@ -97,7 +97,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
               )}
               {msg.content}
               {msg.role === 'assistant' && (msg as any).sources?.length > 0 && (
-                <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(10,22,40,0.05)', fontSize: 11, color: C.textSub }}>
+                <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--c-border)', fontSize: 11, color: C.textSub }}>
                   Sources: {(msg as any).sources.join(', ')}
                 </div>
               )}
@@ -107,10 +107,10 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
 
         {isTyping && (
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-            <div style={{ width: 30, height: 30, background: '#eff6ff', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div style={{ width: 30, height: 30, background: 'var(--c-accent-hover)', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Zap size={14} color={C.blue} />
             </div>
-            <div style={{ padding: '14px 18px', borderRadius: '12px 12px 12px 4px', background: '#f8faff', border: `1px solid ${C.border}`, display: 'flex', gap: 5, alignItems: 'center' }}>
+            <div style={{ padding: '14px 18px', borderRadius: '12px 12px 12px 4px', background: 'var(--c-bg-elevated)', border: `1px solid ${C.border}`, display: 'flex', gap: 5, alignItems: 'center' }}>
               {[0, 1, 2].map((i) => (
                 <div key={i} style={{ width: 7, height: 7, borderRadius: '50%', background: C.blue, animation: 'typing-bounce 1.2s ease-in-out infinite', animationDelay: `${i * 0.2}s` }} />
               ))}
@@ -122,7 +122,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
       </div>
 
       {/* Suggestions */}
-      <div style={{ padding: '8px 16px', borderTop: `1px solid ${C.border}`, display: 'flex', gap: 8, overflowX: 'auto', flexWrap: 'nowrap', background: '#f8faff' }}>
+      <div style={{ padding: '8px 16px', borderTop: `1px solid ${C.border}`, display: 'flex', gap: 8, overflowX: 'auto', flexWrap: 'nowrap', background: 'var(--c-accent-light)' }}>
         {SUGGESTIONS.map((s) => (
           <button
             key={s}
@@ -131,13 +131,13 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
               whiteSpace: 'nowrap',
               padding: '5px 12px', borderRadius: 14,
               border: `1px solid rgba(37,99,235,0.2)`,
-              background: '#eff6ff',
+              background: 'var(--c-accent-hover)',
               color: C.blue, fontSize: 12, fontWeight: 500,
-              cursor: 'pointer', fontFamily: "'DM Sans', sans-serif",
+              cursor: 'pointer', fontFamily: "'Manrope', sans-serif",
               transition: 'all 0.15s', flexShrink: 0,
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#dbeafe')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = '#eff6ff')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--c-accent-light)')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--c-accent-hover)')}
           >
             {s}
           </button>

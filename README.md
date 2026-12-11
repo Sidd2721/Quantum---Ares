@@ -235,6 +235,7 @@ risk register.
 ## Project documentation
 
 - [`DESIGN.md`](DESIGN.md) — interface direction, tokens, typography, interaction rules, and responsive review notes.
+- [`docs/UI-REVAMP-STRATEGY.md`](docs/UI-REVAMP-STRATEGY.md) — the revamp thesis, workstreams, implementation rules, and verification matrix.
 - [`docs/PROJECT_STATUS_AND_COMPARISON.md`](docs/PROJECT_STATUS_AND_COMPARISON.md) — workspace audit and group comparison.
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) — goal-by-goal delivery evidence and risks.
 - [`docs/EVIDENCE.md`](docs/EVIDENCE.md) — recorded verification output.

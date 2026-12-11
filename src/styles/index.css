@@ -4,10 +4,11 @@
 
 :focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
 * { box-sizing: border-box; }
-html { min-width: 320px; scroll-behavior: smooth; }
+html { min-width: 320px; scroll-behavior: smooth; overflow-x: hidden; }
 body {
   margin: 0;
   min-width: 320px;
+  overflow-x: hidden;
   background: var(--c-bg);
   color: var(--c-text-main);
   font-family: 'Manrope', system-ui, sans-serif;
@@ -78,11 +79,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--c-accent); box-s
 }
 .qa-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .qa-page-kicker { margin: 0 0 8px; color: var(--c-accent); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.qa-page-title { margin: 0; color: var(--c-text-main); font-family: 'Syne', sans-serif; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.04em; line-height: 1.05; }
+.qa-page-title { margin: 0; color: var(--c-text-main); font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.04em; line-height: 1.05; }
 .qa-page-subtitle { max-width: 680px; margin: 10px 0 0; color: var(--c-text-sub); font-size: 15px; line-height: 1.65; }
 .qa-panel { background: var(--c-gradient-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius-md); box-shadow: 0 18px 50px var(--c-shadow); backdrop-filter: blur(18px); overflow: hidden; }
 .qa-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-bottom: 1px solid var(--c-border); }
-.qa-panel-title { margin: 0; color: var(--c-text-main); font-family: 'Syne', sans-serif; font-size: 17px; letter-spacing: -.02em; }
+.qa-panel-title { margin: 0; color: var(--c-text-main); font-family: 'Space Grotesk', sans-serif; font-size: 17px; letter-spacing: -.02em; }
 .qa-panel-copy { margin: 4px 0 0; color: var(--c-text-sub); font-size: 13px; line-height: 1.5; }
 .qa-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .qa-kpi-card { position: relative; overflow: hidden; padding: 20px; background: var(--c-gradient-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius-md); box-shadow: 0 14px 36px var(--c-shadow); }

@@ -17,7 +17,7 @@ export function JudgeTour({ open, onClose }: { open: boolean; onClose: () => voi
   return <div role="dialog" aria-modal="true" aria-labelledby="tour-title" style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(10,22,40,0.55)', display: 'grid', placeItems: 'center', padding: 24 }}>
     <div style={{ width: 'min(520px, 100%)', background: 'var(--c-bg-card)', borderRadius: 16, padding: 28, border: '1px solid var(--c-border)', boxShadow: '0 20px 60px rgba(10,22,40,.25)' }}>
       <div style={{ color: 'var(--c-accent)', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>JUDGE MODE · {step + 1}/{STEPS.length}</div>
-      <h2 id="tour-title" style={{ color: 'var(--c-primary)', fontFamily: "'Syne', sans-serif" }}>{STEPS[step][0]}</h2>
+      <h2 id="tour-title" style={{ color: 'var(--c-primary)', fontFamily: "'Space Grotesk', sans-serif" }}>{STEPS[step][0]}</h2>
       <p style={{ color: 'var(--c-text-sub)', lineHeight: 1.6 }}>{STEPS[step][1]}</p>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 24 }}>
         <button type="button" onClick={finish} style={{ border: 0, background: 'transparent', color: 'var(--c-text-sub)', padding: 10, cursor: 'pointer' }}>Skip tour</button>

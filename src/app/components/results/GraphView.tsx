@@ -485,7 +485,7 @@ export function GraphView() {
             label: 'data(label)',
             color: '#0a1628',
             'font-size': '11px',
-            'font-family': 'DM Sans, sans-serif',
+            'font-family': 'Manrope, sans-serif',
             'text-valign': 'center',
             'text-halign': 'center',
             'text-margin-x': 18,
@@ -570,7 +570,7 @@ export function GraphView() {
   const nodeViolations = selectedNode ? violationDetails.filter(v => v.node === selectedNode.id) : [];
 
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
         <label htmlFor="graph-node-search" style={{ color: C.textSub, fontSize: 12, fontWeight: 700 }}>Find a node</label>
         <input id="graph-node-search" aria-label="Search graph nodes" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search node name or ID" style={{ minWidth: 220, padding: '9px 12px', borderRadius: 8, border: `1px solid ${C.border}`, color: C.navy }} />
@@ -589,7 +589,7 @@ export function GraphView() {
       <div style={{ display: 'flex', gap: 0, height: 500 }}>
       {/* Legend */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        <div style={{ padding: '12px 16px', background: '#f8faff', border: `1px solid ${C.border}`, borderRight: 'none', borderRadius: '8px 0 0 8px' }}>
+        <div style={{ padding: '12px 16px', background: 'var(--c-accent-light)', border: `1px solid ${C.border}`, borderRight: 'none', borderRadius: '8px 0 0 8px' }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: C.textSub, letterSpacing: '0.08em', marginBottom: 8 }}>ZONES</div>
           {[['PUBLIC', '#dc2626'], ['DMZ', '#d97706'], ['PRIVATE', '#16a34a']].map(([zone, color]) => (
             <div key={zone} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
@@ -615,7 +615,7 @@ export function GraphView() {
         ref={cyRef}
         style={{
           flex: 1,
-          background: '#f8faff',
+          background: 'var(--c-bg-elevated)',
           borderRadius: selectedNode ? '0' : '0 8px 8px 0',
           border: `1px solid ${C.border}`,
           borderLeft: 'none',
@@ -638,7 +638,7 @@ export function GraphView() {
         }}>
           <div style={{ padding: '16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: C.navy, fontSize: 14, marginBottom: 6 }}>
+              <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, fontSize: 14, marginBottom: 6 }}>
                 {selectedNode.label}
               </div>
               <span style={{
@@ -658,7 +658,7 @@ export function GraphView() {
             <div style={{ marginBottom: 14 }}>
               <div style={{ color: C.textSub, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', marginBottom: 6 }}>CVSS SCORE</div>
               <div style={{
-                fontFamily: "'Syne', sans-serif", fontSize: 28, fontWeight: 800,
+                fontFamily: "'Space Grotesk', sans-serif", fontSize: 28, fontWeight: 800,
                 color: selectedNode.cvss >= 7 ? '#dc2626' : selectedNode.cvss >= 4 ? '#d97706' : '#16a34a',
               }}>
                 {selectedNode.cvss === 0 ? 'N/A' : selectedNode.cvss.toFixed(1)}

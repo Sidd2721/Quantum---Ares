@@ -108,7 +108,7 @@ export function LoginPage() {
           width: 100%;
           outline: none;
           transition: border-color 0.2s, box-shadow 0.2s;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 15px;
         }
         .qa-input-light:focus {
@@ -201,7 +201,7 @@ export function LoginPage() {
 
         {/* Content */}
         <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', maxWidth: 480 }}>
-          <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 36, fontWeight: 800, color: '#ffffff', letterSpacing: '0.12em', marginBottom: 16 }}>
+          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 36, fontWeight: 800, color: '#ffffff', letterSpacing: '0.12em', marginBottom: 16 }}>
             QUANTUM·ARES
           </div>
           <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 18, marginBottom: 40, fontStyle: 'italic' }}>
@@ -237,7 +237,7 @@ export function LoginPage() {
           }}
         >
           <div style={{ marginBottom: 32 }}>
-            <h1 style={{ fontFamily: "'Syne', sans-serif", fontSize: 28, fontWeight: 700, color: C.navy, margin: 0, marginBottom: 8 }}>
+            <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 28, fontWeight: 700, color: C.navy, margin: 0, marginBottom: 8 }}>
               {isSignUp ? 'Create an Account' : 'Welcome Back'}
             </h1>
             <p style={{ color: C.textSub, fontSize: 14, margin: 0 }}>
@@ -324,7 +324,7 @@ export function LoginPage() {
                 background: loading ? '#94a3b8' : 'var(--c-gradient-brand)',
                 color: '#ffffff', border: 'none', borderRadius: 8,
                 fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
-                fontFamily: "'Syne', sans-serif", letterSpacing: '0.05em', transition: 'all 0.2s',
+                fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '0.05em', transition: 'all 0.2s',
                 boxShadow: loading ? 'none' : '0 4px 16px rgba(10,22,40,0.25)',
               }}
             >
@@ -346,7 +346,7 @@ export function LoginPage() {
                   color: C.navy, border: `1px solid ${C.blue}`,
                   borderRadius: 8, fontSize: 14, fontWeight: 700,
                   cursor: loading ? 'not-allowed' : 'pointer',
-                  fontFamily: "'DM Sans', sans-serif", transition: 'all 0.2s',
+                  fontFamily: "'Manrope', sans-serif", transition: 'all 0.2s',
                 }}
               >
                 Continue as guest

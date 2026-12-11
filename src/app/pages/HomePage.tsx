@@ -134,7 +134,7 @@ export function HomePage() {
           border-radius: 8px;
           font-size: 15px;
           font-weight: 700;
-          font-family: 'Syne', sans-serif;
+          font-family: 'Space Grotesk', sans-serif;
           cursor: pointer;
           transition: all 0.2s;
           box-shadow: 0 12px 30px var(--c-glow);
@@ -152,7 +152,7 @@ export function HomePage() {
           border-radius: 8px;
           font-size: 15px;
           font-weight: 600;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           cursor: pointer;
           transition: all 0.2s;
           position: relative;
@@ -323,7 +323,7 @@ export function HomePage() {
         borderBottom: scrolled ? `1px solid ${C.border}` : 'none',
       }}>
         <Link to="/" style={{ textDecoration: 'none' }}>
-          <span className="qa-home-brand" style={{ fontFamily: "'Syne', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em' }}>
+          <span className="qa-home-brand" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em' }}>
             QUANTUM·ARES
           </span>
         </Link>
@@ -508,10 +508,10 @@ export function HomePage() {
             <span style={{ color: '#16a34a', fontSize: 13, fontWeight: 600 }}>v7.45 Ship-Ready</span>
           </div>
 
-          <h1 className="qa-hero-heading" style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 8, color: C.navy }}>
+          <h1 className="qa-hero-heading" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 8, color: C.navy }}>
             Architecture is the
           </h1>
-          <h1 className="qa-hero-heading" style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 28, color: C.navy }}>
+          <h1 className="qa-hero-heading" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 28, color: C.navy }}>
             new{' '}
             <span style={{ color: C.blue, textShadow: '0 0 30px rgba(37,99,235,0.25)' }}>perimeter.</span>
           </h1>
@@ -547,7 +547,7 @@ export function HomePage() {
             <div style={{ color: C.blue, fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', marginBottom: 12 }}>
               THE SECURITY INDEX
             </div>
-            <h2 style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0, marginBottom: 20, lineHeight: 1.2 }}>
+            <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0, marginBottom: 20, lineHeight: 1.2 }}>
               Your infrastructure gets a score. Just like your credit.
             </h2>
             <p style={{ color: C.textMuted, fontSize: 16, lineHeight: 1.8 }}>
@@ -559,7 +559,7 @@ export function HomePage() {
             {/* CIBIL Card */}
             <div style={{ background: C.bgCard, borderRadius: 12, padding: 24, border: `1px solid ${C.border}`, textAlign: 'center', flex: 1, boxShadow: '0 4px 16px rgba(10,22,40,0.08)' }}>
               <div style={{ color: C.textSub, fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', marginBottom: 12 }}>CIBIL SCORE</div>
-              <div style={{ fontSize: 48, fontFamily: "'Syne', sans-serif", fontWeight: 800, color: '#16a34a', lineHeight: 1 }}>742</div>
+              <div style={{ fontSize: 48, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, color: '#16a34a', lineHeight: 1 }}>742</div>
               <div style={{ color: C.textSub, fontSize: 12 }}>/900</div>
               <div style={{ marginTop: 12, padding: '6px 12px', background: 'rgba(22,163,74,0.1)', borderRadius: 20, color: '#16a34a', fontSize: 12, fontWeight: 600 }}>
                 Financial Trustworthiness
@@ -576,7 +576,7 @@ export function HomePage() {
                   <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(37,99,235,0.15)" strokeWidth="8" />
                   <circle cx="40" cy="40" r="32" fill="none" stroke={C.blue} strokeWidth="8" strokeDasharray={`${(84 / 100) * 201} 201`} strokeLinecap="round" />
                 </svg>
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Syne', sans-serif", fontSize: 22, fontWeight: 800, color: C.blue }}>
+                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif", fontSize: 22, fontWeight: 800, color: C.blue }}>
                   84
                 </div>
               </div>
@@ -592,7 +592,7 @@ export function HomePage() {
       {/* SECTION 3 — FEATURES */}
       <section id="how-it-works" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bg }}>
         <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
+          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
             Four Pillars of Infrastructure Assurance
           </h2>
         </div>
@@ -602,7 +602,7 @@ export function HomePage() {
               <div style={{ marginBottom: 16, width: 44, height: 44, background: C.blueLight, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <f.icon size={22} color={C.blue} />
               </div>
-              <h3 style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: C.navy, margin: 0, marginBottom: 10, fontSize: 18 }}>
+              <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, margin: 0, marginBottom: 10, fontSize: 18 }}>
                 {f.title}
               </h3>
               <p style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.7, margin: 0 }}>{f.desc}</p>
@@ -614,7 +614,7 @@ export function HomePage() {
       {/* SECTION 4 — HOW IT WORKS */}
       <section className="qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>
         <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
+          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
             How It Works
           </h2>
         </div>
@@ -631,7 +631,7 @@ export function HomePage() {
                 width: 56, height: 56, borderRadius: '50%', border: `2px solid ${C.blue}`,
                 background: C.bgCard, display: 'flex', alignItems: 'center', justifyContent: 'center',
                 marginBottom: 16, position: 'relative', zIndex: 1,
-                fontFamily: "'Syne', sans-serif", fontSize: 18, fontWeight: 800, color: C.blue,
+                fontFamily: "'Space Grotesk', sans-serif", fontSize: 18, fontWeight: 800, color: C.blue,
                 boxShadow: '0 4px 12px rgba(37,99,235,0.15)',
               }}>
                 {step.num}
@@ -639,7 +639,7 @@ export function HomePage() {
               <div style={{ width: 36, height: 36, background: C.blueLight, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                 <step.icon size={18} color={C.blue} />
               </div>
-              <h3 style={{ fontFamily: "'Syne', sans-serif", color: C.navy, fontWeight: 700, fontSize: 18, margin: 0, marginBottom: 8 }}>{step.title}</h3>
+              <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", color: C.navy, fontWeight: 700, fontSize: 18, margin: 0, marginBottom: 8 }}>{step.title}</h3>
               <p style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.7, margin: 0 }}>{step.desc}</p>
             </div>
           ))}
@@ -655,7 +655,7 @@ export function HomePage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 32, marginBottom: 48 }}>
             {INDIA_STATS.map((s) => (
               <div key={s.value} style={{ padding: '28px', background: C.bgCard, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: '0 4px 16px rgba(10,22,40,0.06)' }}>
-                <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 36, fontWeight: 800, color: '#dc2626', marginBottom: 8 }}>{s.value}</div>
+                <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 36, fontWeight: 800, color: '#dc2626', marginBottom: 8 }}>{s.value}</div>
                 <div style={{ color: C.textSub, fontSize: 14 }}>{s.label}</div>
               </div>
             ))}
@@ -673,7 +673,7 @@ export function HomePage() {
       <footer style={{ background: C.bgAlt, padding: '60px 80px 30px', borderTop: `1px solid ${C.border}` }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 40, marginBottom: 40 }}>
           <div>
-            <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em', marginBottom: 12 }}>
+            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em', marginBottom: 12 }}>
               QUANTUM·ARES
             </div>
             <p style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.7 }}>Architecture is the new perimeter.</p>

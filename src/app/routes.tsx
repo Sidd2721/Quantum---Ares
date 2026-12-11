@@ -23,7 +23,7 @@ function ProtectedLayout() {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
   if (loading) {
-    return <div style={{ padding: 32 }}>Checking session…</div>;
+    return <main className="qa-page qa-liquid-page"><div className="qa-skeleton" style={{ width: 220, height: 18 }} /><p className="qa-page-subtitle">Checking workspace session…</p></main>;
   }
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
