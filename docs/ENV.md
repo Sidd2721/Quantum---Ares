@@ -14,10 +14,12 @@ Render secret settings, or Vercel project settings, never in Git.
 | `CORS_ORIGINS` | production | Comma-separated production frontend origins. Preview URLs are not allowed by policy. |
 | `REPORT_SIGNING_KEY` | production | RSA private key material used for durable report signatures. Generate with `openssl genrsa 2048` and store as a multiline secret. |
 | `MAX_UPLOAD_BYTES` | no | Defaults to `10485760` (10 MiB). |
+| `MAX_GRAPH_EDGES` | no | Maximum derived graph edges; default is 5,000 to bound engine work. |
 | `ENABLE_ML` | no | Defaults to `false`; Tier-2 ML is optional and not required by the core install. |
 | `SEED_DEMO` | no | Must remain `false` in production. Development-only seeded login is not a production credential. |
 | `DEMO_PASSWORD` | no | Optional generated demo password input; never commit or print it. |
 | `TRUST_PROXY_HEADERS` | no | Enables forwarded-client-IP handling when the deployment proxy is trusted. |
+| `TRUSTED_PROXY_IPS` | no | Comma-separated proxy IPs/CIDRs allowed to supply `X-Forwarded-For`; default is loopback only. |
 | `STALE_SCAN_SECONDS` | no | Defaults to `900`; startup reaps scans stuck in `running`. |
 | `SCAN_TIMEOUT_SECONDS` | no | Defaults to `300`; bounds a background scan. |
 | `PORT` | Render | Supplied by Render; the container command binds `${PORT:-10000}`. |

@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router';
-import { LayoutDashboard, Clock, Upload, FileText, LogOut } from 'lucide-react';
+import { LayoutDashboard, Clock, Upload, FileText, Settings, LogOut } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 const NAV_ITEMS = [
@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { icon: Clock, label: 'History', to: '/dashboard/history' },
   { icon: Upload, label: 'Upload', to: '/dashboard/upload' },
   { icon: FileText, label: 'Reports', to: '/dashboard/reports' },
+  { icon: Settings, label: 'Settings', to: '/dashboard/settings' },
 ];
 
 const C = {

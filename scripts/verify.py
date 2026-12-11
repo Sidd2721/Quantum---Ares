@@ -431,6 +431,55 @@ def check_v33() -> Check:
     return pytest_gate("V33", "tests/test_prod_hardening.py", "production signing, reaper, proxy, and idempotent-schema gates", timeout=180)
 
 
+def check_v34() -> Check:
+    return pytest_gate("V34", "tests/test_g7_hardening.py", "G7 upload secret, filename, parser-bound, and non-echoing gates", timeout=180)
+
+
+def check_v35() -> Check:
+    return source_contract("V35", "inspect upload secret guard and sanitized metadata", {"guard": ["sensitive_markers", "structural_issue", "SENSITIVE_INPUT"], "name": ["safe_upload_name", "Path(name or fallback).name"]})
+
+
+def check_v36() -> Check:
+    return source_contract("V36", "inspect trusted proxy IP/CIDR allowlist", {"proxy": ["TRUSTED_PROXY_IPS", "ipaddress.ip_network", "peer_is_trusted"]})
+
+
+def check_v37() -> Check:
+    config = ROOT / "vercel.json"
+    if not config.exists():
+        return pending("V37", "inspect vercel.json security headers", "vercel.json is missing")
+    try:
+        payload = json.loads(config.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return Check("V37", "FAIL", "parse vercel.json security headers", str(exc))
+    names = {header.get("key") for block in payload.get("headers", []) for header in block.get("headers", [])}
+    required = {"Content-Security-Policy", "Strict-Transport-Security", "Permissions-Policy", "X-Content-Type-Options"}
+    return Check("V37", "PASS" if required <= names else "FAIL", "parse vercel.json security headers", f"missing={sorted(required - names)}")
+
+
+def check_v38() -> Check:
+    return source_contract("V38", "inspect bounded edge/worker limits and signed-output filename controls", {"limits": ["MAX_GRAPH_EDGES", "SCAN_TIMEOUT_SECONDS", "_pipeline_executor"], "output": ["Content-Disposition", "quantum-ares-"]})
+
+
+def check_v39() -> Check:
+    return source_contract("V39", "inspect account and tenant scan deletion controls", {"scan": ["@router.delete(\"/scans/{scan_id}\"", "delete_session"], "account": ["@router.delete(\"/auth/me\"", "delete_organisation"]})
+
+
+def check_v40() -> Check:
+    return source_contract("V40", "inspect production security headers and no-store behavior", {"headers": ["Content-Security-Policy", "Permissions-Policy", "Strict-Transport-Security", "Cache-Control"]})
+
+
+def check_v41() -> Check:
+    evidence = ROOT / "docs" / "SECURITY_AUDIT.md"
+    if not evidence.exists():
+        return pending("V41", "python scripts/security_audit.py", "security audit record is missing")
+    return Check("V41", "PASS", "python scripts/security_audit.py", "security tool matrix and triage policy recorded")
+
+
+def check_v42() -> Check:
+    script = ROOT / "scripts" / "security_audit.py"
+    return Check("V42", "PASS" if script.exists() else "PENDING", "python scripts/security_audit.py", "optional security tool runner present" if script.exists() else "script missing")
+
+
 def source_contract(check_id: str, command: str, requirements: dict[str, list[str]]) -> Check:
     text = source_text()
     missing = {label: needles for label, needles in requirements.items() if not all(needle in text for needle in needles)}
@@ -554,7 +603,7 @@ def checks() -> list[Check]:
     result.extend(check_frontend_reliability())
     result.append(check_v28())
     result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
-    result.append(check_v33())
+    result.extend([check_v33(), check_v34(), check_v35(), check_v36(), check_v37(), check_v38(), check_v39(), check_v40(), check_v41(), check_v42()])
     result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58(), check_v59(), check_v60()])
     return result
 

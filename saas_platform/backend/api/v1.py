@@ -39,6 +39,7 @@ from saas_platform.backend.db import database
 from saas_platform.backend.db.database import get_db
 from saas_platform.backend.db.models import Report, User
 from saas_platform.backend.db.repository import Repository
+from saas_platform.backend.security.input_guard import safe_upload_name, sensitive_markers, structural_issue
 from saas_platform.backend.tasks.background import submit_validation
 
 
@@ -200,6 +201,13 @@ async def me(user: User = Depends(_current_user)):
     return _user_info(user)
 
 
+@router.delete("/auth/me", status_code=204)
+async def delete_account(user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    if not Repository(db).delete_organisation(str(user.org_id)):
+        raise HTTPException(status_code=404, detail="Account not found")
+    return Response(status_code=204)
+
+
 @router.get("/health")
 def health():
     try:
@@ -227,12 +235,17 @@ async def validate(request: Request, file: Optional[UploadFile] = File(None), na
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail=f"Uploaded file exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit")
+    markers = sensitive_markers(content)
+    if markers:
+        raise _error("SENSITIVE_INPUT", "Upload contains credential-like material; remove secrets before scanning")
+    if structural_issue(content):
+        raise _error("INPUT_TOO_COMPLEX", "Upload exceeds the bounded parser line limit")
     temp_name: Optional[str] = None
     try:
         with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp:
             temp.write(content)
             temp_name = temp.name
-        return _queue_path(db, user, name or file.filename, temp_name, True)
+        return _queue_path(db, user, safe_upload_name(name or file.filename), temp_name, True)
     except HTTPException:
         raise
     except Exception as exc:

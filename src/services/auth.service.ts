@@ -43,6 +43,10 @@ export const authService = {
     authStorage.user = user;
     return user;
   },
+  async deleteAccount() {
+    await api.delete('/auth/me');
+    authStorage.clear();
+  },
   async restore() {
     if (!authStorage.accessToken && !authStorage.refreshToken) return null;
     return this.me();

@@ -81,12 +81,15 @@ def test_v1_contract_async_scan_search_reports_and_cross_tenant(tmp_path, monkey
         assert other.status_code == 201
         other_headers = {"Authorization": f"Bearer {other.json()['access_token']}"}
         assert client.get(f"/api/v1/scans/{scan_id}", headers=other_headers).status_code == 404
+        assert client.delete("/api/v1/auth/me", headers=other_headers).status_code == 204
+        assert client.post("/api/v1/auth/login", json={"email": "v1-other@example.test", "password": "long-enough-password"}).status_code == 401
         assert client.delete(f"/api/v1/scans/{scan_id}", headers=headers).status_code == 204
         assert client.get(f"/api/v1/scans/{scan_id}", headers=headers).status_code == 404
 
 
 def test_v1_upload_limit_and_proxy_rate_key(tmp_path, monkeypatch):
     monkeypatch.setenv("TRUST_PROXY_HEADERS", "true")
+    monkeypatch.setenv("TRUSTED_PROXY_IPS", "testclient")
     with _client(tmp_path, monkeypatch) as client:
         login = client.post("/api/v1/auth/login", json={"email": "admin@bank.com", "password": "password"})
         headers = {"Authorization": f"Bearer {login.json()['access_token']}"}

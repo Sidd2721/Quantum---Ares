@@ -16,8 +16,10 @@ from saas_platform.backend.db.repository import Repository
 
 
 MAX_NODES = int(os.getenv("MAX_GRAPH_NODES", "1000"))
+MAX_EDGES = int(os.getenv("MAX_GRAPH_EDGES", "5000"))
 SCAN_TIMEOUT_SECONDS = int(os.getenv("SCAN_TIMEOUT_SECONDS", "300"))
 _executor = ThreadPoolExecutor(max_workers=max(1, int(os.getenv("SCAN_WORKERS", "2"))), thread_name_prefix="qares-scan")
+_pipeline_executor = ThreadPoolExecutor(max_workers=max(1, int(os.getenv("SCAN_PIPELINE_WORKERS", "2"))), thread_name_prefix="qares-pipeline")
 
 
 def _safe_json(value: Any) -> Any:
@@ -45,11 +47,13 @@ def _run_validation(session_id: str, org_id: str, actor_id: str, name: str, path
         if repo.mark_session_running(org_id, session_id, stage="parse", progress=5) is None:
             return
         repo.update_session_stage(org_id, session_id, stage="graph", progress=15)
-        result = run_pipeline(path)
+        result = _pipeline_executor.submit(run_pipeline, path).result(timeout=SCAN_TIMEOUT_SECONDS)
         repo.update_session_stage(org_id, session_id, stage="scoring", progress=85)
         graph_json = _graph_json(result["graph"])
         if len(graph_json.get("nodes", [])) > MAX_NODES:
             raise ValueError(f"Graph exceeds the {MAX_NODES}-node limit")
+        if len(graph_json.get("edges", [])) > MAX_EDGES:
+            raise ValueError(f"Graph exceeds the {MAX_EDGES}-edge limit")
         elapsed_ms = int((time.monotonic() - started) * 1000)
         if elapsed_ms > SCAN_TIMEOUT_SECONDS * 1000:
             raise TimeoutError(f"Scan exceeded SCAN_TIMEOUT_SECONDS={SCAN_TIMEOUT_SECONDS}")
