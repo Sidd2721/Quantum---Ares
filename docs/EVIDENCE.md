@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-09T22:24:16.995649+00:00`
-Commit: `56a3c9cfad1447cd656c7bf413d9252e3fae769f`
+Generated: `2026-12-10T19:43:01.034096+00:00`
+Commit: `eec6c548d2e76db15486dc0c352629352f7532c1`
 
 | Check | Status | Command |
 |---|---|---|
@@ -90,10 +90,9 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 31 passed, 2 warnings in 5.11s
+1 failed, 31 passed, 2 warnings in 8.44s
 scoring weight: CAUGHT
-stead.
-    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+ckingPortal]]
 
 tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_advisory
   C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
@@ -102,7 +101,8 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 31 passed, 2 warnings in 4.99s
+FAILED tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
+2 failed, 30 passed, 2 warnings in 7.85s
 attack-path condition: CAUGHT
 :716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.me
 ...[trimmed]
@@ -126,7 +126,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 0.52s
+1 passed, 13 deselected in 0.84s
 ```
 
 ### V08 — PASS
@@ -143,7 +143,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 2.11s
+1 passed, 2 warnings in 3.66s
 ```
 
 ### V09 — PASS
@@ -160,7 +160,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 2.19s
+1 passed, 3 deselected, 2 warnings in 3.69s
 ```
 
 ### V10 — PASS
@@ -177,7 +177,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 2.11s
+1 passed, 3 deselected, 2 warnings in 3.44s
 ```
 
 ### V11 — PASS
@@ -194,7 +194,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 2.11s
+1 passed, 3 deselected, 2 warnings in 3.47s
 ```
 
 ### V12 — PASS
@@ -211,7 +211,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 2.36s
+1 passed, 3 deselected, 2 warnings in 3.63s
 ```
 
 ### V13 — PASS
@@ -224,7 +224,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 2.50s
+1 passed, 3 deselected, 1 warning in 3.92s
 ```
 
 ### V16 — PASS
@@ -236,7 +236,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
 
 Running 1 test using 1 worker
 
-(node:24072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:16204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 [1/1] tests\e2e\quantum-ares.spec.ts:3:1 â€º bank demo renders graph, score, AutoFix delta and signed PDF download
@@ -336,9 +336,9 @@ SMOKE_PASS
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=86% fixtures=9
-benchmark_1000=3.247s peak=1MiB
-benchmark_5000=16.635s peak=5MiB
-benchmark_10000=34.871s peak=10MiB
+benchmark_1000=3.653s peak=1MiB
+benchmark_5000=17.700s peak=5MiB
+benchmark_10000=29.914s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -359,7 +359,7 @@ openapi.json has no drift
 > vite build
 
 vite v6.3.5 building for production...
-(node:19608) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:13684) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 âœ“ 2256 modules transformed.
@@ -368,7 +368,7 @@ computing gzip size...
 dist/index.html                     0.45 kB â”‚ gzip:   0.30 kB
 dist/assets/index-NgpZIa4C.css     89.43 kB â”‚ gzip:  14.44 kB
 dist/assets/index-C6c4ZrFh.js   1,809.12 kB â”‚ gzip: 510.00 kB
-âœ“ built in 12.53s
+âœ“ built in 13.91s
 ```
 
 ### V20 — PASS
