@@ -1,6 +1,6 @@
 # QUANTUM-ARES — Complete Project State
 
-> **Snapshot:** 2026-12-12 (Asia/Calcutta)  
+> **Snapshot:** 2026-12-12 (Asia/Calcutta)
 > **Purpose:** A detailed, evidence-backed description of the repository, its components, runtime conditions, verification state, Git history, and remaining production work.
 
 This document is the current operational map of the repository. It describes what exists in the checked-out code, what has been verified locally, what is running now, and which conditions still prevent a production-ready claim. It is intentionally more explicit than the product README so that a contributor can understand the complete system before changing it.
@@ -441,4 +441,3 @@ The backup branches created during the attribution/conflict work remain local sa
 3. Re-run the E2E Playwright suite if browser-level regression evidence is required.
 4. Configure a real PostgreSQL/Neon database, durable secrets, and a durable report-signing key in a protected deployment environment.
 5. Run the deployment-specific smoke and rollback checks only when Render/Vercel/Neon credentials and approval are available.
-
