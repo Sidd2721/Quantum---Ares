@@ -307,3 +307,16 @@ can be made. The Vercel frontend URL is now recorded above.
   and the next agent can resume without touching the read-only legacy checkout.
 - G9 V48–V50 are the recorded repository/operations gates. Provider live
   evidence and the final remote/tag/PR gate remain for G10/G14.
+
+## G10 — independent verification and release scorecard — 2026-12-11
+
+- Created `docs/G10_GATE.md`, `docs/ROLE_REVIEWS.md`, and
+  `docs/G10_SCORECARD.md` with explicit local PASS/PENDING dispositions.
+- Cloned the candidate into `C:\dev\qares-g10-fresh` with `--no-local`; the
+  fresh tree was clean at `50a83c8`, Python 3.11.9 installed the pinned
+  requirements without ML packages, the backend suite passed **40 tests**, the
+  frontend typecheck/build passed, and production-only npm audit reported zero
+  vulnerabilities.
+- Added verifier V61 for the independent gate records. The next release step
+  is a branch push/draft review; provider V29 and release-tag decisions remain
+  explicitly blocked on actual Render/Neon/Vercel evidence.
