@@ -651,6 +651,14 @@ def check_v60() -> Check:
     return Check("V60", "PASS", "repository first-impression and public metadata files", "contributing, issue templates, trust docs, manifest, robots, and sitemap exist")
 
 
+def check_v61() -> Check:
+    required = [ROOT / "docs" / "G10_GATE.md", ROOT / "docs" / "ROLE_REVIEWS.md", ROOT / "docs" / "G10_SCORECARD.md"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file() or path.stat().st_size == 0]
+    if missing:
+        return Check("V61", "FAIL", "independent G10 gate and role-review evidence", json.dumps({"missing": missing}))
+    return Check("V61", "PASS", "independent G10 gate and role-review evidence", "clean-clone, role-review, and scorecard records exist")
+
+
 def checks() -> list[Check]:
     result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
@@ -659,7 +667,7 @@ def checks() -> list[Check]:
     result.append(check_v28())
     result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
     result.extend([check_v33(), check_v34(), check_v35(), check_v36(), check_v37(), check_v38(), check_v39(), check_v40(), check_v41(), check_v42(), check_v43(), check_v44(), check_v45(), check_v46(), check_v47(), check_v48(), check_v49(), check_v50()])
-    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58(), check_v59(), check_v60()])
+    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58(), check_v59(), check_v60(), check_v61()])
     return result
 
 
