@@ -16,7 +16,7 @@ if ENV == "production" and not _configured_secret:
     raise RuntimeError("SECRET_KEY is required when ENV=production")
 SECRET_KEY = _configured_secret or secrets.token_urlsafe(32)
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 
 reusable_oauth2 = HTTPBearer(auto_error=False)

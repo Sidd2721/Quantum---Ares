@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router';
-import { LayoutDashboard, Clock, Upload, FileText, LogOut } from 'lucide-react';
+import { LayoutDashboard, Clock, Upload, FileText, Settings, LogOut } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 const NAV_ITEMS = [
@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { icon: Clock, label: 'History', to: '/dashboard/history' },
   { icon: Upload, label: 'Upload', to: '/dashboard/upload' },
   { icon: FileText, label: 'Reports', to: '/dashboard/reports' },
+  { icon: Settings, label: 'Settings', to: '/dashboard/settings' },
 ];
 
 const C = {
@@ -19,7 +20,7 @@ const C = {
   textMuted: 'var(--c-text-muted)',
 };
 
-export function Sidebar() {
+export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boolean; onNavigate?: () => void }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -29,7 +30,7 @@ export function Sidebar() {
   const initials = displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
-    <aside style={{
+    <aside className={`qa-sidebar${mobileOpen ? ' open' : ''}`} style={{
       width: 240, minHeight: '100vh',
       background: C.sidebar,
       borderRight: `1px solid ${C.border}`,
@@ -80,6 +81,13 @@ export function Sidebar() {
           border-radius: 6px;
         }
         .qa-logout-btn:hover { color: #b91c1c; background: rgba(185,28,28,0.06); }
+        .qa-sidebar { transition: transform 0.2s ease; }
+        .qa-nav-overlay { display: none; }
+        @media (max-width: 760px) {
+          .qa-sidebar { transform: translateX(-100%); }
+          .qa-sidebar.open { transform: translateX(0); }
+          .qa-nav-overlay { display: block; position: fixed; inset: 0; z-index: 45; border: 0; background: rgba(10,22,40,0.35); }
+        }
       `}</style>
 
       {/* Logo */}
@@ -101,7 +109,7 @@ export function Sidebar() {
           </div>
         </div>
         <span style={{ background: C.blueLight, color: C.blue, fontSize: 11, padding: '2px 8px', borderRadius: 10, fontWeight: 600 }}>
-          v7.45
+          v1.0 checkpoint
         </span>
       </div>
 
@@ -113,6 +121,7 @@ export function Sidebar() {
             to={item.to}
             end={item.end}
             className={({ isActive }) => `qa-nav-item${isActive ? ' active' : ''}`}
+            onClick={onNavigate}
           >
             <item.icon size={18} />
             {item.label}

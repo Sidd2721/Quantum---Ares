@@ -30,12 +30,9 @@ Requires-Dist: python-hcl2
 
 # QUANTUM-ARES
 
-<<<<<<< HEAD
 QUANTUM-ARES is a cybersecurity infrastructure validation SaaS specializing in Zero-Trust, Quantum Risk, and Attack Path analysis.
 
 ## 🚀 Quick Start (Docker)
-=======
->>>>>>> 6e8bbdda0c392af1ece206fd847e365986662f88
 
 To start the entire stack (Frontend, Backend, Database, Worker, Redis) with a single command:
 
@@ -43,7 +40,6 @@ To start the entire stack (Frontend, Backend, Database, Worker, Redis) with a si
 docker compose up --build
 ```
 
-<<<<<<< HEAD
 Once the containers are running:
 - **Frontend**: [http://localhost](http://localhost)
 - **API Documentation**: [http://localhost:8000/api/docs](http://localhost:8000/api/docs)
@@ -70,7 +66,3 @@ If you prefer to run services manually:
 
 ---
 *Created for the Quantum-era Cybersecurity Infrastructure.*
-=======
-  Run `npm run dev` to start the development server.
-  
->>>>>>> 6e8bbdda0c392af1ece206fd847e365986662f88
