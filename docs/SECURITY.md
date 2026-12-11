@@ -46,6 +46,22 @@ the public signup/login payloads. Every tenant-owned session and report read
 is filtered by organization id. A foreign resource is intentionally reported
 as 404 rather than 403 to avoid an existence leak.
 
+### Guest demo access
+
+The login page offers a guest path that creates a unique disposable account
+through the existing registration endpoint. It does not bypass authentication
+or authorization and it does not provide data isolation beyond the normal
+organization-scoped account model. Guest sessions are marked locally so the UI
+can explain their disposable status; the marker is cleared on sign-out.
+
+Guest access is intended for evaluation only. Users must not upload secrets,
+personal data, or production infrastructure into a guest workspace. Operators
+should apply the same registration rate limits, retention controls, and account
+deletion policy to guest-created accounts as to ordinary accounts. The current
+implementation does not claim automatic server-side expiry, so deployment
+owners should add scheduled cleanup or an explicit guest-retention policy
+before enabling the path for a high-volume public audience.
+
 ## Signing keys and report truth
 
 `ENV=production` fails fast unless `REPORT_SIGNING_KEY` is present. Development

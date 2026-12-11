@@ -9,6 +9,7 @@ export interface AuthUser {
   fullName?: string;
   role?: string;
   org_id?: string;
+  is_guest?: boolean;
 }
 
 export interface AuthSession extends AuthResponseV1 {
@@ -21,10 +22,21 @@ function accessTokenOf(response: AuthResponseV1) {
   return response.access_token || response.accessToken || '';
 }
 
-function persist(response: AuthSession) {
+function persist(response: AuthSession, isGuest = false) {
   authStorage.accessToken = accessTokenOf(response);
   authStorage.refreshToken = response.refreshToken || null;
-  authStorage.user = response.user;
+  authStorage.guestMode = isGuest;
+  authStorage.user = isGuest ? { ...response.user, is_guest: true } : response.user;
+}
+
+function guestIdentity() {
+  const suffix = typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return {
+    email: `guest-${suffix}@example.invalid`,
+    password: `Guest-${suffix}-Qa9!`,
+  };
 }
 
 export const authService = {
@@ -38,10 +50,24 @@ export const authService = {
     persist(response);
     return response;
   },
+  async guest() {
+    const identity = guestIdentity();
+    const response = await api.post<AuthSession>('/auth/register', {
+      ...identity,
+      name: 'Guest demo viewer',
+    });
+    const guestResponse = {
+      ...response,
+      user: { ...response.user, fullName: 'Guest demo viewer', is_guest: true },
+    };
+    persist(guestResponse, true);
+    return guestResponse;
+  },
   async me() {
     const user = await api.get<AuthUser>('/auth/me');
-    authStorage.user = user;
-    return user;
+    const restored = authStorage.guestMode ? { ...user, is_guest: true } : user;
+    authStorage.user = restored;
+    return restored;
   },
   async deleteAccount() {
     await api.delete('/auth/me');

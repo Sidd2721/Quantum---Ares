@@ -5,6 +5,7 @@ const MAX_GET_RETRIES = 2;
 const ACCESS_TOKEN_KEY = 'qa_token';
 const REFRESH_TOKEN_KEY = 'qa_refresh_token';
 const USER_KEY = 'qa_user';
+const GUEST_MODE_KEY = 'qa_guest_mode';
 
 const configuredOrigin = String(import.meta.env.VITE_API_URL || window.location.origin).replace(/\/+$/, '');
 const origin = configuredOrigin.replace(/\/api(?:\/v1)?$/, '');
@@ -54,6 +55,13 @@ export const authStorage = {
     if (value) localStorage.setItem(USER_KEY, JSON.stringify(value));
     else localStorage.removeItem(USER_KEY);
   },
+  get guestMode() {
+    return localStorage.getItem(GUEST_MODE_KEY) === 'true';
+  },
+  set guestMode(value: boolean) {
+    if (value) localStorage.setItem(GUEST_MODE_KEY, 'true');
+    else localStorage.removeItem(GUEST_MODE_KEY);
+  },
   clear() {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
@@ -62,6 +70,7 @@ export const authStorage = {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');
+    localStorage.removeItem(GUEST_MODE_KEY);
   },
 };
 

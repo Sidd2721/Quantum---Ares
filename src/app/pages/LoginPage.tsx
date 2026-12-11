@@ -21,7 +21,7 @@ const C = {
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, signup, isAuthenticated } = useAuth();
+  const { login, signup, guest, isAuthenticated } = useAuth();
   const [isSignUp, setIsSignUp] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -46,7 +46,7 @@ export function LoginPage() {
     try {
       let success = false;
       if (isSignUp) {
-        success = await signup(name, email, password);
+        success = await signup(email, password, name);
         if (!success) setError('Could not create account. Email might already be registered.');
       } else {
         success = await login(email, password);
@@ -60,6 +60,19 @@ export function LoginPage() {
       setLoading(false);
     }
 
+  };
+
+  const handleGuest = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await guest();
+      navigate((location.state as { from?: string } | null)?.from || '/dashboard', { replace: true });
+    } catch (err: any) {
+      setError(err?.data?.detail || err?.message || 'Guest demo is temporarily unavailable.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -306,6 +319,31 @@ export function LoginPage() {
               {loading ? (isSignUp ? 'Creating Account…' : 'Authenticating…') : (isSignUp ? 'Sign Up →' : 'Sign In →')}
             </button>
           </form>
+
+          {!isSignUp && (
+            <div style={{ marginTop: 20, textAlign: 'center' }}>
+              <div style={{ color: C.textSub, fontSize: 12, marginBottom: 10 }}>or</div>
+              <button
+                type="button"
+                data-testid="guest-login"
+                disabled={loading}
+                onClick={() => void handleGuest()}
+                style={{
+                  width: '100%', padding: '11px 12px',
+                  background: loading ? 'transparent' : C.blueLight,
+                  color: C.navy, border: `1px solid ${C.blue}`,
+                  borderRadius: 8, fontSize: 14, fontWeight: 700,
+                  cursor: loading ? 'not-allowed' : 'pointer',
+                  fontFamily: "'DM Sans', sans-serif", transition: 'all 0.2s',
+                }}
+              >
+                Continue as guest
+              </button>
+              <p style={{ color: C.textSub, fontSize: 11, lineHeight: 1.5, margin: '9px 0 0' }}>
+                Creates a disposable demo workspace. Do not upload sensitive data.
+              </p>
+            </div>
+          )}
 
           <div style={{ textAlign: 'center', marginTop: 20 }}>
             <button
