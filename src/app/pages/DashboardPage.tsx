@@ -6,7 +6,7 @@ import { Header } from '../components/layout/Header';
 export function DashboardPage() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--c-bg-alt)', fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--c-bg-alt)', fontFamily: "'Manrope', sans-serif" }}>
       <style>{`
         .grid-dots-dash {
           background-image: radial-gradient(circle, var(--c-border-accent) 1px, transparent 1px);

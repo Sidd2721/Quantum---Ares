@@ -69,13 +69,13 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
   if (!sessionId) return <div role="status" style={{ padding: 32, color: C.textSub }}>Choose a completed scan to view its graph, score, findings, opinion, and remediation options.</div>;
 
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
       {/* Header bar */}
       <div style={{
-        background: C.card,
+        background: 'var(--c-gradient-surface)',
         borderRadius: 12,
         border: `1px solid ${C.border}`,
-        boxShadow: '0 2px 8px rgba(10,22,40,0.06)',
+        boxShadow: '0 18px 50px var(--c-shadow)',
         padding: '24px',
         marginBottom: 4,
         display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap',
@@ -126,7 +126,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '10px 18px', borderRadius: 8,
-            background: C.navy, color: '#ffffff',
+            background: 'var(--c-gradient-brand)', color: '#ffffff',
             border: 'none', cursor: 'pointer',
             fontFamily: "'Syne', sans-serif", fontSize: 13, fontWeight: 700,
             transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(10,22,40,0.2)',
@@ -144,7 +144,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
       {/* Tab bar */}
       <div style={{
         display: 'flex', gap: 0, marginBottom: 20,
-        background: C.card,
+        background: 'var(--c-gradient-surface)',
         borderRadius: 10,
         border: `1px solid ${C.border}`,
         padding: 4, overflowX: 'auto',
@@ -173,7 +173,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
 
       {/* Tab content */}
       <Suspense fallback={<div role="status" style={{ padding: 32, color: C.textSub }}>Loading visualization…</div>}>
-        <div>
+        <div className="qa-result-content">
           {activeTab === 'graph3d' && <ThreeDGraph />}
           {activeTab === 'graph' && <GraphView />}
         {activeTab === 'score' && <ScoreDashboard />}

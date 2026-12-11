@@ -37,32 +37,35 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
       display: 'flex', flexDirection: 'column',
       position: 'fixed', left: 0, top: 0, bottom: 0,
       zIndex: 50,
-      fontFamily: "'DM Sans', sans-serif",
-      boxShadow: '2px 0 12px rgba(10,22,40,0.06)',
+      fontFamily: "'Manrope', sans-serif",
+      boxShadow: '12px 0 40px var(--c-shadow)',
     }}>
       <style>{`
         .qa-nav-item {
           display: flex;
           align-items: center;
           gap: 12px;
-          padding: 12px 20px;
+          padding: 13px 18px;
           color: ${C.textSub};
           text-decoration: none;
           font-size: 14px;
           font-weight: 500;
-          border-left: 3px solid transparent;
-          transition: all 0.2s;
+          border: 1px solid transparent;
+          border-left-width: 3px;
+          transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
           cursor: pointer;
         }
         .qa-nav-item:hover {
           color: ${C.navy};
           background: ${C.blueLight};
+          transform: translateX(3px);
         }
         .qa-nav-item.active {
           color: var(--c-accent);
           border-left-color: var(--c-accent);
           background: var(--c-accent-hover);
           font-weight: 600;
+          box-shadow: inset 0 0 24px var(--c-glow);
         }
         .qa-logout-btn {
           display: flex;
@@ -77,10 +80,10 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
           cursor: pointer;
           width: 100%;
           text-align: left;
-          transition: color 0.2s, background 0.2s;
+          transition: color 0.2s, background 0.2s, transform 0.2s;
           border-radius: 6px;
         }
-        .qa-logout-btn:hover { color: #b91c1c; background: rgba(185,28,28,0.06); }
+        .qa-logout-btn:hover { color: var(--c-danger); background: var(--c-danger-bg); transform: translateX(3px); }
         .qa-sidebar { transition: transform 0.2s ease; }
         .qa-nav-overlay { display: none; }
         @media (max-width: 760px) {
@@ -91,11 +94,11 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
       `}</style>
 
       {/* Logo */}
-      <div style={{ padding: '24px 20px 20px', borderBottom: `1px solid ${C.border}` }}>
+      <div style={{ padding: '24px 20px 20px', borderBottom: `1px solid ${C.border}`, background: 'linear-gradient(180deg, var(--c-bg-card), transparent)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, minWidth: 0 }}>
           <img src="/src/assets/logo.png" alt="QUANTUM Logo" style={{ width: 24, height: 24, borderRadius: 6, flexShrink: 0 }} />
           <div style={{
-            fontFamily: "'Syne', sans-serif",
+            fontFamily: "'Space Grotesk', sans-serif",
             fontSize: 15,
             fontWeight: 800,
             color: C.navy,
@@ -134,9 +137,9 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
           <div style={{
             width: 38, height: 38, borderRadius: '50%',
-            background: 'var(--c-primary)',
+            background: 'var(--c-gradient-brand)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 14, color: 'var(--c-text-inverse)',
+            fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 14, color: 'var(--c-text-inverse)',
             flexShrink: 0,
           }}>
             {initials}

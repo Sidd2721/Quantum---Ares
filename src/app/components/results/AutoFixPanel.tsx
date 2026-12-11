@@ -41,15 +41,15 @@ export function AutoFixPanel() {
   };
 
   return (
-    <section aria-label="AutoFix simulation" style={{ padding: 24, background: 'var(--c-bg-card)', border: '1px solid var(--c-border)', borderRadius: 12 }}>
-      <h2 style={{ marginTop: 0, color: 'var(--c-primary)' }}>AutoFix what-if</h2>
+    <section className="qa-panel" aria-label="AutoFix simulation" style={{ padding: 24 }}>
+      <p className="qa-page-kicker">Remediation laboratory</p><h2 className="qa-panel-title">AutoFix what-if</h2>
       <p style={{ color: 'var(--c-text-sub)' }}>Project a remediation without mutating the stored session.</p>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <select aria-label="Select an AutoFix" value={selected} onChange={(event) => { setSelected(event.target.value); setDelta(null); setProjectedScore(null); setRemaining(null); }} style={{ minWidth: 280, padding: 10 }}>
           <option value="">Choose a remediation</option>
           {fixes.map((fix) => { const id = fix.id || fix.fix_id || ''; return <option key={id} value={id}>{id} — {fix.title || fix.description}</option>; })}
         </select>
-        <button type="button" onClick={simulate} disabled={!selected || loading} style={{ padding: '10px 18px', background: 'var(--c-primary)', color: '#fff', border: 0, borderRadius: 8, cursor: 'pointer' }}>
+        <button className="qa-primary-action" type="button" onClick={simulate} disabled={!selected || loading}>
           {loading ? 'Simulating…' : 'Simulate fix'}
         </button>
       </div>

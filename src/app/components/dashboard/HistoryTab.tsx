@@ -50,7 +50,7 @@ export function HistoryTab() {
   if (selectedSessionId) {
     const session = sessions.find((s: any) => s.id === selectedSessionId) as any;
     return (
-      <div style={{ padding: '32px', fontFamily: "'DM Sans', sans-serif" }}>
+      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
         <button
           onClick={() => setSelectedSessionId(null)}
           style={{
@@ -68,7 +68,7 @@ export function HistoryTab() {
   }
 
   return (
-    <div style={{ padding: '32px', fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
       <style>{`
         .qa-table-row { transition: background 0.15s; }
         .qa-table-row:hover { background: ${C.blueLight} !important; }
@@ -116,7 +116,7 @@ export function HistoryTab() {
       `}</style>
 
       {/* Filters */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
+      <div className="qa-panel-header" style={{ marginBottom: 20, border: '1px solid var(--c-border)', borderRadius: 16, background: 'var(--c-gradient-surface)' }}>
         <div style={{ position: 'relative' }}>
           <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: C.textSub }} />
           <input
@@ -132,14 +132,14 @@ export function HistoryTab() {
       </div>
 
       {/* Table */}
-      <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 2px 8px rgba(10,22,40,0.05)' }}>
+      <div className="qa-table-shell" style={{ background: C.card }}>
         <div style={{ overflowX: 'auto' }}>
           {error ? (
             <div role="alert" style={{ padding: 40, textAlign: 'center', color: '#b91c1c' }}>{error}</div>
           ) : isLoading ? (
             <div style={{ padding: 40, textAlign: 'center', color: C.textMuted }}>Loading historical sessions...</div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table className="qa-table" style={{ borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${C.border}` }}>
                   {['#', 'Session Name', 'Date', 'Security Index', 'Violations', 'Status', 'Actions'].map((h) => (
@@ -197,7 +197,7 @@ export function HistoryTab() {
           )}
         </div>
 
-        <div style={{ padding: '16px 20px', borderTop: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8faff' }}>
+        <div style={{ padding: '16px 20px', borderTop: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'color-mix(in srgb, var(--c-accent-light) 50%, transparent)' }}>
           <span style={{ color: C.textSub, fontSize: 12 }}>Showing {filtered.length} sessions</span>
         </div>
       </div>

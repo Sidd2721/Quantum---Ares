@@ -108,7 +108,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="qa-home-shell" style={{ background: C.bg, color: C.textMain, fontFamily: "'DM Sans', sans-serif", minHeight: '100vh' }}>
+    <div className="qa-home-shell" style={{ background: C.bg, color: C.textMain, fontFamily: "'Manrope', sans-serif", minHeight: '100vh' }}>
       <style>{`
         .grid-dots-home {
           background-image: radial-gradient(circle, rgba(37,99,235,0.08) 1px, transparent 1px);
@@ -119,17 +119,17 @@ export function HomePage() {
           text-decoration: none;
           font-size: 14px;
           font-weight: 500;
-          transition: color 0.2s;
+          transition: color 0.2s, transform 0.2s;
           cursor: pointer;
           background: none;
           border: none;
           padding: 0;
         }
-        .qa-nav-link:hover { color: ${C.navy}; }
+        .qa-nav-link:hover { color: ${C.blue}; transform: translateY(-1px); }
         .qa-btn-navy {
-          background: ${C.navy};
+          background: linear-gradient(135deg, ${C.navy} 0%, ${C.navyMid} 58%, ${C.blue} 140%);
           color: #ffffff;
-          border: none;
+          border: 1px solid rgba(255,255,255,0.08);
           padding: 12px 28px;
           border-radius: 8px;
           font-size: 15px;
@@ -137,17 +137,17 @@ export function HomePage() {
           font-family: 'Syne', sans-serif;
           cursor: pointer;
           transition: all 0.2s;
-          box-shadow: 0 4px 16px rgba(10,22,40,0.25);
+          box-shadow: 0 12px 30px var(--c-glow);
           letter-spacing: 0.02em;
           position: relative;
           z-index: 2;
         }
-        .qa-btn-navy:hover { background: ${C.navyMid}; box-shadow: 0 6px 24px rgba(10,22,40,0.35); }
+        .qa-btn-navy:hover { background: linear-gradient(135deg, ${C.navyMid} 0%, ${C.blue} 100%); box-shadow: 0 16px 36px var(--c-shadow-hover); transform: translateY(-2px); }
         .qa-btn-navy:active { transform: scale(0.97); }
         .qa-btn-outline-navy {
           background: transparent;
           color: ${C.navy};
-          border: 1.5px solid ${C.navy};
+          border: 1px solid ${C.borderNav};
           padding: 12px 28px;
           border-radius: 8px;
           font-size: 15px;
@@ -158,22 +158,23 @@ export function HomePage() {
           position: relative;
           z-index: 2;
         }
-        .qa-btn-outline-navy:hover { background: ${C.blueLight}; }
+        .qa-btn-outline-navy:hover { background: ${C.blueLight}; border-color: ${C.blue}; color: ${C.blue}; transform: translateY(-2px); box-shadow: 0 10px 24px var(--c-glow); }
         .qa-btn-outline-navy:active { transform: scale(0.97); }
         .feature-card {
           background: ${C.bgCard};
           border: 1px solid ${C.border};
-          border-top: 3px solid ${C.blue};
-          border-radius: 12px;
+          border-top: 2px solid ${C.blue};
+          border-radius: 16px;
           padding: 28px;
           transition: all 0.3s;
           cursor: default;
-          box-shadow: 0 2px 8px rgba(10,22,40,0.06);
+          box-shadow: 0 12px 28px var(--c-shadow);
+          backdrop-filter: blur(16px);
         }
         .feature-card:hover {
           transform: translateY(-4px);
-          box-shadow: 0 12px 40px rgba(37,99,235,0.12);
-          border-color: rgba(37,99,235,0.35);
+          box-shadow: 0 22px 46px var(--c-shadow-hover);
+          border-color: var(--c-border-accent);
         }
         .stat-pill {
           display: inline-flex;
@@ -182,7 +183,7 @@ export function HomePage() {
           padding: 8px 18px;
           border-radius: 24px;
           border: 1px solid ${C.border};
-          background: ${C.blueLight};
+          background: color-mix(in srgb, ${C.blueLight} 78%, transparent);
           color: ${C.textMuted};
           font-size: 13px;
           font-weight: 500;
@@ -191,12 +192,12 @@ export function HomePage() {
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          background: #16a34a;
+          background: var(--c-success);
           animation: pulse-green 2s ease-in-out infinite;
         }
         @keyframes pulse-green {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0.5); }
-          50% { box-shadow: 0 0 0 6px rgba(22,163,74,0); }
+          0%, 100% { box-shadow: 0 0 0 0 var(--c-success-border); }
+          50% { box-shadow: 0 0 0 6px transparent; }
         }
         @keyframes qa-fade-in {
           from { opacity: 0; transform: translateY(16px); }
@@ -295,7 +296,7 @@ export function HomePage() {
           .qa-home-hero { min-height: auto !important; flex-direction: column !important; align-items: stretch !important; padding: 96px 20px 56px !important; gap: 20px !important; overflow: hidden !important; }
           .qa-home-hero-model { position: relative; right: auto; top: auto; transform: none; width: 100%; height: 160px; order: 0; }
           .qa-home-hero-content { order: 1; max-width: none; }
-          .qa-hero-heading { font-size: clamp(36px, 12vw, 56px) !important; }
+          .qa-hero-heading { font-size: clamp(34px, 10.5vw, 52px) !important; letter-spacing: -0.035em !important; max-width: 100%; overflow-wrap: anywhere; }
           .qa-home-section { padding: 64px 20px !important; }
           .qa-home-section > div, .qa-home-section > div > div { min-width: 0 !important; width: 100%; }
           .qa-index-cards { min-width: 0 !important; flex-direction: column; align-items: stretch; }

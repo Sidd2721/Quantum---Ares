@@ -4,7 +4,7 @@
   --font-size: 16px;
 
   /* ── White & Navy Blue Theme ── */
-  --background: #ffffff;
+  --background: #f5f8fc;
   --foreground: #0a1628;
   --card: #ffffff;
   --card-foreground: #0a1628;
@@ -37,7 +37,7 @@
 
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: #3b6cb7;
+  --ring: #2563eb;
 
   /* Charts – blue family */
   --chart-1: #1e3a8a;
@@ -60,44 +60,44 @@
 }
 
 .dark {
-  /* Deep navy dark mode */
-  --background: #060e1c;
-  --foreground: #e8eef7;
-  --card: #0d1f3c;
-  --card-foreground: #e8eef7;
-  --popover: #0d1f3c;
-  --popover-foreground: #e8eef7;
-  --primary: #4a8fe8;
-  --primary-foreground: #060e1c;
-  --secondary: #132040;
-  --secondary-foreground: #e8eef7;
-  --muted: #132040;
-  --muted-foreground: #7ea8d4;
-  --accent: #1a2e52;
-  --accent-foreground: #e8eef7;
-  --destructive: #e53e5e;
+  /* Deep navy dark mode with the same blue/cyan system as the app shell. */
+  --background: #07111f;
+  --foreground: #f4f8ff;
+  --card: #0f213a;
+  --card-foreground: #f4f8ff;
+  --popover: #102641;
+  --popover-foreground: #f4f8ff;
+  --primary: #65b8ff;
+  --primary-foreground: #07111f;
+  --secondary: #142d4b;
+  --secondary-foreground: #f4f8ff;
+  --muted: #102641;
+  --muted-foreground: #9bb2cf;
+  --accent: #173a5d;
+  --accent-foreground: #f4f8ff;
+  --destructive: #fb7185;
   --destructive-foreground: #ffffff;
-  --border: rgba(74, 143, 232, 0.15);
-  --input: #132040;
-  --ring: #4a8fe8;
+  --border: rgba(149, 190, 232, 0.17);
+  --input: #102641;
+  --ring: #7dd3fc;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
 
   /* Charts – brighter blues for dark bg */
-  --chart-1: #4a8fe8;
-  --chart-2: #60a5fa;
-  --chart-3: #93c5fd;
-  --chart-4: #bfdbfe;
-  --chart-5: #3b82f6;
+  --chart-1: #65b8ff;
+  --chart-2: #2dd4bf;
+  --chart-3: #a78bfa;
+  --chart-4: #f0abfc;
+  --chart-5: #38bdf8;
 
-  --sidebar: #0d1f3c;
-  --sidebar-foreground: #e8eef7;
-  --sidebar-primary: #4a8fe8;
-  --sidebar-primary-foreground: #060e1c;
-  --sidebar-accent: #1a2e52;
-  --sidebar-accent-foreground: #e8eef7;
-  --sidebar-border: rgba(74, 143, 232, 0.15);
-  --sidebar-ring: #4a8fe8;
+  --sidebar: #0b1a30;
+  --sidebar-foreground: #f4f8ff;
+  --sidebar-primary: #65b8ff;
+  --sidebar-primary-foreground: #07111f;
+  --sidebar-accent: #173a5d;
+  --sidebar-accent-foreground: #f4f8ff;
+  --sidebar-border: rgba(149, 190, 232, 0.17);
+  --sidebar-ring: #7dd3fc;
 }
 
 @theme inline {

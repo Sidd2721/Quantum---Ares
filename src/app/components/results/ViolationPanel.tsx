@@ -51,7 +51,7 @@ export function ViolationPanel() {
   };
 
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
       <style>{`
         .qa-viol-row { transition: background 0.15s; cursor: pointer; }
         .qa-viol-row:hover { background: ${C.blueLight} !important; }

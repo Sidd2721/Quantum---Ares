@@ -1,154 +1,254 @@
 # QUANTUM-ARES
 
-QUANTUM-ARES validates infrastructure-as-code before deployment. Upload
-JSON, YAML, or Terraform; the system builds one canonical graph, runs five
-deterministic security engines, calculates a 0–100 Security Index, proposes
-what-if remediation, and produces a signed, independently verifiable PDF.
+> **Architecture is the new perimeter.**
 
-The current branch is a real-data application: no seeded production
-credentials, no bundled scan pretending to be a user result, and no claim of
-blockchain anchoring. Measured values live in [`docs/CLAIMS.md`](docs/CLAIMS.md).
+QUANTUM-ARES is an infrastructure assurance platform for validating JSON,
+YAML, and Terraform before deployment. It turns infrastructure-as-code into a
+canonical graph, evaluates that graph with deterministic security engines, and
+returns explainable findings, a 0–100 Security Index, remediation simulations,
+and signed evidence that can be independently verified.
+
+This repository contains the current full-stack release candidate: a React +
+Vite interface, a FastAPI + SQLAlchemy backend, deterministic analysis engines,
+local/Postgres persistence, signed PDF reporting, CI, and deployment manifests.
+
+## What the product does
+
+1. **Ingests infrastructure** — accepts `.json`, `.yaml`, `.yml`, and `.tf`
+   documents with a 10 MiB upload limit.
+2. **Builds one graph** — normalizes resources, relationships, trust
+   boundaries, and evidence into a shared `InfraGraph` model.
+3. **Runs five engines** — Zero-Trust, Quantum Risk/QVI/HNDL, Attack Path,
+   Supply Chain/SBOM, and NIST/DPDP/RBI compliance analysis.
+4. **Explains the score** — calculates a Security Index from the documented
+   weighted engine dimensions rather than presenting an opaque model output.
+5. **Simulates remediation** — AutoFix and what-if flows project a safe change
+   without mutating the stored scan.
+6. **Produces evidence** — generates RSA-signed PDF reports, exposes a public
+   verification flow, and labels unsupported anchoring claims explicitly.
+
+The current score formula is:
+
+```text
+SI = 0.35*ZT + 0.20*(100-QVI) + 0.25*AttackPath
+     + 0.10*SupplyChain + 0.10*Compliance
+```
+
+QVI is risk-oriented, so a higher QVI value increases risk. Scoring bands and
+thresholds are defined in [`docs/SCORING.md`](docs/SCORING.md).
+
+## Product surface
+
+### Public routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Product landing page, value proposition, Bank demo entry point |
+| `/login` | Sign in, sign up, or disposable guest access |
+| `/glossary` | Plain-language security terminology |
+| `/verify` | Public report hash/signature verification |
+| `/methodology` | Scoring and analysis methodology |
+| `/security` | Security controls and operational boundaries |
+| `/limitations` | Known limitations and roadmap boundaries |
+
+### Authenticated dashboard
+
+| Route | Purpose |
+|---|---|
+| `/dashboard` | Security Index overview and recent validations |
+| `/dashboard/history` | Validation history and session navigation |
+| `/dashboard/upload` | Upload or start a demo validation |
+| `/dashboard/reports` | Signed report inventory and downloads |
+| `/dashboard/settings` | Workspace/account controls |
+| `/scans/:id/:tab?` | Shareable scan deep links |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  U[JSON / YAML / Terraform] --> P[Parser + InfraGraph]
-  P --> E[Five security engines]
+  U[JSON / YAML / Terraform] --> P[Parsers + InfraGraph]
+  P --> E[Five deterministic engines]
   E --> S[Scoring + confidence]
-  S --> F[AutoFix what-if]
-  F --> R[Signed PDF + public verify]
-  W[React/Vite on Vercel] --> A[FastAPI /api/v1]
-  A --> D[SQLite local or Neon Postgres]
-  A --> P
+  S --> W[AutoFix what-if]
+  W --> R[Signed PDF + public verify]
+  UI[React / Vite] --> API[FastAPI /api/v1]
+  API --> DB[SQLite local or Neon Postgres]
+  API --> P
 ```
 
-The engines cover Zero-Trust (20 rules), Quantum QVI/HNDL, attack paths,
-supply chain/SBOM, and NIST/DPDP/RBI compliance. The Tier-1 advisor contains
-10 templates. The score is:
+### Frontend
 
-`SI = 0.35*ZT + 0.20*(100-QVI) + 0.25*AttackPath + 0.10*SupplyChain + 0.10*Compliance`
+- React 18, TypeScript, Vite, React Router, Radix primitives, Tailwind CSS
+  v4, Lucide icons, Recharts, Cytoscape, and Three.js.
+- `src/styles/tailwind.css` is the shared visual token layer for surfaces,
+  text, borders, status colors, focus rings, gradients, and theme modes.
+- The public landing page uses a restrained navy/blue/cyan visual language;
+  the dashboard uses the same tokens for cards, tables, controls, graphs, and
+  report surfaces.
+- Theme state is persisted in local storage and supports light/dark modes.
+- The UI includes reduced-motion handling, visible keyboard focus, responsive
+  navigation, backend health status, error boundaries, and a disposable guest
+  demo path.
 
-QVI is risk-oriented, so a higher QVI is worse. The scoring bands and their
-thresholds are defined in [`docs/SCORING.md`](docs/SCORING.md).
+### Backend
 
-## 90-second demo
+- `saas_platform/backend` exposes FastAPI routes under `/api/v1` and keeps the
+  older `/api` surface as a compatibility layer.
+- SQLAlchemy repositories enforce organization-scoped reads and writes.
+- Auth uses Argon2 password hashes, access/refresh JWTs, expiry/type checks,
+  refresh handling, CORS, rate limits, upload bounds, and security headers.
+- Background processing persists session state, engine results, findings,
+  AutoFix projections, reports, and verification metadata.
 
-1. Open the landing page and choose the Bank demo.
-2. Sign in, register a local user, or choose **Continue as guest**. Guest mode
-   creates a disposable demo account automatically; do not upload sensitive
-   data in that workspace. Production never relies on a known demo password.
-3. Show the graph, Security Index, five engines, QVI/HNDL findings, and the
-   public-to-private attack path.
-4. Open AutoFix, select `FIX-Q-CRYPTO`, and show the independently recomputed
-   what-if delta.
-5. Generate a signed PDF, download it, and verify the hash/signature. The
-   report is explicitly labelled `not_anchored` because blockchain anchoring
-   is not implemented.
+### Core engines
 
-## Local run
+The `quantum_ares_core` package contains parsers, graph construction,
+deterministic engines, scoring, confidence, AutoFix, advisory templates,
+compliance checks, and report support. Tier-2 ML retrieval is optional and is
+disabled by default in the core install.
+
+## Repository structure
+
+```text
+.
+├── quantum_ares_core/          # Parsers, graph model, engines, scoring
+├── saas_platform/backend/      # FastAPI routes, auth, DB, workers
+├── src/app/                    # React pages, dashboard, results, UI parts
+├── src/styles/                 # Theme tokens, Tailwind entry, global CSS
+├── tests/                      # Python unit, security, contract, E2E tests
+├── scripts/                    # Verification, smoke, mutation, SBOM helpers
+├── docs/                       # Contracts, evidence, deployment, security
+├── Dockerfile                  # Backend/container deployment shape
+├── docker-compose.yml          # Local service composition
+├── render.yaml                 # Render service configuration
+├── vercel.json                 # Vite SPA rewrite and headers
+└── openapi.json                # Generated API contract snapshot
+```
+
+## Local development
+
+### Prerequisites
+
+- Python 3.11+
+- Node.js 20+ and npm
+- Git
+- Optional: Docker Desktop for the composed local stack
+
+### Install
 
 ```powershell
 py -3.11 -m venv .venv311
 .\.venv311\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv311\Scripts\python.exe -m pytest -q
 npm ci
-npm run typecheck
-npm run build
 ```
 
-Start the services in separate terminals:
+### Start locally
+
+Run the backend and frontend in separate terminals:
 
 ```powershell
 .\.venv311\Scripts\python.exe -m uvicorn saas_platform.backend.main:app --port 8000
 npm run dev:frontend -- --host 127.0.0.1 --port 5173
 ```
 
-Run the complete local smoke flow from Git Bash on Windows:
-
-```bash
-PYTHON_BIN=/c/Users/<you>/.../.venv311/Scripts/python.exe \
-  scripts/smoke.sh http://127.0.0.1:8000/api/v1 http://127.0.0.1:5173
-```
-
-Run the verification matrix:
+Or start both through the project script:
 
 ```powershell
+npm run dev
+```
+
+The default local URLs are:
+
+- Frontend: `http://127.0.0.1:5173`
+- API: `http://127.0.0.1:8000`
+- API docs: `http://127.0.0.1:8000/api/docs`
+
+### Verification commands
+
+```powershell
+npm run typecheck
+npm run build
+.\.venv311\Scripts\python.exe -m pytest -q
 .\.venv311\Scripts\python.exe scripts\verify.py
 ```
 
-## API v1
+The complete smoke flow can be run from Git Bash after both services are up:
 
-`/api/v1` is canonical. The older `/api` contract remains as a compatibility
-layer. Authenticated resources are organization-scoped; a cross-tenant read
-returns 404 so it does not disclose resource existence.
+```bash
+PYTHON_BIN=/c/Users/<you>/.../.venv311/Scripts/python.exe \
+  scripts/smoke.sh \
+  http://127.0.0.1:8000/api/v1 \
+  http://127.0.0.1:5173
+```
+
+The smoke flow covers disposable registration, login, refresh, Bank demo
+processing, polling, scan details, what-if, signed PDF creation and
+verification, CORS, and SPA routes. It does not print tokens or report bodies.
+
+## API contract
+
+The canonical API is `/api/v1`; the generated snapshot is
+[`openapi.json`](openapi.json). Key endpoints include:
 
 | Capability | Endpoint |
 |---|---|
 | Health/readiness | `GET /api/v1/health`, `GET /ready` |
-| Auth | `POST /api/v1/auth/register`, `/login`, `/refresh`; `GET /auth/me` |
-| Validate | `POST /api/v1/validate` or public `POST /demo/{scenario}` |
-| Scan lifecycle | `GET /scans`, `/scans/{id}`, `/scans/{id}/status` |
+| Authentication | `POST /api/v1/auth/register`, `/login`, `/refresh`; `GET /auth/me` |
+| Validation | `POST /api/v1/validate`, `POST /api/v1/demo/{scenario}` |
+| Scan lifecycle | `GET /api/v1/scans`, `/scans/{id}`, `/scans/{id}/status` |
 | Findings/remediation | `/scans/{id}/patches`, `/scans/{id}/opinion`, `/whatif`, `/autofix` |
-| Reports | `/reports`, `/reports/{id}/download`, `/reports/verify`, `/reports/public-verify/{id}`, `/reports/public-key` |
+| Reports | `/reports`, `/reports/{id}/download`, `/reports/verify`, `/reports/public-verify/{id}` |
 
-The generated contract is [`openapi.json`](openapi.json). Uploads are limited
-to 10 MiB and allowed extensions are `.json`, `.yaml`, `.yml`, and `.tf`.
-Responses include an `X-Request-ID` for support correlation; never paste bearer
-tokens or report bodies into issue comments.
+Authenticated resources are organization-scoped. Cross-tenant reads return
+404 rather than disclosing whether another organization owns a resource.
+Every response includes an `X-Request-ID` for support correlation.
 
-### Guest demo access
+## Configuration and deployment
 
-The login screen includes **Continue as guest** for reviewers who need to try
-the product without creating an account manually. The frontend generates a
-unique disposable registration identity, uses the normal `/auth/register`
-contract, and labels the session as guest mode. Guest access is a convenience
-for demonstrations, not an anonymous security boundary: it still creates a
-normal local account, is subject to the same service limits, and must not be
-used for confidential uploads. Signing out removes the local guest marker and
-tokens; account retention and deletion follow the policy in
-[`docs/SECURITY.md`](docs/SECURITY.md).
-
-## Environment and deployment
-
-Use [`docs/ENV.md`](docs/ENV.md) for the complete variable contract and
+Read [`docs/ENV.md`](docs/ENV.md) for the complete variable contract and
 [`docs/DEPLOY.md`](docs/DEPLOY.md) for Neon, Render, Vercel, smoke, and
-rollback steps. In production set `ENV=production`, `SECRET_KEY`,
-`REPORT_SIGNING_KEY`, `DATABASE_URL`, and the exact Vercel production origin in
-`CORS_ORIGINS`. Set Vercel `VITE_API_URL` to the Render origin without
-`/api/v1`.
+rollback procedures.
 
-## Implemented versus roadmap
+Production requires `ENV=production`, `SECRET_KEY`, `DATABASE_URL`, exact
+`CORS_ORIGINS`, and a durable `REPORT_SIGNING_KEY`. Configure Vercel
+`VITE_API_URL` with the backend origin without `/api/v1`. Never commit secrets,
+tokens, report bodies, or connection strings.
 
-| Capability | Status |
-|---|---|
-| Five deterministic engines, score, AutoFix what-if, signed PDF | Implemented and locally tested |
-| `/api/v1`, auth, tenancy, async polling, FTS health | Implemented; live provider evidence pending |
-| Vercel frontend, Render Docker shape, Neon-compatible persistence | Implemented configuration; redeploy/live verification required |
-| Blockchain anchoring | Roadmap; current report status is `not_anchored` |
-| Neo4j and TimescaleDB scale-out | Roadmap |
-| SLSA/Sigstore provenance | Roadmap |
-| Air-gap bundle | Roadmap |
-| Tier-2 ML retrieval | Optional roadmap; disabled by default |
+## Security boundaries and limitations
 
-## Security and limitations
+- Uploads are allowlisted and capped at 10 MiB; credential-like literals are
+  rejected before parsing.
+- Rule evaluation uses an AST whitelist; imports, calls, dunder access, and
+  private traversal are rejected.
+- Reports are SHA-256 hashed and RSA-signed. Development may use ephemeral
+  keys; production requires a durable signing key for restart-safe verification.
+- Guest access creates a disposable normal account; it is not an anonymous
+  security boundary and must not receive confidential infrastructure.
+- Browser token storage carries an XSS trade-off; CSP and dependency checks
+  reduce exposure but do not remove it.
+- Blockchain anchoring, Neo4j/TimescaleDB scale-out, air-gap bundles, and
+  Tier-2 ML retrieval remain roadmap items unless explicitly configured.
 
-Read [`docs/SECURITY.md`](docs/SECURITY.md) for the threat model and known
-limitations. Raw uploaded content is processed through a temporary file and is
-not intended to be retained as a user artifact; retention and deletion policy
-are documented there. The current checkpoint uses guarded startup schema
-initialization rather than a complete migration framework.
+See [`docs/SECURITY.md`](docs/SECURITY.md) for the threat model and residual
+risk register.
 
-## Project documents
+## Project documentation
 
-- [`docs/PROGRESS.md`](docs/PROGRESS.md) — goal-by-goal evidence and risks.
-- [`docs/EVIDENCE.md`](docs/EVIDENCE.md) — trimmed command output from the
-  verification harness.
-- [`docs/CLAIMS.md`](docs/CLAIMS.md) — measured rules, templates, coverage,
-  fixtures, and bundle values.
-- [`docs/DECK_EDITS.md`](docs/DECK_EDITS.md) — exact pitch-deck corrections.
-- [`docs/MIGRATION_api_to_v1.md`](docs/MIGRATION_api_to_v1.md) — client
-  migration guidance.
-- [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — how scores and evidence are
-  produced.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — safe local development and reporting.
+- [`DESIGN.md`](DESIGN.md) — interface direction, tokens, typography, interaction rules, and responsive review notes.
+- [`docs/PROJECT_STATUS_AND_COMPARISON.md`](docs/PROJECT_STATUS_AND_COMPARISON.md) — workspace audit and group comparison.
+- [`docs/PROGRESS.md`](docs/PROGRESS.md) — goal-by-goal delivery evidence and risks.
+- [`docs/EVIDENCE.md`](docs/EVIDENCE.md) — recorded verification output.
+- [`docs/CLAIMS.md`](docs/CLAIMS.md) — measured rules, templates, coverage, fixtures, and benchmarks.
+- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) — current generated contract notes.
+- [`docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md`](docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md) — compatibility target and migration rule.
+- [`docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md`](docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md) — phased reliability and product roadmap.
+- [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — score and evidence methodology.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — development and reporting guidelines.
+
+## Delivery status
+
+The repository is a credible local release candidate with real API-backed
+flows and verification coverage. A production-ready deployment still depends
+on live Neon/Render configuration, durable signing keys, gitleaks availability,
+and live smoke verification. Treat local test evidence and deployment evidence
+as separate claims.

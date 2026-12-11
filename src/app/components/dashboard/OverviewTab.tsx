@@ -50,14 +50,16 @@ export function OverviewTab() {
   };
 
   return (
-    <div style={{ padding: '32px', fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
       <style>{`
         @keyframes stat-fade {
           from { opacity: 0; transform: translateY(16px); }
           to   { opacity: 1; transform: translateY(0); }
         }
         .stat-card-anim { animation: stat-fade 0.5s ease forwards; }
-        .qa-table-row { transition: background 0.15s; }
+        .qa-stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+        .qa-stat-card:hover { transform: translateY(-4px); border-color: var(--c-border-accent) !important; box-shadow: 0 18px 36px var(--c-shadow-hover) !important; }
+        .qa-table-row { transition: background 0.15s, transform 0.15s; }
         .qa-table-row:hover { background: ${C.blueLight} !important; }
         .qa-action-btn {
           padding: 5px 12px;
@@ -67,14 +69,14 @@ export function OverviewTab() {
           cursor: pointer;
           transition: all 0.15s;
           font-family: 'DM Sans', sans-serif;
-          border: 1px solid rgba(37,99,235,0.25);
-          background: transparent;
+          border: 1px solid var(--c-border-accent);
+          background: var(--c-accent-light);
           color: ${C.blue};
           display: inline-flex;
           align-items: center;
           gap: 4px;
         }
-        .qa-action-btn:hover { background: ${C.blueLight}; }
+        .qa-action-btn:hover { background: var(--c-accent-hover); border-color: var(--c-accent); box-shadow: 0 6px 16px var(--c-glow); }
         .qa-action-btn:active { transform: scale(0.97); }
       `}</style>
 
@@ -83,7 +85,7 @@ export function OverviewTab() {
         {STAT_CARDS.map((card, i) => (
           <div
             key={card.label}
-            className={visible ? 'stat-card-anim' : ''}
+            className={`qa-stat-card${visible ? ' stat-card-anim' : ''}`}
             style={{
               background: C.card,
               border: `1px solid ${C.border}`,
@@ -110,7 +112,7 @@ export function OverviewTab() {
       </div>
 
       {/* Recent Sessions */}
-      <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden', marginBottom: 24, boxShadow: '0 2px 8px rgba(10,22,40,0.05)' }}>
+      <div className="qa-surface" style={{ background: C.card, borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
         <div style={{ padding: '20px 24px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: C.navy, fontSize: 16 }}>Recent Sessions</div>
         </div>
@@ -124,7 +126,7 @@ export function OverviewTab() {
               <thead>
                 <tr style={{ borderBottom: `1px solid ${C.border}` }}>
                   {['Name', 'Date', 'Score', 'Status', 'Actions'].map((h) => (
-                    <th key={h} style={{ padding: '12px 24px', textAlign: 'left', color: C.textSub, fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', background: '#f8faff' }}>
+                    <th key={h} style={{ padding: '12px 24px', textAlign: 'left', color: C.textSub, fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', background: 'var(--c-accent-light)' }}>
                       {h.toUpperCase()}
                     </th>
                   ))}

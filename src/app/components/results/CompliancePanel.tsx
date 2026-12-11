@@ -10,7 +10,7 @@ export function CompliancePanel() {
     const matched = findings.filter((finding) => (finding.complianceClauses || []).some((clause) => String(clause).toLowerCase().includes(framework.split(' ')[0].toLowerCase())));
     return { framework, matched, state: matched.length ? 'Attention' : 'No mapped finding' };
   });
-  return <section aria-label="Compliance matrix" style={{ padding: 24, background: 'var(--c-bg-card)', border: '1px solid var(--c-border)', borderRadius: 12, fontFamily: "'DM Sans', sans-serif" }}>
+  return <section className="qa-panel" aria-label="Compliance matrix" style={{ padding: 24, fontFamily: "'Manrope', sans-serif" }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'start' }}>
       <div><h2 style={{ margin: 0, color: 'var(--c-primary)' }}>Compliance matrix</h2><p style={{ color: 'var(--c-text-sub)', lineHeight: 1.5 }}>Mappings are evidence links from the deterministic findings, not a certification.</p></div>
       <div style={{ color: 'var(--c-accent)', fontWeight: 800 }}>Compliance score {Math.round(scores.compliance)}/100</div>

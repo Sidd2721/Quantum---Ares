@@ -76,7 +76,7 @@ export function ScoreDashboard() {
 
   return (
     <div style={{ padding: 16 }}>
-      <section aria-label="CISO executive summary" style={{ marginBottom: 24, padding: 20, background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: '0 2px 8px rgba(10,22,40,0.05)' }}>
+      <section className="qa-panel" aria-label="CISO executive summary" style={{ marginBottom: 24, padding: 20 }}>
         <div style={{ color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', marginBottom: 8 }}>CISO EXECUTIVE SUMMARY</div>
         <h2 style={{ margin: 0, color: C.navy, fontFamily: "'Syne', sans-serif", fontSize: 20 }}>Security Index: {index}/100 · {band.name}</h2>
         <p style={{ margin: '8px 0 0', color: C.textSub, lineHeight: 1.6 }}>The first remediation conversation should focus on <strong>{priority.name}</strong>. This summary uses the five measured engine scores and {violationDetails.length} findings; blockchain anchoring is not assumed.</p>
@@ -88,7 +88,7 @@ export function ScoreDashboard() {
       </section>
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
       {/* Radar Chart side */}
-      <div style={{ flex: 1, minWidth: 320, background: '#f8faff', borderRadius: 12, border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24 }}>
+      <div className="qa-panel" style={{ flex: 1, minWidth: 320, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24 }}>
         <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
           Risk Surface Mapping
         </div>
@@ -107,7 +107,7 @@ export function ScoreDashboard() {
         </div>
       </div>
       {/* Individual Scores side */}
-      <div style={{ flex: 1, background: '#f8faff', borderRadius: 12, border: `1px solid ${C.border}`, padding: 24 }}>
+      <div className="qa-panel" style={{ flex: 1, padding: 24 }}>
         <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
           Individual Scores
         </div>

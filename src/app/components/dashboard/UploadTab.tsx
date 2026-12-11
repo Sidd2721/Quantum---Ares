@@ -101,7 +101,7 @@ export function UploadTab() {
 
   if (stage === 'done') {
     return (
-      <div style={{ padding: '32px', fontFamily: "'DM Sans', sans-serif" }}>
+      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
         <button
           onClick={() => { setStage('idle'); setActiveSessionId(null); }}
           style={{
@@ -119,7 +119,7 @@ export function UploadTab() {
   }
 
   return (
-    <div style={{ padding: '32px', fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'DM Sans', sans-serif" }}>
       <style>{`
         .upload-zone {
           border: 2px dashed rgba(37,99,235,0.3);
@@ -128,7 +128,7 @@ export function UploadTab() {
           text-align: center;
           cursor: pointer;
           transition: all 0.3s;
-          background: #f8faff;
+          background: var(--c-gradient-surface);
         }
         .upload-zone:hover, .upload-zone.drag-over {
           border-color: ${C.blue};
@@ -139,7 +139,7 @@ export function UploadTab() {
           padding: 12px 20px;
           border-radius: 8px;
           border: 1.5px solid rgba(10,22,40,0.15);
-          background: #ffffff;
+          background: var(--c-bg-elevated);
           color: ${C.navy};
           font-size: 14px;
           font-family: 'DM Sans', sans-serif;
@@ -209,7 +209,7 @@ export function UploadTab() {
 
       {/* Processing panel */}
       {stage === 'processing' && (
-        <div style={{ maxWidth: 560, margin: '0 auto', background: C.card, borderRadius: 16, padding: 32, border: `1px solid ${C.border}`, boxShadow: '0 4px 20px rgba(10,22,40,0.08)' }}>
+        <div className="qa-panel" style={{ maxWidth: 560, margin: '0 auto', background: C.card, padding: 32 }}>
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <span style={{ color: C.textSub, fontSize: 12 }}>Session ID: <span style={{ color: C.blue }}>{activeSessionId || 'Connecting...'}</span></span>

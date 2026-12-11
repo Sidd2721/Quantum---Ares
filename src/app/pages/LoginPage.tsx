@@ -76,7 +76,7 @@ export function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: C.bg, fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-login-shell" style={{ minHeight: '100vh', display: 'flex', background: C.bg, fontFamily: "'Manrope', sans-serif" }}>
       <style>{`
         @keyframes float-particle {
           0%   { transform: translateY(0) rotate(0deg);   opacity: 0.35; }
@@ -98,9 +98,10 @@ export function LoginPage() {
           to   { opacity: 1; transform: translateY(0); }
         }
         .qa-btn-login:active { transform: scale(0.97); }
+        .qa-btn-login:hover { filter: brightness(1.08); box-shadow: 0 14px 30px var(--c-shadow-hover) !important; }
         .qa-input-light {
-          background: #f8faff !important;
-          border: 1.5px solid rgba(10,22,40,0.15) !important;
+          background: var(--c-bg-elevated) !important;
+          border: 1px solid var(--c-border) !important;
           color: ${C.navy} !important;
           padding: 10px 14px;
           border-radius: 8px;
@@ -112,7 +113,7 @@ export function LoginPage() {
         }
         .qa-input-light:focus {
           border-color: ${C.blue} !important;
-          box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+          box-shadow: 0 0 0 4px var(--c-accent-light);
         }
         .qa-input-light::placeholder { color: ${C.textSub}; }
         .qa-feature-pill {
@@ -121,8 +122,8 @@ export function LoginPage() {
           gap: 6px;
           padding: 6px 14px;
           border-radius: 20px;
-          border: 1px solid rgba(10,22,40,0.15);
-          background: rgba(255,255,255,0.6);
+          border: 1px solid rgba(255,255,255,0.2);
+          background: rgba(255,255,255,0.12);
           color: ${C.navy};
           font-size: 13px;
           backdrop-filter: blur(6px);
@@ -131,16 +132,27 @@ export function LoginPage() {
           background-image: radial-gradient(circle, rgba(37,99,235,0.09) 1px, transparent 1px);
           background-size: 28px 28px;
         }
+        .qa-feature-pill { transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+        .qa-feature-pill:hover { transform: translateX(4px); background: rgba(255,255,255,0.18); border-color: rgba(125,211,252,.55); }
+        @media (max-width: 760px) {
+          .qa-login-shell { flex-direction: column !important; }
+          .qa-login-brand { min-height: 330px; padding: 48px 24px 36px !important; }
+          .qa-login-brand > div { max-width: 100% !important; }
+          .qa-login-brand > div > div:first-child { font-size: clamp(27px, 8vw, 36px) !important; letter-spacing: .08em !important; }
+          .qa-login-brand > div > p { margin-bottom: 24px !important; font-size: 15px !important; }
+          .qa-login-form-shell { padding: 24px 16px !important; align-items: flex-start !important; }
+          .qa-login-card { padding: 28px 22px !important; }
+        }
       `}</style>
 
       {/* LEFT — brand panel */}
       <div
-        className="grid-dots-login"
+        className="grid-dots-login qa-login-brand"
         style={{
           flex: 1,
           position: 'relative',
           overflow: 'hidden',
-          background: 'linear-gradient(160deg, #0a1628 0%, #1a3560 100%)',
+          background: 'var(--c-gradient-brand)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -212,9 +224,9 @@ export function LoginPage() {
       </div>
 
       {/* RIGHT — login form */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px', background: C.bg }}>
+      <div className="qa-login-form-shell" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px', background: C.bg }}>
         <div
-          className={mounted ? 'qa-login-enter' : ''}
+          className={`qa-login-card${mounted ? ' qa-login-enter' : ''}`}
           style={{
             width: '100%', maxWidth: 420,
             background: C.card,
@@ -309,7 +321,7 @@ export function LoginPage() {
               className="qa-btn-login"
               style={{
                 width: '100%', padding: '12px',
-                background: loading ? '#94a3b8' : C.navy,
+                background: loading ? '#94a3b8' : 'var(--c-gradient-brand)',
                 color: '#ffffff', border: 'none', borderRadius: 8,
                 fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
                 fontFamily: "'Syne', sans-serif", letterSpacing: '0.05em', transition: 'all 0.2s',

@@ -48,8 +48,8 @@ export function ReportsTab() {
   };
 
   return (
-    <div style={{ padding: 32, fontFamily: "'DM Sans', sans-serif" }}>
-      <div style={{ background: 'var(--c-bg-card)', border: '1px solid var(--c-border)', borderRadius: 12, overflow: 'hidden' }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+      <div className="qa-panel">
         <div style={{ padding: 24, borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <FileText size={20} color="var(--c-accent)" />
@@ -59,8 +59,8 @@ export function ReportsTab() {
         </div>
         {error && <p role="alert" style={{ padding: 24, color: '#b91c1c' }}>{error}</p>}
         {verified && <p role="status" style={{ padding: '12px 24px', color: '#15803d' }}>{verified}</p>}
-        {loading ? <p style={{ padding: 32 }}>Loading reports…</p> : reports.length === 0 ? <p style={{ padding: 32, color: 'var(--c-text-sub)' }}>No reports yet. Generate one from a completed scan.</p> : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        {loading ? <p className="qa-empty">Loading reports…</p> : reports.length === 0 ? <p className="qa-empty">No reports yet. Generate one from a completed scan.</p> : (
+          <div className="qa-table-scroll"><table className="qa-table">
             <thead><tr><th style={{ textAlign: 'left', padding: 16 }}>Name</th><th style={{ textAlign: 'left', padding: 16 }}>Created</th><th style={{ textAlign: 'left', padding: 16 }}>Anchor</th><th style={{ padding: 16 }}>Action</th></tr></thead>
             <tbody>{reports.map((report) => <tr key={report.id} style={{ borderTop: '1px solid var(--c-border)' }}>
               <td style={{ padding: 16 }}>{report.name}</td>
@@ -68,7 +68,7 @@ export function ReportsTab() {
               <td style={{ padding: 16 }}>{report.anchor_status || 'not_anchored'}</td>
               <td style={{ padding: 16, textAlign: 'right', display: 'flex', gap: 8, justifyContent: 'end' }}><button type="button" onClick={() => void verify(report)}>Verify</button><button type="button" onClick={() => void download(report)}><Download size={14} /> Download PDF</button></td>
             </tr>)}</tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>

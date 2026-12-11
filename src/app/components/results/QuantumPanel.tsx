@@ -43,7 +43,7 @@ export function QuantumPanel() {
   ], [baseRisk]);
 
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontFamily: "'Syne', sans-serif", fontSize: 18, fontWeight: 800, color: C.navy, marginBottom: 6 }}>
           Harvest-Now-Decrypt-Later (HNDL) Risk Timeline

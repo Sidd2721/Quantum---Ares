@@ -29,7 +29,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
   const SUGGESTIONS = ['What are the critical issues?', 'Explain quantum risk', 'Show compliance status', 'Top 3 remediation steps'];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 540, fontFamily: "'DM Sans', sans-serif", background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 2px 8px rgba(10,22,40,0.06)' }}>
+    <div className="qa-panel" style={{ display: 'flex', flexDirection: 'column', height: 540, fontFamily: "'Manrope', sans-serif" }}>
       <style>{`
         .qa-chat-input {
           flex: 1;

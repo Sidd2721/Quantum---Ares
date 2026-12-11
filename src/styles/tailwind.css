@@ -4,30 +4,40 @@
 @import 'tw-animate-css';
 
 :root {
-    /* LIGHT THEME (default) */
-    --c-bg: #ffffff;
-    --c-bg-alt: #f0f4fa;
-    --c-bg-card: #ffffff;
+    /* LIGHT THEME — calm ink, electric blue, and a restrained mint signal. */
+    --c-bg: #f5f8fc;
+    --c-bg-alt: #edf3fa;
+    --c-bg-card: rgba(255, 255, 255, 0.86);
+    --c-bg-elevated: #ffffff;
 
-    --c-primary: #0a1628;
-    --c-primary-mid: #1a3560;
-    --c-primary-light: #dce8f8;
+    --c-primary: #0b1628;
+    --c-primary-mid: #203b63;
+    --c-primary-light: #dceafe;
 
     --c-accent: #2563eb;
-    --c-accent-light: #e8eef7;
-    --c-accent-hover: #dbeafe;
+    --c-accent-strong: #0ea5a4;
+    --c-accent-light: #e5efff;
+    --c-accent-hover: #d7e7ff;
+    --c-violet: #7c5cff;
 
-    --c-text-main: #0a1628;
-    --c-text-muted: #4a5568;
-    --c-text-sub: #6b7fa3;
+    --c-text-main: #0b1628;
+    --c-text-muted: #43546b;
+    --c-text-sub: #667892;
     --c-text-inverse: #ffffff;
 
-    --c-border: rgba(10, 22, 40, 0.12);
-    --c-border-nav: rgba(10, 22, 40, 0.1);
-    --c-border-accent: rgba(37, 99, 235, 0.25);
+    --c-border: rgba(18, 46, 79, 0.13);
+    --c-border-nav: rgba(18, 46, 79, 0.1);
+    --c-border-accent: rgba(37, 99, 235, 0.28);
 
-    --c-shadow: rgba(10, 22, 40, 0.06);
-    --c-shadow-hover: rgba(37, 99, 235, 0.12);
+    --c-shadow: rgba(11, 22, 40, 0.08);
+    --c-shadow-hover: rgba(37, 99, 235, 0.18);
+    --c-glow: rgba(37, 99, 235, 0.14);
+    --c-gradient-brand: linear-gradient(135deg, #0b1628 0%, #203b63 54%, #2563eb 100%);
+    --c-gradient-surface: linear-gradient(145deg, rgba(255,255,255,.96), rgba(239,246,255,.76));
+    --c-radius-sm: 10px;
+    --c-radius-md: 16px;
+    --c-radius-lg: 24px;
+    --c-focus: #2563eb;
 
     /* Status Colors (Light) */
     --c-danger: #dc2626;
@@ -48,30 +58,37 @@
 
 html.dark-theme,
 body.dark-theme {
-    /* DARK THEME */
-    --c-bg: #070e20;
-    --c-bg-alt: #0d1b3e;
-    --c-bg-card: #0f2347;
+    /* DARK THEME — deep navy with cyan/violet signal colors. */
+    --c-bg: #07111f;
+    --c-bg-alt: #0b1a30;
+    --c-bg-card: rgba(15, 33, 58, 0.88);
+    --c-bg-elevated: #132944;
 
-    --c-primary: #ffffff;
-    --c-primary-mid: #e8edf7;
-    --c-primary-light: rgba(255, 255, 255, 0.1);
+    --c-primary: #f4f8ff;
+    --c-primary-mid: #c9d9ee;
+    --c-primary-light: rgba(125, 211, 252, 0.12);
 
-    --c-accent: #9a7d0a;
-    --c-accent-light: rgba(154, 125, 10, 0.15);
-    --c-accent-hover: rgba(154, 125, 10, 0.25);
+    --c-accent: #65b8ff;
+    --c-accent-strong: #2dd4bf;
+    --c-accent-light: rgba(101, 184, 255, 0.13);
+    --c-accent-hover: rgba(101, 184, 255, 0.2);
+    --c-violet: #a78bfa;
 
-    --c-text-main: #e8edf7;
-    --c-text-muted: #a0aecb;
-    --c-text-sub: #6b7fa3;
-    --c-text-inverse: #0a1628;
+    --c-text-main: #f4f8ff;
+    --c-text-muted: #b5c7df;
+    --c-text-sub: #8fa7c5;
+    --c-text-inverse: #07111f;
 
-    --c-border: rgba(154, 125, 10, 0.2);
-    --c-border-nav: rgba(154, 125, 10, 0.1);
-    --c-border-accent: rgba(154, 125, 10, 0.4);
+    --c-border: rgba(149, 190, 232, 0.17);
+    --c-border-nav: rgba(149, 190, 232, 0.12);
+    --c-border-accent: rgba(101, 184, 255, 0.34);
 
-    --c-shadow: rgba(154, 125, 10, 0.1);
-    --c-shadow-hover: rgba(154, 125, 10, 0.2);
+    --c-shadow: rgba(0, 0, 0, 0.24);
+    --c-shadow-hover: rgba(45, 212, 191, 0.2);
+    --c-glow: rgba(101, 184, 255, 0.18);
+    --c-gradient-brand: linear-gradient(135deg, #081426 0%, #12345c 54%, #1f8dd6 100%);
+    --c-gradient-surface: linear-gradient(145deg, rgba(20, 45, 76, .96), rgba(11, 28, 51, .92));
+    --c-focus: #7dd3fc;
 
     /* Status Colors (Dark) */
     --c-danger: #b03a2e;
