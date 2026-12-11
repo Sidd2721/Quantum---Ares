@@ -506,3 +506,49 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 4 passed, 2 warnings in 7.28s
 ```
+
+## G5 deployment evidence
+
+### V29 — PENDING (external inputs required)
+
+Local canonical smoke passed with:
+
+```text
+PYTHON_BIN=/c/dev/QARES/.venv311/Scripts/python.exe scripts/smoke.sh http://127.0.0.1:8000/api/v1 http://127.0.0.1:5178
+PASS health
+PASS register
+PASS login
+PASS refresh
+PASS demo_validate
+PASS poll
+PASS scans
+PASS whatif
+PASS pdf
+PASS verify
+PASS cors_preflight
+PASS frontend
+SMOKE_PASS
+```
+
+The public Vercel bundle inspection was:
+
+```text
+HTTP 200 https://quantum-ares.vercel.app/
+bundle bytes=1809117
+undefined_api_count=2
+v1_count=0
+offline_sample_count=0
+```
+
+The live gate remains PENDING until the current Render URL is supplied, Neon
+connectivity is confirmed, and the current branch is redeployed. Required
+follow-up command:
+
+```bash
+scripts/smoke.sh https://<render-service>.onrender.com/api/v1 https://<production>.vercel.app
+```
+
+The same live run must record HTTPS/security headers, CORS rejection, 429 rate
+limit, 10 MiB+1 upload rejection, cross-tenant 404, report verification after
+restart, Neon persistence, stale-scan reaping, secret-free logs, and cold-start
+time. Those account/provider-dependent checks are not represented as PASS.

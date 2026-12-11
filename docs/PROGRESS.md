@@ -84,6 +84,28 @@ The remaining external gate is H1/H2 deployment setup: Neon database and
 Render URL are required before live backend smoke and full deployment claims
 can be made. The Vercel frontend URL is now recorded above.
 
+## G5 — deploy and live verification — 2026-12-11
+
+- Added [`docs/ENV.md`](ENV.md) and corrected [`docs/DEPLOY.md`](DEPLOY.md) to
+  use the canonical `/api/v1` health path, `REPORT_SIGNING_KEY`, 10 MiB upload
+  limit, production `SEED_DEMO=false`, pooled Neon URL, and Render/Vercel
+  redeploy steps.
+- Replaced `scripts/smoke.sh` with a v1 smoke flow that creates a disposable
+  user, exercises register/login/refresh, queues the bank demo, polls to
+  completion, checks detail/what-if, signs and verifies a PDF, checks CORS,
+  and validates the SPA rewrite without printing tokens or response bodies.
+- Local evidence: `scripts/smoke.sh http://127.0.0.1:8000/api/v1
+  http://127.0.0.1:5178` returned PASS for health, register, login, refresh,
+  demo_validate, poll, scans, whatif, pdf, verify, cors_preflight, frontend,
+  and `SMOKE_PASS`.
+- Public Vercel inspection found the currently deployed bundle is stale:
+  `1809117` UTF-8 bytes, `undefined/api` twice, zero `api/v1` references, and
+  zero `Offline sample` labels. It is not evidence of the current branch.
+- V29 live verification is **PENDING**: the user must provide the current
+  Render API URL and confirm Neon is connected, then redeploy the current
+  `integrate/ultimate` branch and run the exact live smoke command in
+  `docs/DEPLOY.md`. No live backend or Neon claim is made.
+
 ## G1 freeze, baseline, and production-gap review — 2026-12-11
 
 - Fresh clone created at `C:\dev\QARES` from the canonical repository, pinned at `eec6c548`; branch `integrate/ultimate` and tag `baseline-v0` created.
