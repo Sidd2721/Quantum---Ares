@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Download, FileText, Loader2 } from 'lucide-react';
-import api from '../../../lib/api';
+import { normalizeApiError } from '../../../services/api';
+import { scanService } from '../../../services/scan.service';
 
-type Report = { id: string; session_id: string; name: string; created_at: string; sha256?: string; anchor_status?: string };
+type Report = { id: string; session_id: string; name: string; created_at: string | null; sha256?: string; anchor_status?: string };
 
 export function ReportsTab() {
   const [reports, setReports] = useState<Report[]>([]);
@@ -12,11 +13,11 @@ export function ReportsTab() {
   const load = async () => {
     setLoading(true);
     try {
-      const response = await api.get('/reports');
-      setReports(response.data.reports || []);
+      const response = await scanService.reports();
+      setReports(response.reports || []);
       setError('');
-    } catch {
-      setError('Reports could not be loaded.');
+    } catch (loadError) {
+      setError(normalizeApiError(loadError).message);
     } finally {
       setLoading(false);
     }
@@ -25,13 +26,17 @@ export function ReportsTab() {
   useEffect(() => { void load(); }, []);
 
   const download = async (report: Report) => {
-    const blob = await api.download(`/reports/${report.id}/download`);
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `quantum-ares-${report.id}.pdf`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    try {
+      const blob = await scanService.downloadReport(report.id);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `quantum-ares-${report.id}.pdf`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (downloadError) {
+      setError(normalizeApiError(downloadError).message);
+    }
   };
 
   return (
@@ -50,7 +55,7 @@ export function ReportsTab() {
             <thead><tr><th style={{ textAlign: 'left', padding: 16 }}>Name</th><th style={{ textAlign: 'left', padding: 16 }}>Created</th><th style={{ textAlign: 'left', padding: 16 }}>Anchor</th><th style={{ padding: 16 }}>Action</th></tr></thead>
             <tbody>{reports.map((report) => <tr key={report.id} style={{ borderTop: '1px solid var(--c-border)' }}>
               <td style={{ padding: 16 }}>{report.name}</td>
-              <td style={{ padding: 16 }}>{new Date(report.created_at).toLocaleString()}</td>
+              <td style={{ padding: 16 }}>{report.created_at ? new Date(report.created_at).toLocaleString() : '—'}</td>
               <td style={{ padding: 16 }}>{report.anchor_status || 'not_anchored'}</td>
               <td style={{ padding: 16, textAlign: 'right' }}><button type="button" onClick={() => void download(report)}><Download size={14} /> Download PDF</button></td>
             </tr>)}</tbody>

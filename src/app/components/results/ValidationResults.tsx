@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Download } from 'lucide-react';
-import { GraphView } from './GraphView';
-import { ThreeDGraph } from './ThreeDGraph';
 import { ScoreDashboard } from './ScoreDashboard';
 import { ViolationPanel } from './ViolationPanel';
 import { QuantumPanel } from './QuantumPanel';
 import { ChatInterface } from './ChatInterface';
 import { AutoFixPanel } from './AutoFixPanel';
 import { useGraphContext } from '../../hooks/useGraphContext';
-import api from '../../../lib/api';
+import { normalizeApiError } from '../../../services/api';
+import { scanService } from '../../../services/scan.service';
 
 const INNER_TABS = [
   { id: 'graph3d', label: '⬡ 3D Graph' },
@@ -19,6 +18,8 @@ const INNER_TABS = [
   { id: 'autofix', label: 'AutoFix' },
   { id: 'chat', label: 'AI Chat' },
 ];
+const GraphView = lazy(() => import('./GraphView').then((module) => ({ default: module.GraphView })));
+const ThreeDGraph = lazy(() => import('./ThreeDGraph').then((module) => ({ default: module.ThreeDGraph })));
 
 const C = {
   navy: 'var(--c-primary)',
@@ -34,9 +35,15 @@ interface ValidationResultsProps { sessionName?: string; }
 export function ValidationResults({ sessionName: propName }: ValidationResultsProps) {
   const [activeTab, setActiveTab] = useState('graph3d');
   const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
   const { sessionName, sessionId, scores, nodes, violations } = useGraphContext();
+  const { loading: graphLoading, error: graphError } = useGraphContext();
 
   const totalScore = Math.round(scores.zeroTrust * 0.35 + (100 - scores.quantumVuln) * 0.2 + scores.attackPath * 0.25 + scores.supplyChain * 0.1 + scores.compliance * 0.1);
+
+  if (graphLoading) return <div role="status" style={{ padding: 32, color: C.textSub }}>Loading scan results…</div>;
+  if (graphError) return <div role="alert" style={{ padding: 32, color: '#b91c1c' }}>Unable to load this scan: {graphError}</div>;
+  if (!sessionId) return <div role="status" style={{ padding: 32, color: C.textSub }}>Choose a completed scan to view its graph, score, findings, opinion, and remediation options.</div>;
 
   return (
     <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
@@ -76,15 +83,18 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
           onClick={async () => {
             if (!sessionId || reportLoading) return;
             setReportLoading(true);
+            setReportError(null);
             try {
-              const report = await api.post('/reports', { session_id: sessionId });
-              const blob = await api.download(`/reports/${report.data.report_id}/download`);
+              const report = await scanService.createReport(sessionId);
+              const blob = await scanService.downloadReport(report.report_id);
               const url = URL.createObjectURL(blob);
               const anchor = document.createElement('a');
               anchor.href = url;
               anchor.download = `quantum-ares-${sessionId}.pdf`;
               anchor.click();
               URL.revokeObjectURL(url);
+            } catch (error) {
+              setReportError(normalizeApiError(error).message);
             } finally {
               setReportLoading(false);
             }
@@ -104,6 +114,7 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
           <Download size={14} /> {reportLoading ? 'Generating…' : 'Download Report'}
         </button>
       </div>
+      {reportError && <div role="alert" style={{ margin: '12px 0', padding: '10px 14px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{reportError}</div>}
 
       {/* Tab bar */}
       <div style={{
@@ -134,15 +145,17 @@ export function ValidationResults({ sessionName: propName }: ValidationResultsPr
       </div>
 
       {/* Tab content */}
-      <div>
-        {activeTab === 'graph3d' && <ThreeDGraph />}
-        {activeTab === 'graph' && <GraphView />}
+      <Suspense fallback={<div role="status" style={{ padding: 32, color: C.textSub }}>Loading visualization…</div>}>
+        <div>
+          {activeTab === 'graph3d' && <ThreeDGraph />}
+          {activeTab === 'graph' && <GraphView />}
         {activeTab === 'score' && <ScoreDashboard />}
         {activeTab === 'violations' && <ViolationPanel />}
         {activeTab === 'quantum' && <QuantumPanel />}
         {activeTab === 'autofix' && <AutoFixPanel />}
-        {activeTab === 'chat' && <ChatInterface sessionId={sessionId || ''} />}
-      </div>
+          {activeTab === 'chat' && <ChatInterface sessionId={sessionId || ''} />}
+        </div>
+      </Suspense>
     </div>
   );
 }

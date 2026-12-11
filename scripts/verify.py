@@ -347,6 +347,20 @@ def check_v23() -> Check:
     return pytest_gate("V23", "tests/test_api_v1.py -k contract", "v1 health/FTS, async status, detail, patches, opinion, and report gates", timeout=180)
 
 
+def check_frontend_reliability() -> list[Check]:
+    script = ROOT / "scripts" / "frontend_reliability_check.py"
+    if not script.exists():
+        return [pending(f"V{number}", "python scripts/frontend_reliability_check.py", "frontend reliability gate is missing") for number in range(24, 28)]
+    code, output = run([sys.executable, str(script)], timeout=30)
+    results: list[Check] = []
+    for number in range(24, 28):
+        marker = f"V{number} "
+        line = next((item for item in output.splitlines() if item.startswith(marker)), output)
+        status = "PASS" if f"V{number} PASS" in line and code == 0 else "FAIL"
+        results.append(Check(f"V{number}", status, "python scripts/frontend_reliability_check.py", line))
+    return results
+
+
 def check_v33() -> Check:
     return pytest_gate("V33", "tests/test_prod_hardening.py", "production signing, reaper, proxy, and idempotent-schema gates", timeout=180)
 
@@ -354,7 +368,9 @@ def check_v33() -> Check:
 def checks() -> list[Check]:
     result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
-    result.extend([check_v14(), check_v15(), check_v20(), check_v21(), check_v22(), check_v23(), check_v33()])
+    result.extend([check_v14(), check_v15(), check_v20(), check_v21(), check_v22(), check_v23()])
+    result.extend(check_frontend_reliability())
+    result.append(check_v33())
     return result
 
 

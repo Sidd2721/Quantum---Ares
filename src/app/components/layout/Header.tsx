@@ -1,6 +1,7 @@
-import { Bell, Sun, Moon } from 'lucide-react';
+import { Bell, Sun, Moon, Menu } from 'lucide-react';
 import { useLocation } from 'react-router';
 import { useTheme } from '../../hooks/useTheme';
+import { useBackendHealth } from '../../hooks/useBackendHealth';
 
 const PAGE_TITLES: Record<string, string> = {
   '/dashboard': 'Overview',
@@ -16,10 +17,12 @@ const C = {
   textSub: 'var(--c-text-sub)',
 };
 
-export function Header() {
+export function Header({ onMenuToggle }: { onMenuToggle?: () => void }) {
   const location = useLocation();
   const title = PAGE_TITLES[location.pathname] ?? 'Dashboard';
   const { theme, toggleTheme } = useTheme();
+  const health = useBackendHealth();
+  const healthColor = health.state === 'online' ? 'var(--c-success)' : health.state === 'checking' ? 'var(--c-warning)' : 'var(--c-danger)';
 
   return (
     <header style={{
@@ -36,6 +39,7 @@ export function Header() {
         fontSize: 20, fontWeight: 700,
         color: C.navy, margin: 0,
       }}>
+        <button type="button" aria-label="Open navigation" className="qa-mobile-menu" onClick={onMenuToggle}><Menu size={20} /></button>
         {title}
       </h1>
 
@@ -43,17 +47,18 @@ export function Header() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 8,
           padding: '5px 14px',
-          background: 'var(--c-success-bg)',
-          border: '1px solid var(--c-success-border)',
+          background: 'var(--c-bg-alt)',
+          border: `1px solid ${C.border}`,
           borderRadius: 20,
         }}>
-          <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--c-success)', boxShadow: '0 0 6px var(--c-success)' }} />
-          <span style={{ color: 'var(--c-success)', fontSize: 12, fontWeight: 600 }}>Last scan: 2 mins ago</span>
+          <div title={health.message} style={{ width: 7, height: 7, borderRadius: '50%', background: healthColor, boxShadow: `0 0 6px ${healthColor}` }} />
+          <span style={{ color: healthColor, fontSize: 12, fontWeight: 600 }}>{health.state === 'online' ? 'Backend online' : health.state}</span>
         </div>
 
         {/* Right nav */}
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <button
+            aria-label="Toggle theme"
             onClick={toggleTheme}
             style={{
               position: 'relative', width: 36, height: 36,
@@ -68,7 +73,7 @@ export function Header() {
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          <button style={{
+          <button aria-label="Notifications" style={{
             position: 'relative', width: 36, height: 36,
             borderRadius: '50%', background: 'transparent', border: `1px solid ${C.border}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
@@ -85,6 +90,7 @@ export function Header() {
           </button>
         </div>
       </div>
+      <style>{`.qa-mobile-menu { display: none; border: 0; background: transparent; color: ${C.navy}; padding: 8px; margin-right: 8px; } @media (max-width: 760px) { .qa-mobile-menu { display: inline-flex; align-items: center; } .qa-dashboard-main { margin-left: 0 !important; } }`}</style>
     </header>
   );
 }

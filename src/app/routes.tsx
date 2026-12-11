@@ -1,12 +1,14 @@
+import { lazy } from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router';
-import { HomePage } from './pages/HomePage';
-import { LoginPage } from './pages/LoginPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { OverviewTab } from './components/dashboard/OverviewTab';
-import { HistoryTab } from './components/dashboard/HistoryTab';
-import { UploadTab } from './components/dashboard/UploadTab';
-import { ReportsTab } from './components/dashboard/ReportsTab';
 import { useAuth } from './hooks/useAuth';
+
+const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })));
+const OverviewTab = lazy(() => import('./components/dashboard/OverviewTab').then((module) => ({ default: module.OverviewTab })));
+const HistoryTab = lazy(() => import('./components/dashboard/HistoryTab').then((module) => ({ default: module.HistoryTab })));
+const UploadTab = lazy(() => import('./components/dashboard/UploadTab').then((module) => ({ default: module.UploadTab })));
+const ReportsTab = lazy(() => import('./components/dashboard/ReportsTab').then((module) => ({ default: module.ReportsTab })));
 
 /**
  * Protected layout — redirects to /login if no authenticated user found in localStorage.

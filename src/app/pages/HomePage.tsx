@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Shield, Zap, Package, FileCheck, Upload, GitBranch, BarChart3, FileText, Moon, Sun } from 'lucide-react';
-import { ThreeJSHero } from '../components/home/ThreeJSHero';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 
 const NAV_LINKS = ['Features', 'How It Works', 'Why India'];
+const ThreeJSHero = lazy(() => import('../components/home/ThreeJSHero').then((module) => ({ default: module.ThreeJSHero })));
 
 const FEATURES = [
   {
@@ -81,7 +81,7 @@ export function HomePage() {
   };
 
   return (
-    <div style={{ background: C.bg, color: C.textMain, fontFamily: "'DM Sans', sans-serif", minHeight: '100vh' }}>
+    <div className="qa-home-shell" style={{ background: C.bg, color: C.textMain, fontFamily: "'DM Sans', sans-serif", minHeight: '100vh' }}>
       <style>{`
         .grid-dots-home {
           background-image: radial-gradient(circle, rgba(37,99,235,0.08) 1px, transparent 1px);
@@ -253,10 +253,32 @@ export function HomePage() {
           -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 100%);
           pointer-events: none;
         }
+        .qa-home-shell { overflow-x: hidden; }
+        .qa-home-nav-links { display: flex; gap: 32px; align-items: center; }
+        .qa-home-hero-content { flex: 1; max-width: 600px; min-width: 0; }
+        .qa-home-hero-model { position: absolute; right: 5%; top: 50%; transform: translateY(-50.5%); z-index: 1; pointer-events: none; }
+        .qa-home-feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .qa-index-cards { display: flex; gap: 24px; align-items: center; }
+        @media (max-width: 760px) {
+          .qa-home-nav { padding: 0 16px !important; }
+          .qa-home-brand { font-size: 16px !important; letter-spacing: 0.04em !important; }
+          .qa-home-nav-links { display: none; }
+          .qa-home-nav-actions { gap: 6px !important; }
+          .qa-home-nav-actions .qa-btn-navy { padding: 8px 12px !important; font-size: 12px !important; }
+          .qa-home-hero { min-height: auto !important; flex-direction: column !important; align-items: stretch !important; padding: 96px 20px 56px !important; gap: 20px !important; overflow: hidden !important; }
+          .qa-home-hero-model { position: relative; right: auto; top: auto; transform: none; width: 100%; height: 160px; order: 0; }
+          .qa-home-hero-content { order: 1; max-width: none; }
+          .qa-hero-heading { font-size: clamp(36px, 12vw, 56px) !important; }
+          .qa-home-section { padding: 64px 20px !important; }
+          .qa-home-section > div, .qa-home-section > div > div { min-width: 0 !important; width: 100%; }
+          .qa-index-cards { min-width: 0 !important; flex-direction: column; align-items: stretch; }
+          .qa-index-cards > div { min-width: 0 !important; }
+          .qa-home-feature-grid { grid-template-columns: 1fr; }
+        }
       `}</style>
 
       {/* NAVBAR */}
-      <nav style={{
+      <nav className="qa-home-nav" style={{
         position: 'fixed',
         top: 0, left: 0, right: 0,
         zIndex: 100,
@@ -273,18 +295,18 @@ export function HomePage() {
         borderBottom: scrolled ? `1px solid ${C.border}` : 'none',
       }}>
         <Link to="/" style={{ textDecoration: 'none' }}>
-          <span style={{ fontFamily: "'Syne', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em' }}>
+          <span className="qa-home-brand" style={{ fontFamily: "'Syne', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em' }}>
             QUANTUM·ARES
           </span>
         </Link>
 
-        <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
+        <div className="qa-home-nav-links">
           {NAV_LINKS.map((link) => (
             <a key={link} href={`#${link.toLowerCase().replace(/ /g, '-')}`} className="qa-nav-link">{link}</a>
           ))}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div className="qa-home-nav-actions" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <button
             onClick={toggleTheme}
             style={{
@@ -307,7 +329,7 @@ export function HomePage() {
 
       {/* HERO */}
       <section
-        className="grid-dots-home"
+        className="grid-dots-home qa-home-hero"
         style={{
           minHeight: '100vh',
           display: 'flex',
@@ -444,12 +466,12 @@ export function HomePage() {
         <div className="hero-aurora" />
 
         {/* ── 3D HERO MODEL (RIGHT) ── */}
-        <div style={{ position: 'absolute', right: '5%', top: '50%', transform: 'translateY(-50.5%)', zIndex: 1, pointerEvents: 'none' }}>
-          <ThreeJSHero />
+        <div className="qa-home-hero-model">
+          <Suspense fallback={<div aria-label="Loading visualization" style={{ height: 260 }} />}><ThreeJSHero /></Suspense>
         </div>
 
         {/* LEFT */}
-        <div style={{ flex: 1, maxWidth: 600 }} className="qa-animate-in">
+        <div className="qa-home-hero-content qa-animate-in">
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 24,
             padding: '6px 14px', borderRadius: 20, background: 'rgba(22,163,74,0.1)', border: '1px solid rgba(22,163,74,0.35)'
@@ -458,10 +480,10 @@ export function HomePage() {
             <span style={{ color: '#16a34a', fontSize: 13, fontWeight: 600 }}>v7.45 Ship-Ready</span>
           </div>
 
-          <h1 style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 8, color: C.navy }}>
+          <h1 className="qa-hero-heading" style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 8, color: C.navy }}>
             Architecture is the
           </h1>
-          <h1 style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 28, color: C.navy }}>
+          <h1 className="qa-hero-heading" style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 28, color: C.navy }}>
             new{' '}
             <span style={{ color: C.blue, textShadow: '0 0 30px rgba(37,99,235,0.25)' }}>perimeter.</span>
           </h1>
@@ -487,7 +509,7 @@ export function HomePage() {
       </section>
 
       {/* SECTION 2 — CIBIL ANALOGY */}
-      <section id="features" className="grid-dots-home" style={{ padding: '100px 80px', background: C.bgAlt }}>
+      <section id="features" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>
         <div style={{ display: 'flex', gap: 80, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 300 }}>
             <div style={{ color: C.blue, fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', marginBottom: 12 }}>
@@ -501,7 +523,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div style={{ flex: 1, minWidth: 300, display: 'flex', gap: 24, alignItems: 'center', justifyContent: 'center' }}>
+          <div className="qa-index-cards" style={{ flex: 1, minWidth: 300, display: 'flex', gap: 24, alignItems: 'center', justifyContent: 'center' }}>
             {/* CIBIL Card */}
             <div style={{ background: C.bgCard, borderRadius: 12, padding: 24, border: `1px solid ${C.border}`, textAlign: 'center', flex: 1, boxShadow: '0 4px 16px rgba(10,22,40,0.08)' }}>
               <div style={{ color: C.textSub, fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', marginBottom: 12 }}>CIBIL SCORE</div>
@@ -536,13 +558,13 @@ export function HomePage() {
       </section>
 
       {/* SECTION 3 — FEATURES */}
-      <section id="how-it-works" className="grid-dots-home" style={{ padding: '100px 80px', background: C.bg }}>
+      <section id="how-it-works" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bg }}>
         <div style={{ textAlign: 'center', marginBottom: 60 }}>
           <h2 style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
             Four Pillars of Infrastructure Assurance
           </h2>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
+        <div className="qa-home-feature-grid">
           {FEATURES.map((f) => (
             <div key={f.title} className="feature-card">
               <div style={{ marginBottom: 16, width: 44, height: 44, background: C.blueLight, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -558,7 +580,7 @@ export function HomePage() {
       </section>
 
       {/* SECTION 4 — HOW IT WORKS */}
-      <section style={{ padding: '100px 80px', background: C.bgAlt }}>
+      <section className="qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>
         <div style={{ textAlign: 'center', marginBottom: 60 }}>
           <h2 style={{ fontFamily: "'Syne', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
             How It Works
@@ -593,7 +615,7 @@ export function HomePage() {
       </section>
 
       {/* SECTION 5 — INDIA IMPACT */}
-      <section id="why-india" style={{ padding: '80px', background: C.bgAlt, borderTop: `1px solid ${C.border}` }}>
+      <section id="why-india" className="qa-home-section" style={{ padding: '80px', background: C.bgAlt, borderTop: `1px solid ${C.border}` }}>
         <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
           <div style={{ color: C.blue, fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', marginBottom: 40 }}>
             THE INDIA IMPACT

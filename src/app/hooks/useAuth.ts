@@ -1,63 +1,36 @@
 import { useState, useCallback, useEffect } from 'react';
-import api from '../../lib/api';
+import { authService, type AuthUser } from '../../services/auth.service';
 
 export const useAuth = () => {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    api.get('/auth/me')
-      .then((res) => {
-        setUser(res.data);
-        localStorage.setItem('user', JSON.stringify(res.data));
-      })
-      .catch(() => {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('user');
-      })
-      .finally(() => setLoading(false));
+    let active = true;
+    const onExpired = () => { if (active) setUser(null); };
+    window.addEventListener('qa-auth-expired', onExpired);
+    void authService.restore()
+      .then((restored) => { if (active) setUser(restored); })
+      .catch(() => { if (active) { authService.logout(); setUser(null); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; window.removeEventListener('qa-auth-expired', onExpired); };
   }, []);
 
   const login = async (email: string, password: string) => {
-    try {
-      const res = await api.post('/auth/login', { email, password });
-      const { accessToken, refreshToken, user: userData } = res.data;
-
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('user', JSON.stringify(userData));
-
-      setUser(userData);
-      return true;
-    } catch (error) {
-      console.error('Login failed', error);
-      throw error;
-    }
+    const response = await authService.login(email, password);
+    setUser(response.user);
+    return true;
   };
 
   const logout = useCallback(() => {
-    localStorage.clear();
+    authService.logout();
     setUser(null);
-    window.location.href = '/login';
   }, []);
 
   const signup = async (email: string, password: string, fullName: string) => {
-    try {
-      const res = await api.post('/auth/signup', { email, password, name: fullName });
-      if (res.status === 200 || res.status === 201) {
-        return login(email, password);
-      }
-      return false;
-    } catch (error) {
-      console.error('Signup failed', error);
-      return false;
-    }
+    const response = await authService.register(email, password, fullName);
+    setUser(response.user);
+    return true;
   };
 
   return { user, login, logout, signup, loading, isAuthenticated: !!user };

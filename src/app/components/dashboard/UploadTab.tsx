@@ -3,7 +3,8 @@ import { UploadCloud, CheckCircle, Loader } from 'lucide-react';
 import { ValidationResults } from '../results/ValidationResults';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { useSessions } from '../../hooks/useSessions';
-import { useWebSocket } from '../../hooks/useWebSocket';
+import { useScanPolling } from '../../hooks/useScanPolling';
+import { normalizeApiError } from '../../../services/api';
 
 const C = {
   navy: 'var(--c-primary)',
@@ -36,13 +37,26 @@ export function UploadTab() {
   const [sessionName, setSessionName] = useState('');
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const { loadSession } = useGraphContext();
   const { validateInfra } = useSessions();
-  const { progress, engineStatuses, isComplete } = useWebSocket(activeSessionId);
+  const { progress, engineStatuses, isComplete, status, timedOut, error: pollingError } = useScanPolling(activeSessionId);
 
   const startValidation = async (name: string, file: File | null, demo: string | null) => {
+    setUploadError(null);
+    if (file) {
+      const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      if (!['.json', '.yaml', '.yml', '.tf'].includes(extension)) {
+        setUploadError('Upload a .json, .yaml, .yml, or .tf file');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setUploadError('Uploaded file exceeds the 10 MB limit');
+        return;
+      }
+    }
     setSessionName(name);
     setStage('processing');
 
@@ -55,14 +69,13 @@ export function UploadTab() {
       setActiveSessionId(sid);
     } catch (error) {
       setStage('idle');
-      alert("Failed to start validation.");
+      setUploadError(normalizeApiError(error).message);
     }
   };
 
   useEffect(() => {
     if (isComplete && activeSessionId) {
-      loadSession(activeSessionId);
-      setStage('done');
+      void loadSession(activeSessionId).then(() => setStage('done')).catch((error) => setUploadError(normalizeApiError(error).message));
     }
   }, [isComplete, activeSessionId, loadSession]);
 
@@ -131,6 +144,7 @@ export function UploadTab() {
       `}</style>
 
       {/* Drop Zone */}
+      {uploadError && <div role="alert" style={{ maxWidth: 600, margin: '0 auto 20px', padding: '12px 16px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{uploadError}</div>}
       <div
         className={`upload-zone${dragOver ? ' drag-over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -196,6 +210,8 @@ export function UploadTab() {
               }} />
             </div>
           </div>
+
+          {(pollingError || timedOut || status === 'failed') && <div role="alert" style={{ marginBottom: 20, padding: '12px 14px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{pollingError || 'The scan failed.'}</div>}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {ENGINES.map((eng) => {

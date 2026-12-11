@@ -31,7 +31,7 @@ from saas_platform.backend.api.routes import (
     limiter,
     report_public_key,
 )
-from saas_platform.backend.api.schemas import AutoFixApplyRequest, LoginRequest, ReportGenerateRequest, SignupRequest, VerifyRequest, WhatIfRequest
+from saas_platform.backend.api.schemas import AutoFixApplyRequest, ChatRequest, LoginRequest, ReportGenerateRequest, SignupRequest, VerifyRequest, WhatIfRequest
 from saas_platform.backend.api.status import public_status
 from saas_platform.backend.auth.jwt_auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token, decode_token, get_current_user, get_password_hash, verify_password
 from saas_platform.backend.db import database
@@ -176,7 +176,12 @@ def health():
 
 @router.post("/validate")
 @limiter.limit("10/minute")
-async def validate(request: Request, file: Optional[UploadFile] = File(None), name: Optional[str] = Form(None), evidence_source: Optional[str] = Form(None), user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+async def validate(request: Request, file: Optional[UploadFile] = File(None), name: Optional[str] = Form(None), demo: Optional[str] = Form(None), evidence_source: Optional[str] = Form(None), user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    if demo:
+        scenario = Path(demo).stem.lower()
+        if scenario not in {"bank", "hospital", "government"}:
+            raise _error("UNKNOWN_DEMO", "Unknown demo scenario")
+        return _queue_path(db, user, name or f"{scenario}.json", str(DEMO_DIR / f"{scenario}.json"), False)
     if file is None or not file.filename:
         raise _error("INVALID_UPLOAD", "Upload a .json, .yaml, .yml, or .tf file")
     extension = Path(file.filename).suffix.lower()
@@ -244,6 +249,17 @@ async def scan_patches(scan_id: str, user: User = Depends(_current_user), db: Or
 @router.get("/scans/{scan_id}/opinion")
 async def scan_opinion(scan_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
     return _opinion_for(db, user, scan_id)
+
+
+@router.post("/chat")
+async def chat(data: ChatRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    context: dict = {}
+    if data.session_id:
+        context = _session_payload(db, user, data.session_id)
+        context["top_violations"] = ", ".join(finding.get("rule_id", "") for finding in context["violations"][:3]) or "no findings"
+        context["crit_count"] = sum(1 for finding in context.get("violations", []) if finding.get("severity") == "CRITICAL")
+        context.update(context.get("scores", {}))
+    return AIAdvisor().answer(data.question, context)
 
 
 @router.post("/whatif")
