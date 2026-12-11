@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import ipaddress
 import json
 import logging
 import os
@@ -58,13 +59,32 @@ from saas_platform.backend.auth.jwt_auth import (
 from saas_platform.backend.db.database import get_db
 from saas_platform.backend.db.models import Report, User
 from saas_platform.backend.db.repository import Repository
+from saas_platform.backend.security.input_guard import safe_upload_name, sensitive_markers, structural_issue
 
 
 logger = logging.getLogger("quantum_ares.api")
-limiter = Limiter(key_func=get_remote_address)
+
+
+def client_ip(request: Request) -> str:
+    """Use forwarded client IPs only when the deployment trusts its proxy."""
+
+    forwarded = request.headers.get("x-forwarded-for", "")
+    peer = request.client.host if request.client else ""
+    trusted = [item.strip() for item in os.getenv("TRUSTED_PROXY_IPS", "127.0.0.1,::1").split(",") if item.strip()]
+    try:
+        peer_is_trusted = peer in trusted or any(ipaddress.ip_address(peer) in ipaddress.ip_network(item, strict=False) for item in trusted)
+    except ValueError:
+        peer_is_trusted = False
+    if os.getenv("TRUST_PROXY_HEADERS", "false").lower() in {"1", "true", "yes"} and peer_is_trusted and forwarded:
+        return forwarded.split(",", 1)[0].strip()
+    return get_remote_address(request)
+
+
+limiter = Limiter(key_func=client_ip)
 router = APIRouter()
-MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
 MAX_NODES = int(os.getenv("MAX_GRAPH_NODES", "1000"))
+MAX_EDGES = int(os.getenv("MAX_GRAPH_EDGES", "5000"))
 ALLOWED_EXTENSIONS = {".json", ".yaml", ".yml", ".tf"}
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEMO_DIR = REPO_ROOT / "docs" / "examples"
@@ -118,6 +138,8 @@ def _run_file(path: str) -> tuple[dict, dict]:
 def _persist_result(db: OrmSession, user: User, name: str, graph_json: dict, pipeline_result: dict):
     if len(graph_json.get("nodes", [])) > MAX_NODES:
         raise HTTPException(status_code=422, detail=f"Graph exceeds the {MAX_NODES}-node limit")
+    if len(graph_json.get("edges", [])) > MAX_EDGES:
+        raise HTTPException(status_code=422, detail=f"Graph exceeds the {MAX_EDGES}-edge limit")
     repo = Repository(db)
     graph = repo.create_graph(str(user.org_id), graph_json, name, len(graph_json["nodes"]), len(graph_json["edges"]))
     session = repo.create_validation_session(str(user.org_id), str(graph.graph_id), name, _safe_json(pipeline_result["scores"]), _safe_json(pipeline_result["confidence"]), _engine_rows(pipeline_result), str(user.user_id), 0)
@@ -180,13 +202,25 @@ def _get_signing_key():
     global _signing_key
     if _signing_key is not None:
         return _signing_key, False
-    configured = os.getenv("REPORT_PRIVATE_KEY_PEM")
+    production = os.getenv("ENV", "development").lower() == "production"
+    configured = os.getenv("REPORT_SIGNING_KEY")
+    if production and not configured:
+        raise RuntimeError("REPORT_SIGNING_KEY is required when ENV=production")
+    if not configured:
+        configured = os.getenv("REPORT_PRIVATE_KEY_PEM")
     if configured:
         _signing_key = serialization.load_pem_private_key(configured.replace("\\n", "\n").encode(), password=None)
         return _signing_key, False
     logger.warning("REPORT_PRIVATE_KEY_PEM is unset; using an ephemeral RSA-2048 key for this process")
     _signing_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     return _signing_key, True
+
+
+def report_public_key() -> dict:
+    key, ephemeral = _get_signing_key()
+    public_key = key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()
+    key_id = hashlib.sha256(public_key.encode()).hexdigest()[:16]
+    return {"key_id": key_id, "public_key": public_key, "ephemeral": ephemeral}
 
 
 def _signed_report(payload: dict) -> tuple[str, str, str, bool]:
@@ -287,13 +321,17 @@ async def validate_infra(request: Request, file: Optional[UploadFile] = File(Non
         raise HTTPException(status_code=422, detail="Unsupported file extension")
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="Uploaded file exceeds the 2 MB limit")
+        raise HTTPException(status_code=413, detail=f"Uploaded file exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit")
+    if sensitive_markers(content):
+        raise HTTPException(status_code=422, detail="Upload contains credential-like material; remove secrets before scanning")
+    if structural_issue(content):
+        raise HTTPException(status_code=422, detail="Upload exceeds the bounded parser line limit")
     temp_name = None
     try:
         with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as temp:
             temp.write(content)
             temp_name = temp.name
-        return await _validate_path(Path(temp_name), file.filename, user, db)
+        return await _validate_path(Path(temp_name), safe_upload_name(file.filename), user, db)
     finally:
         if temp_name:
             try:

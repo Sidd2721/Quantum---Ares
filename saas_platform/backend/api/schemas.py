@@ -40,6 +40,7 @@ class HealthResponse(BaseModel):
     version: str = "7.45"
     ml_enabled: bool = False
     db: str = "ok"
+    fts: str = "disabled"
 
 
 # ---------------------------------------------------------------------------

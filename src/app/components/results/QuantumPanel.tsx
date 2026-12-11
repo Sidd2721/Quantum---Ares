@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Legend } from 'recharts';
 import { useGraphContext } from '../../hooks/useGraphContext';
 
@@ -23,9 +24,10 @@ function getPriorityColor(p: string) {
 
 export function QuantumPanel() {
   const { scores, qviDetails } = useGraphContext();
+  const [hndlYears, setHndlYears] = useState(5);
 
   const baseRisk = scores.quantumVuln;
-  const chartData = [
+  const chartData = useMemo(() => [
     { year: '2024', current: Math.max(5, baseRisk - 60), migration: 8 },
     { year: '2025', current: Math.max(10, baseRisk - 50), migration: 8 },
     { year: '2026', current: Math.max(15, baseRisk - 40), migration: 7 },
@@ -38,7 +40,7 @@ export function QuantumPanel() {
     { year: '2033', current: Math.min(100, baseRisk + 35), migration: 4 },
     { year: '2034', current: Math.min(100, baseRisk + 40), migration: 4 },
     { year: '2035', current: 100, migration: 3 },
-  ];
+  ], [baseRisk]);
 
   return (
     <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
@@ -49,6 +51,19 @@ export function QuantumPanel() {
         <p style={{ color: C.textSub, fontSize: 13 }}>
           Cryptographic risk exposure as quantum computing approaches practical capability by 2029.
         </p>
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', padding: 14, background: C.card, border: `1px solid ${C.border}`, borderRadius: 10 }}>
+          <label htmlFor="hndl-years" style={{ color: C.navy, fontWeight: 700, fontSize: 13 }}>How many years must data stay confidential?</label>
+          <input id="hndl-years" type="number" min={0} max={30} value={hndlYears} onChange={(event) => setHndlYears(Math.max(0, Math.min(30, Number(event.target.value) || 0)))} style={{ width: 76, padding: 8 }} />
+          <span style={{ color: hndlYears >= 5 ? '#b91c1c' : '#15803d', fontWeight: 700 }}>{hndlYears >= 5 ? 'HNDL exposure is actionable now.' : 'Short retention window; still inventory keys.'}</span>
+        </div>
+      </div>
+
+      <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, padding: 20, marginBottom: 28 }}>
+        <h3 style={{ margin: '0 0 8px', color: C.navy }}>Migration plan</h3>
+        <p style={{ color: C.textSub, fontSize: 13, marginTop: 0 }}>Prioritize algorithms with a confidentiality horizon longer than {hndlYears} years. This is a planning aid, not a cryptographic certification.</p>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Phase', 'Action', 'Owner signal'].map((heading) => <th key={heading} style={{ textAlign: 'left', padding: 10, borderBottom: `1px solid ${C.border}`, color: C.textSub, fontSize: 12 }}>{heading}</th>)}</tr></thead><tbody>
+          {['Inventory RSA/ECDH and long-lived ciphertext', 'Pilot ML-KEM for key establishment', 'Pilot ML-DSA for signatures', 'Rotate and verify signed reports'].map((action, index) => <tr key={action}><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: C.navy, fontWeight: 700 }}>Q{index + 1}</td><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: C.textSub }}>{action}</td><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: index < 2 && hndlYears >= 5 ? '#b91c1c' : '#15803d' }}>{index < 2 && hndlYears >= 5 ? 'Start now' : 'Track'}</td></tr>)}
+        </tbody></table>
       </div>
 
       <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, padding: '24px', marginBottom: 28, boxShadow: '0 2px 8px rgba(10,22,40,0.05)', height: 350 }}>

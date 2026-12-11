@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Search, Eye, Download, ArrowLeft } from 'lucide-react';
+import { Search, Eye, FileText, ArrowLeft, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { useSessions } from '../../hooks/useSessions';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { ValidationResults } from '../results/ValidationResults';
@@ -24,10 +25,11 @@ function getScoreColor(score: number) {
 const SEVERITY_FILTER_OPTIONS = ['All Severities', 'Critical', 'High', 'Medium', 'Low'];
 
 export function HistoryTab() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [severity, setSeverity] = useState('All Severities');
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
-  const { sessions, isLoading } = useSessions();
+  const { sessions, isLoading, error, fetchSessions } = useSessions();
   const { loadSession } = useGraphContext();
 
   const filtered = sessions.filter((s: any) =>
@@ -37,6 +39,12 @@ export function HistoryTab() {
   const handleViewResults = async (sessionId: string) => {
     await loadSession(sessionId);
     setSelectedSessionId(sessionId);
+  };
+
+  const handleDelete = async (sessionId: string) => {
+    if (!window.confirm('Delete this scan and its derived report evidence? This cannot be undone.')) return;
+    try { await (await import('../../../services/scan.service')).scanService.delete(sessionId); await fetchSessions(search); }
+    catch { /* the hook's next refresh keeps the row visible if deletion fails */ }
   };
 
   if (selectedSessionId) {
@@ -126,7 +134,9 @@ export function HistoryTab() {
       {/* Table */}
       <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 2px 8px rgba(10,22,40,0.05)' }}>
         <div style={{ overflowX: 'auto' }}>
-          {isLoading ? (
+          {error ? (
+            <div role="alert" style={{ padding: 40, textAlign: 'center', color: '#b91c1c' }}>{error}</div>
+          ) : isLoading ? (
             <div style={{ padding: 40, textAlign: 'center', color: C.textMuted }}>Loading historical sessions...</div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -173,7 +183,8 @@ export function HistoryTab() {
                     <td style={{ padding: '13px 20px' }}>
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button className="qa-action-btn" onClick={() => handleViewResults(s.id)}><Eye size={11} />View Results</button>
-                        <button className="qa-action-btn" onClick={() => window.open(`${import.meta.env.VITE_API_URL}/api/reports/${s.report_id}/download`, '_blank')}><Download size={11} />PDF</button>
+                        <button className="qa-action-btn" onClick={() => navigate('/dashboard/reports')}><FileText size={11} />Reports</button>
+                        <button className="qa-action-btn" aria-label={`Delete ${s.name}`} onClick={() => void handleDelete(s.id)}><Trash2 size={11} />Delete</button>
                       </div>
                     </td>
                   </tr>
