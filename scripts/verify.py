@@ -315,7 +315,19 @@ def check_v19() -> Check:
 
 
 def check_v20() -> Check:
-    required = ["README.md", "docs/DEPLOY.md", "docs/SECURITY.md", "docs/SCORING.md", "docs/API_CONTRACT.md", "docs/CLAIMS.md", "docs/AUDIT.md", "docs/PROGRESS.md"]
+    required = [
+        "README.md",
+        "docs/DEPLOY.md",
+        "docs/SECURITY.md",
+        "docs/SCORING.md",
+        "docs/API_CONTRACT.md",
+        "docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md",
+        "docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md",
+        "docs/PROJECT_STATUS_AND_COMPARISON.md",
+        "docs/CLAIMS.md",
+        "docs/AUDIT.md",
+        "docs/PROGRESS.md",
+    ]
     missing = [path for path in required if not (ROOT / path).is_file() or (ROOT / path).stat().st_size == 0]
     if missing:
         return pending("V20", "test required documentation", f"phase-6 documents pending: {missing}")
