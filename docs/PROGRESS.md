@@ -278,3 +278,15 @@ can be made. The Vercel frontend URL is now recorded above.
   audit runner. The targeted hardening suite passes **7 tests, 2 warnings**.
 - G7 V34–V42 are the recorded controls; optional Bandit, pip-audit, Semgrep,
   Trivy, and npm audit remain PENDING until installed in the release runner.
+
+## G8 — independent UX, accessibility, resilience, and truthfulness — 2026-12-11
+
+- Added `scripts/a11y_check.py` and removed the last `dangerouslySetInnerHTML`
+  use from the UI helper in favor of React-escaped style text.
+- Added a separate public browser journey for landing CTA, Judge Mode entry,
+  glossary, methodology, report verification, 404 behavior, and zero console
+  errors. Local result: **1 passed in 7.1s**.
+- Added [`G8_UX_EVIDENCE.md`](G8_UX_EVIDENCE.md), which records local PASS
+  evidence and keeps axe/Lighthouse, Firefox/WebKit, and live restart/provider
+  checks explicitly PENDING until those environments are available.
+- G8 V43–V47 are the recorded gates; local source accessibility checks PASS.

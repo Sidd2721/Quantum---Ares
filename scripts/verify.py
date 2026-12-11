@@ -480,6 +480,41 @@ def check_v42() -> Check:
     return Check("V42", "PASS" if script.exists() else "PENDING", "python scripts/security_audit.py", "optional security tool runner present" if script.exists() else "script missing")
 
 
+def check_v43() -> Check:
+    if os.getenv("RUN_E2E", "false").lower() not in {"1", "true", "yes"}:
+        return pending("V43", "RUN_E2E=true npx playwright test tests/e2e/g8-ux.spec.ts", "requires a running frontend and browser")
+    code, output = run(["npx", "playwright", "test", "tests/e2e/g8-ux.spec.ts", "--reporter=line"], timeout=180)
+    return Check("V43", "PASS" if code == 0 else "FAIL", "RUN_E2E=true npx playwright test tests/e2e/g8-ux.spec.ts", output)
+
+
+def check_v44() -> Check:
+    script = ROOT / "scripts" / "a11y_check.py"
+    if not script.exists():
+        return pending("V44", "python scripts/a11y_check.py", "accessibility source gate is missing")
+    code, output = run([sys.executable, str(script)], timeout=30)
+    return Check("V44", "PASS" if code == 0 else "FAIL", "python scripts/a11y_check.py", output)
+
+
+def check_v45() -> Check:
+    return source_contract("V45", "inspect frontend timeout, abort, offline, and retry controls", {"network": ["AbortController", "REQUEST_TIMEOUT_MS", "qa-auth-expired"], "polling": ["MAX_ATTEMPTS", "Start a new scan", "elapsedMs"]})
+
+
+def check_v46() -> Check:
+    readme = ROOT / "README.md"
+    security = ROOT / "docs" / "SECURITY.md"
+    if not readme.exists() or not security.exists():
+        return pending("V46", "inspect README/security truthfulness", "truthfulness docs are missing")
+    text = readme.read_text(encoding="utf-8").lower() + security.read_text(encoding="utf-8").lower()
+    required = ["not_anchored", "roadmap", "live render/neon evidence is pending"]
+    missing = [item for item in required if item not in text]
+    return Check("V46", "PASS" if not missing else "FAIL", "inspect README/security truthfulness", f"missing={missing}")
+
+
+def check_v47() -> Check:
+    evidence = ROOT / "docs" / "G8_UX_EVIDENCE.md"
+    return Check("V47", "PASS" if evidence.exists() else "PENDING", "inspect docs/G8_UX_EVIDENCE.md", "G8 local evidence and provider-dependent pending matrix recorded" if evidence.exists() else "G8 evidence missing")
+
+
 def source_contract(check_id: str, command: str, requirements: dict[str, list[str]]) -> Check:
     text = source_text()
     missing = {label: needles for label, needles in requirements.items() if not all(needle in text for needle in needles)}
@@ -603,7 +638,7 @@ def checks() -> list[Check]:
     result.extend(check_frontend_reliability())
     result.append(check_v28())
     result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
-    result.extend([check_v33(), check_v34(), check_v35(), check_v36(), check_v37(), check_v38(), check_v39(), check_v40(), check_v41(), check_v42()])
+    result.extend([check_v33(), check_v34(), check_v35(), check_v36(), check_v37(), check_v38(), check_v39(), check_v40(), check_v41(), check_v42(), check_v43(), check_v44(), check_v45(), check_v46(), check_v47()])
     result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58(), check_v59(), check_v60()])
     return result
 
