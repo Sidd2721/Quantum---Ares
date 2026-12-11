@@ -1,37 +1,71 @@
-# Security model
+# Security model and limitations
 
-## Threats addressed
+This document describes the security boundary of the current checkpoint. It
+is not a claim that every production control is complete; live provider checks
+and the adversarial hardening addendum remain tracked in `docs/PROGRESS.md`.
 
-- **Malicious uploads:** extension allowlist, 2 MB body cap, node cap, parser
-  errors mapped to 422, and temporary files removed in a `finally` block.
-- **Unsafe rule execution:** Zero-Trust checks use a whitelisted AST evaluator;
-  imports, private attributes, arbitrary calls, and dunder traversal are rejected.
-- **Authentication:** Argon2 password hashes, signed access/refresh JWTs,
-  refresh-token type checking, expiration validation, and user existence checks.
-- **Tenancy:** every session, graph, engine-result, and report read filters on
-  the authenticated organization id in the repository layer.
-- **Abuse and browser exposure:** login/validation rate limits, strict CORS from
-  `CORS_ORIGINS`, and security response headers.
-- **Report integrity:** canonical JSON is SHA-256 hashed and signed with
-  RSA-2048. Verification recomputes the digest and validates the signature.
+## Threat model
 
-## Key handling
+| Threat | Current control | Residual risk |
+|---|---|---|
+| Malicious or oversized upload | Extension allowlist, 10 MiB client/server cap, temporary-file cleanup, parser errors mapped to safe responses | Parser depth, alias, and wall-clock corpus hardening is a G7 gate |
+| Unsafe rule execution | Zero-Trust expressions use a whitelisted AST evaluator; imports, calls, dunders, and private traversal are rejected | The parser/engine process shares the service boundary; isolate it further for hostile multi-tenant workloads |
+| Credential theft | Argon2 password hashes, signed access/refresh JWTs, expiry/type checks, refresh-token separation, and rate-limited login | Access tokens are held in browser storage for this SPA, which carries an XSS trade-off; HttpOnly-cookie migration is a future option |
+| Cross-tenant disclosure | Repository reads require the authenticated organization; missing foreign resources return 404 | Full generated authorization-matrix evidence is a G7 gate |
+| Abuse and browser exposure | Explicit CORS origins, login/validation rate limits, security headers, no-store on authenticated/PDF paths | Trusted proxy IP configuration and broader DoS controls are G7 work |
+| Report tampering | Canonical JSON receives SHA-256 and RSA-2048 signing; public-key endpoint and verification endpoint expose the result | Production requires durable `REPORT_SIGNING_KEY`; key-ring rotation is a G9 gate |
+| Secret leakage in source | `.gitignore`, gitleaks scans, no committed user tokens, production secrets supplied by the platform | Uploaded IaC secret detection/redaction is a G7 gate |
 
-Production should set `REPORT_PRIVATE_KEY_PEM` through a secret manager or
-Render secret. When it is absent, the process creates an ephemeral RSA-2048
-key, logs a warning, and labels the report signer `ephemeral-rsa-2048`; those
-signatures are not durable across restarts.
+## Upload and data handling
 
-`SECRET_KEY` is mandatory when `ENV=production`. No repository fallback secret
-is used.
+Only `.json`, `.yaml`, `.yml`, and `.tf` uploads are accepted. The limit is
+`MAX_UPLOAD_BYTES=10485760` (10 MiB). The backend writes the request to a
+temporary file for parsing and removes that file after the background job. The
+raw uploaded content is not stored as a report artifact or logged by the
+current pipeline. Scan metadata and derived results remain in the database
+until the retention/deletion controls are completed in G7.
 
-## Known limitations
+Do not upload credentials as test data. The G7 corpus must prove detection and
+redaction of embedded AWS keys, private keys, passwords, and tokens before
+that behavior can be represented as complete.
 
-- `create_all` is used at this checkpoint; an Alembic migration plan is still
-  required for schema evolution.
-- Blockchain anchoring remains explicitly `not_anchored` unless a future
-  configured integration is added.
-- Tier-2 ML is optional and disabled by default to keep deployment small and
-  deterministic.
-- The frontend retains a decorative 3D hero and graph view; persisted API
-  responses remain the source of truth for security results.
+## Authentication and tenancy
+
+`/api/v1` is the canonical API. Login and registration return a bearer access
+token plus a refresh token; protected routes require the access token. The
+frontend stores the access token under `qa_token`, clears it on logout or
+expiry, and performs at most one refresh attempt per request. This is a known
+browser-storage trade-off: a successful XSS can read the token. CSP,
+dependency review, and the G8 browser checks reduce exposure but do not change
+that trade-off.
+
+The client cannot assign its own `org_id`, role, or administrator flag through
+the public signup/login payloads. Every tenant-owned session and report read
+is filtered by organization id. A foreign resource is intentionally reported
+as 404 rather than 403 to avoid an existence leak.
+
+## Signing keys and report truth
+
+`ENV=production` fails fast unless `REPORT_SIGNING_KEY` is present. Development
+may use an ephemeral RSA key with a visible warning; such reports are not
+expected to verify after a process restart. `REPORT_PRIVATE_KEY_PEM` is a
+legacy development fallback and cannot bypass the production requirement.
+Every report currently carries `anchor_status=not_anchored`; blockchain
+anchoring is not implemented.
+
+Store `SECRET_KEY`, `DATABASE_URL`, and `REPORT_SIGNING_KEY` only in the
+platform secret manager. Never print them in shell transcripts, CI output,
+issues, logs, or this repository. If a token is pasted into a chat or terminal
+history, revoke it immediately and issue a new credential.
+
+## Operational limitations
+
+- Current startup schema handling uses guarded SQL/create-all compatibility;
+  a complete migration framework and rollback-tested migration chain are not
+  claimed.
+- Tier-2 ML is optional and disabled by default; Tier-1 advisory output is
+  deterministic and grounded in persisted scan results.
+- Live Render/Neon evidence is pending until provider URLs and account actions
+  are available.
+- Blockchain anchoring, Neo4j, TimescaleDB, SLSA/Sigstore provenance, and
+  air-gap bundles are roadmap items.

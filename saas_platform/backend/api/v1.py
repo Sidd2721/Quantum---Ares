@@ -28,6 +28,7 @@ from saas_platform.backend.api.routes import (
     _signed_report,
     _user_info,
     _verify_values,
+    _what_if_result,
     limiter,
     report_public_key,
 )
@@ -264,8 +265,6 @@ async def chat(data: ChatRequest, user: User = Depends(_current_user), db: OrmSe
 
 @router.post("/whatif")
 async def whatif(data: WhatIfRequest, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
-    from saas_platform.backend.api.routes import _what_if_result
-
     return _what_if_result(db, user, data)
 
 

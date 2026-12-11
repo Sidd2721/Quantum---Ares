@@ -193,3 +193,25 @@ can be made. The Vercel frontend URL is now recorded above.
   **1,977 ms**, no timeout, and no browser failure. The 10-second responsiveness
   guard passed. This is browser evidence for batching/responsiveness, not a
   claim that 1,000 nodes render within 500 ms.
+
+## G6 — docs, honesty, and two-pass sign-off — 2026-12-11
+
+- Rewrote `README.md` around the real product flow, architecture, v1 API,
+  local run, deployment, rollback, and Implemented-versus-Roadmap claims.
+- Added `docs/ENV.md`, `docs/MIGRATION_api_to_v1.md`, `docs/DECK_EDITS.md`,
+  `docs/RELEASE_NOTES.md`, `CHANGELOG.md`, and the expanded threat model in
+  `docs/SECURITY.md`.
+- Added the QA checklist and hostile-review record. The review explicitly keeps
+  G7/G8/G9 P1 items open rather than claiming final release readiness.
+- Extended `scripts/verify.py` with V29 live evidence, V30 claims consistency,
+  V31 fresh-clone evidence, and V32 hostile-review evidence. Missing account or
+  independent-run inputs are reported as PENDING with exact commands.
+- The previous matrix found and sanitized a generated JWT in historical G4
+  evidence; the rewritten history now passes gitleaks with no leaks.
+- Independent fresh-clone evidence is recorded in
+  [`FRESH_CLONE_EVIDENCE.md`](FRESH_CLONE_EVIDENCE.md): 38 tests, typecheck,
+  build, verifier, and the development-only seeded browser flow passed. The
+  run found and fixed the missing v1 `/autofix` helper import, with a regression
+  assertion in `tests/test_api_v1.py`.
+- G6 commit is complete; G11–G13 must run before G7. Live/provider evidence
+  remains PENDING and is not represented as a release pass.

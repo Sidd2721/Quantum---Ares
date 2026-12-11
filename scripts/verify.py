@@ -319,6 +319,7 @@ def check_v20() -> Check:
     required = [
         "README.md",
         "docs/DEPLOY.md",
+        "docs/ENV.md",
         "docs/SECURITY.md",
         "docs/SCORING.md",
         "docs/API_CONTRACT.md",
@@ -329,6 +330,9 @@ def check_v20() -> Check:
         "docs/CLAIMS.md",
         "docs/AUDIT.md",
         "docs/PROGRESS.md",
+        "docs/MIGRATION_api_to_v1.md",
+        "docs/DECK_EDITS.md",
+        "CHANGELOG.md",
     ]
     missing = [path for path in required if not (ROOT / path).is_file() or (ROOT / path).stat().st_size == 0]
     if missing:
@@ -369,6 +373,60 @@ def check_v28() -> Check:
     return Check("V28", "PASS" if code == 0 else "FAIL", "RUN_GRAPH_SCALE=true npx playwright test tests/e2e/graph-scale.spec.ts", output)
 
 
+def check_v29() -> Check:
+    evidence = ROOT / "docs" / "evidence" / "V29_LIVE.md"
+    if not evidence.exists():
+        return pending(
+            "V29",
+            "RENDER_URL=<url> VERCEL_URL=<url> RUN_LIVE=true python scripts/verify.py",
+            "live Render URL, Vercel URL, Neon confirmation, and provider actions are required; see docs/DEPLOY.md",
+        )
+    text = evidence.read_text(encoding="utf-8")
+    if "LIVE_V29_STATUS=PASS" not in text:
+        return pending("V29", "inspect docs/evidence/V29_LIVE.md", "live evidence exists but is not marked PASS")
+    return Check("V29", "PASS", "live V29 evidence recorded in docs/evidence/V29_LIVE.md", "LIVE_V29_STATUS=PASS")
+
+
+def check_v30() -> Check:
+    readme = ROOT / "README.md"
+    claims = ROOT / "docs" / "CLAIMS.md"
+    command = "python scripts/measure_claims.py (V19) && compare README.md with docs/CLAIMS.md"
+    if not readme.exists() or not claims.exists():
+        return pending("V30", command, "claims or README file is missing")
+    readme_text = readme.read_text(encoding="utf-8").lower()
+    claims_text = claims.read_text(encoding="utf-8").lower()
+    required = {
+        "20 rules": "20 rules" in readme_text and "zero-trust rules" in claims_text and "| 20 |" in claims_text,
+        "10 templates": "10 templates" in readme_text and "tier-1 advisory templates" in claims_text and "| 10 |" in claims_text,
+        "roadmap": "roadmap" in readme_text and "roadmap" in claims_text,
+    }
+    missing = [item for item, present in required.items() if not present]
+    stale = [item for item in ("2 mb upload", "report_private_key_pem") if item in readme_text]
+    if missing or stale:
+        return Check("V30", "FAIL", command, json.dumps({"missing": missing, "stale": stale}))
+    return Check("V30", "PASS", command, "V19 regenerated CLAIMS.md; README measured claims match and stale production claims are absent")
+
+
+def check_v31() -> Check:
+    evidence = ROOT / "docs" / "FRESH_CLONE_EVIDENCE.md"
+    if not evidence.exists():
+        return pending("V31", "fresh clone from remote; follow README; run verify and Playwright", "independent fresh-clone evidence has not been recorded")
+    text = evidence.read_text(encoding="utf-8")
+    if "FRESH_CLONE_STATUS=PASS" not in text:
+        return pending("V31", "inspect docs/FRESH_CLONE_EVIDENCE.md", "fresh-clone evidence exists but is not marked PASS")
+    return Check("V31", "PASS", "fresh-clone evidence recorded in docs/FRESH_CLONE_EVIDENCE.md", "FRESH_CLONE_STATUS=PASS")
+
+
+def check_v32() -> Check:
+    evidence = ROOT / "docs" / "HOSTILE_REVIEW.md"
+    if not evidence.exists():
+        return pending("V32", "hostile review of git diff baseline-v0..HEAD", "independent hostile-review findings have not been recorded")
+    text = evidence.read_text(encoding="utf-8")
+    if "HOSTILE_REVIEW_STATUS=PASS" not in text:
+        return pending("V32", "inspect docs/HOSTILE_REVIEW.md", "hostile-review evidence exists but is not marked PASS")
+    return Check("V32", "PASS", "hostile-review evidence recorded in docs/HOSTILE_REVIEW.md", "HOSTILE_REVIEW_STATUS=PASS")
+
+
 def check_v33() -> Check:
     return pytest_gate("V33", "tests/test_prod_hardening.py", "production signing, reaper, proxy, and idempotent-schema gates", timeout=180)
 
@@ -379,6 +437,7 @@ def checks() -> list[Check]:
     result.extend([check_v14(), check_v15(), check_v20(), check_v21(), check_v22(), check_v23()])
     result.extend(check_frontend_reliability())
     result.append(check_v28())
+    result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
     result.append(check_v33())
     return result
 
