@@ -4,7 +4,7 @@ python-jose[cryptography]==3.3.0
 passlib[argon2]==1.7.4
 argon2-cffi==25.1.0
 python-multipart==0.0.20
-pydantic==2.10.6
+pydantic==2.14.4
 sqlalchemy==2.1.10
 psycopg2-binary==2.9.10
 numpy==2.4.6
