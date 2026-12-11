@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { TrendingUp, AlertTriangle, AlertOctagon, Clock, Eye, Download } from 'lucide-react';
+import { TrendingUp, AlertTriangle, AlertOctagon, Clock, Eye, FileText } from 'lucide-react';
 import { useSessions } from '../../hooks/useSessions';
 import { useGraphContext } from '../../hooks/useGraphContext';
 
@@ -24,7 +24,7 @@ function getScoreColor(score: number) {
 export function OverviewTab() {
   const [visible, setVisible] = useState(false);
   const navigate = useNavigate();
-  const { sessions, isLoading } = useSessions();
+  const { sessions, isLoading, error } = useSessions();
   const { loadSession } = useGraphContext();
 
   useEffect(() => {
@@ -115,7 +115,9 @@ export function OverviewTab() {
           <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: C.navy, fontSize: 16 }}>Recent Sessions</div>
         </div>
         <div style={{ overflowX: 'auto' }}>
-          {isLoading ? (
+          {error ? (
+            <div role="alert" style={{ padding: 40, textAlign: 'center', color: '#b91c1c' }}>{error}</div>
+          ) : isLoading ? (
             <div style={{ padding: 40, textAlign: 'center', color: C.textMuted }}>Loading sessions...</div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -158,7 +160,7 @@ export function OverviewTab() {
                     <td style={{ padding: '14px 24px' }}>
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button className="qa-action-btn" onClick={() => handleViewSession(s.id)}><Eye size={12} />View</button>
-                        <button className="qa-action-btn" onClick={() => window.open(`${import.meta.env.VITE_API_URL}/api/reports/${s.report_id}/download`, '_blank')}><Download size={12} />PDF</button>
+                        <button className="qa-action-btn" onClick={() => navigate('/dashboard/reports')}><FileText size={12} />Reports</button>
                       </div>
                     </td>
                   </tr>
