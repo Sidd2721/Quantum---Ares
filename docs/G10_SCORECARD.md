@@ -13,7 +13,8 @@ local live-style run.
 | UX/accessibility/truthfulness | V43–V47 | PASS |
 | Supply chain and operations | V48–V50 | PASS |
 | Product journey, explainability, exports, trust surfaces | V51–V60 | PASS |
+| Guest demo access and browser coverage | V62 | PASS |
 
-Current local disposition: **59 PASS, 2 PENDING** (V01 gitleaks availability
+Current local disposition: **60 PASS, 2 PENDING** (V01 gitleaks availability
 and V29 provider evidence). The candidate is suitable for a review branch and
 draft pull request; it is not yet honestly labeled production-deployed.
