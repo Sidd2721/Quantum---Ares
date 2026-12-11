@@ -520,6 +520,33 @@ def check_v58() -> Check:
     return Check("V58", "PASS", "CI integration, public report verification, and scan deletion contract", "required G12 integration surfaces are present")
 
 
+def check_v59() -> Check:
+    result = source_contract(
+        "V59",
+        "inspect reduced-motion, focus-visible, skeleton, metadata, 404, and trust routes",
+        {
+            "routes": ["/methodology", "/security", "/limitations", "NotFoundPage"],
+        },
+    )
+    styles = (ROOT / "src" / "styles" / "index.css").read_text(encoding="utf-8") if (ROOT / "src" / "styles" / "index.css").exists() else ""
+    if result.status == "PASS" and any(item not in styles for item in ["prefers-reduced-motion", "qa-skeleton", "focus-visible"]):
+        return Check("V59", "FAIL", "inspect src/styles/index.css accessibility polish", "reduced-motion, skeleton, or focus-visible styling missing")
+    if result.status == "PASS":
+        metadata = (ROOT / "index.html").read_text(encoding="utf-8") if (ROOT / "index.html").exists() else ""
+        missing = [item for item in ["og:title", "twitter:card"] if item not in metadata]
+        if missing:
+            return Check("V59", "FAIL", "inspect index.html metadata", json.dumps({"missing": missing}))
+    return result
+
+
+def check_v60() -> Check:
+    required = [ROOT / "CONTRIBUTING.md", ROOT / ".github" / "ISSUE_TEMPLATE" / "bug_report.md", ROOT / "docs" / "METHODOLOGY.md", ROOT / "public" / "manifest.webmanifest", ROOT / "public" / "robots.txt", ROOT / "public" / "sitemap.xml"]
+    missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file() or path.stat().st_size == 0]
+    if missing:
+        return Check("V60", "FAIL", "repository first-impression and public metadata files", json.dumps({"missing": missing}))
+    return Check("V60", "PASS", "repository first-impression and public metadata files", "contributing, issue templates, trust docs, manifest, robots, and sitemap exist")
+
+
 def checks() -> list[Check]:
     result = [check_v01(), check_v02(), check_v03(), check_v04(), check_v05(), check_v06(), check_v07(), check_v08(), check_v09(), check_v10(), check_v11(), check_v12(), check_v13()]
     result.extend([check_v16(), check_v17(), check_v18(), check_v19()])
@@ -528,7 +555,7 @@ def checks() -> list[Check]:
     result.append(check_v28())
     result.extend([check_v29(), check_v30(), check_v31(), check_v32()])
     result.append(check_v33())
-    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58()])
+    result.extend([check_v51(), check_v52(), check_v53(), check_v54(), check_v55(), check_v56(), check_v57(), check_v58(), check_v59(), check_v60()])
     return result
 
 

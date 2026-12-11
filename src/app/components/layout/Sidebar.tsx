@@ -108,7 +108,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
           </div>
         </div>
         <span style={{ background: C.blueLight, color: C.blue, fontSize: 11, padding: '2px 8px', borderRadius: 10, fontWeight: 600 }}>
-          v7.45
+          v1.0 checkpoint
         </span>
       </div>
 

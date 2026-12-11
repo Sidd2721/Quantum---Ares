@@ -64,7 +64,7 @@ export function ValidationResults({ sessionName: propName, initialTab = 'graph3d
   const totalScore = securityIndex(scores);
   const band = scoreBand(totalScore);
 
-  if (graphLoading) return <div role="status" style={{ padding: 32, color: C.textSub }}>Loading scan results…</div>;
+  if (graphLoading) return <div role="status" style={{ padding: 32, color: C.textSub }}><div className="qa-skeleton" style={{ height: 72, marginBottom: 16 }} /><div className="qa-skeleton" style={{ height: 300, marginBottom: 12 }} />Loading scan results…</div>;
   if (graphError) return <div role="alert" style={{ padding: 32, color: '#b91c1c' }}>Unable to load this scan: {graphError}</div>;
   if (!sessionId) return <div role="status" style={{ padding: 32, color: C.textSub }}>Choose a completed scan to view its graph, score, findings, opinion, and remediation options.</div>;
 

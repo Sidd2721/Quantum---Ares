@@ -89,7 +89,7 @@ returns 404 so it does not disclose resource existence.
 | Validate | `POST /api/v1/validate` or public `POST /demo/{scenario}` |
 | Scan lifecycle | `GET /scans`, `/scans/{id}`, `/scans/{id}/status` |
 | Findings/remediation | `/scans/{id}/patches`, `/scans/{id}/opinion`, `/whatif`, `/autofix` |
-| Reports | `/reports`, `/reports/{id}/download`, `/reports/verify`, `/reports/public-key` |
+| Reports | `/reports`, `/reports/{id}/download`, `/reports/verify`, `/reports/public-verify/{id}`, `/reports/public-key` |
 
 The generated contract is [`openapi.json`](openapi.json). Uploads are limited
 to 10 MiB and allowed extensions are `.json`, `.yaml`, `.yml`, and `.tf`.
@@ -134,3 +134,6 @@ initialization rather than a complete migration framework.
 - [`docs/DECK_EDITS.md`](docs/DECK_EDITS.md) — exact pitch-deck corrections.
 - [`docs/MIGRATION_api_to_v1.md`](docs/MIGRATION_api_to_v1.md) — client
   migration guidance.
+- [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — how scores and evidence are
+  produced.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — safe local development and reporting.

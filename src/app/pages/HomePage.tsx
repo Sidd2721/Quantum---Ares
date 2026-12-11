@@ -699,7 +699,7 @@ export function HomePage() {
           </div>
         </div>
         <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 24, color: C.textSub, fontSize: 12, textAlign: 'center' }}>
-          © 2025 QUANTUM-ARES. v7.45 ShipReady. All rights reserved.
+          © 2026 QUANTUM-ARES. v1.0 release candidate. All rights reserved.
         </div>
       </footer>
     </div>

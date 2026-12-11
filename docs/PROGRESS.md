@@ -250,3 +250,16 @@ can be made. The Vercel frontend URL is now recorded above.
 - Added [`CI_INTEGRATION.md`](CI_INTEGRATION.md) with a token-safe CI polling
   pattern and SARIF handoff guidance. Backend API, typecheck, and the existing
   real browser suite remain green after these changes.
+
+## G13 — product polish, trust docs, and repository readiness — 2026-12-11
+
+- Added reduced-motion behavior, focus-visible styling, a shared skeleton
+  loading treatment, a real 404 page, theme metadata, Open Graph/Twitter
+  metadata, a manifest, robots policy, and sitemap.
+- Added public methodology, security, limitations, glossary, and report
+  verification surfaces. Copy distinguishes measured behavior, evidence, and
+  roadmap items instead of implying certification or blockchain anchoring.
+- Added `CONTRIBUTING.md`, bug/feature issue templates, and methodology docs
+  for a safer first contribution. G13 checks V59 and V60 are green.
+- Production build and typecheck pass after the polish pass. Live provider
+  deployment remains an explicit pending gate.
