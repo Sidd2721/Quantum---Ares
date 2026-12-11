@@ -1,7 +1,7 @@
 # G10 — Independent Verification Gate
 
 Date: 2026-12-11  
-Candidate commit: `50a83c8`
+Code candidate: `62a27ec`
 
 This gate records an independent clean-clone run after G1–G9. It is evidence
 of reproducibility, not a claim that external providers have been verified.
@@ -10,8 +10,8 @@ of reproducibility, not a claim that external providers have been verified.
 
 | Control | Command or observation | Result |
 |---|---|---|
-| Clone source | `git clone --no-local --branch integrate/ultimate C:\dev\QARES C:\dev\qares-g10-fresh` | PASS |
-| Repository identity | `git rev-parse --is-inside-work-tree` → `true`; HEAD → `50a83c8` | PASS |
+| Clone source | `git clone --no-local --branch integrate/ultimate C:\dev\QARES C:\dev\qares-g10-fresh` | PASS — clean clone was captured at `50a83c8` before the deterministic test-only patch |
+| Repository identity | `git rev-parse --is-inside-work-tree` → `true`; clone HEAD → `50a83c8`; final local candidate → `62a27ec` | PASS |
 | Working tree | `git status --porcelain` in the fresh clone | PASS — empty |
 | Python isolation | Python 3.11.9 venv; `pip install -r requirements.txt` | PASS; no ML packages |
 | Backend tests | `.venv311\Scripts\python.exe -m pytest -q` | PASS — 40 passed, 2 warnings |
@@ -22,6 +22,11 @@ of reproducibility, not a claim that external providers have been verified.
 The fresh clone did not run provider-dependent browser or smoke checks because
 those require the separately configured local services and deployment URLs.
 Those checks are recorded in `docs/EVIDENCE.md` from the primary checkout.
+
+After the clean-clone run, the refresh-token test was made deterministic by
+changing a meaningful signature character rather than a potentially
+non-canonical final base64url character. The targeted V11 test, full 40-test
+suite, and final V01–V61 verifier all pass with that correction.
 
 ## Gate disposition
 
