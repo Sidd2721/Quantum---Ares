@@ -29,7 +29,7 @@ def test_backend_auth_tenancy_upload_whatif_report_and_advisory(tmp_path, monkey
 
         bad_extension = client.post("/api/validate", headers=headers, files={"file": ("bad.txt", b"x", "text/plain")})
         assert bad_extension.status_code == 422
-        too_large = client.post("/api/validate", headers=headers, files={"file": ("large.json", b"x" * (2 * 1024 * 1024 + 1), "application/json")})
+        too_large = client.post("/api/validate", headers=headers, files={"file": ("large.json", b"x" * (10 * 1024 * 1024 + 1), "application/json")})
         assert too_large.status_code == 413
 
         scan = client.post("/api/validate?demo=bank.json", headers=headers)

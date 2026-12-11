@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '../../lib/api';
+import { api, normalizeApiError } from '../../services/api';
 
 export const useChat = (sessionId: string) => {
     const [messages, setMessages] = useState([
@@ -12,16 +12,16 @@ export const useChat = (sessionId: string) => {
         setIsTyping(true);
 
         try {
-            const res = await api.post('/chat', { question, session_id: sessionId });
+            const res = await api.post<{ answer: string; badge?: string; tier?: number; sources?: string[] }>('/chat', { question, session_id: sessionId });
             setMessages(prev => [...prev, {
                 role: 'assistant',
-                content: res.data.answer,
-                badge: res.data.badge,
-                tier: res.data.tier,
-                sources: res.data.sources
+                content: res.answer,
+                badge: res.badge,
+                tier: res.tier,
+                sources: res.sources
             }]);
         } catch (error) {
-            setMessages(prev => [...prev, { role: 'assistant', content: 'Failed to reach AI advisor.' }]);
+            setMessages(prev => [...prev, { role: 'assistant', content: normalizeApiError(error).message }]);
         } finally {
             setIsTyping(false);
         }

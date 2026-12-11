@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { X } from 'lucide-react';
@@ -20,11 +20,46 @@ const ZONE_COLORS: Record<string, string> = {
 };
 
 type SelectedNode = { id: string; label: string; zone: string; cvss: number };
+const LARGE_GRAPH_THRESHOLD = 1000;
+const GRAPH_BATCH_SIZE = 250;
 
 export function GraphView() {
   const cyRef = useRef<HTMLDivElement>(null);
+  const cyInstanceRef = useRef<cytoscape.Core | null>(null);
   const [selectedNode, setSelectedNode] = useState<SelectedNode | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [zoneFilter, setZoneFilter] = useState('ALL');
+  const [attackOnly, setAttackOnly] = useState(false);
+  const [visibleNodeCount, setVisibleNodeCount] = useState(0);
+  const [isBatching, setIsBatching] = useState(false);
   const { nodes, edges, violationDetails } = useGraphContext();
+
+  useEffect(() => {
+    if (nodes.length <= LARGE_GRAPH_THRESHOLD) {
+      setVisibleNodeCount(nodes.length);
+      setIsBatching(false);
+      return;
+    }
+    let count = 0;
+    let frame = 0;
+    let active = true;
+    setVisibleNodeCount(0);
+    setIsBatching(true);
+    const appendBatch = () => {
+      if (!active) return;
+      count = Math.min(nodes.length, count + GRAPH_BATCH_SIZE);
+      setVisibleNodeCount(count);
+      if (count < nodes.length) frame = window.requestAnimationFrame(appendBatch);
+      else setIsBatching(false);
+    };
+    frame = window.requestAnimationFrame(appendBatch);
+    return () => { active = false; window.cancelAnimationFrame(frame); };
+  }, [nodes.length]);
+
+  const renderNodes = useMemo(() => nodes.slice(0, visibleNodeCount).filter((node) => zoneFilter === 'ALL' || String(node.zone || '').toUpperCase() === zoneFilter), [nodes, visibleNodeCount, zoneFilter]);
+  const renderNodeIds = useMemo(() => new Set(renderNodes.map((node) => node.id)), [renderNodes]);
+  const renderEdges = useMemo(() => edges.filter((edge) => renderNodeIds.has(edge.source) && renderNodeIds.has(edge.target) && (!attackOnly || edge.attackPath)), [edges, renderNodeIds, attackOnly]);
+  const searchMatches = useMemo(() => renderNodes.filter((node) => `${node.id} ${node.label}`.toLowerCase().includes(searchQuery.trim().toLowerCase())), [renderNodes, searchQuery]);
 
   useEffect(() => {
     if (!cyRef.current) return;
@@ -428,7 +463,7 @@ export function GraphView() {
     };
 
     const elements = [
-      ...nodes.map((node) => ({
+      ...renderNodes.map((node) => ({
         data: {
           id: node.id,
           label: node.label,
@@ -437,7 +472,7 @@ export function GraphView() {
           icon: getIconSvg(node.label)
         }
       })),
-      ...edges.map((edge, i) => ({ data: { id: `e${i}`, source: edge.source, target: edge.target, attackPath: edge.attackPath ? 'yes' : 'no' } })),
+      ...renderEdges.map((edge, i) => ({ data: { id: `e${i}`, source: edge.source, target: edge.target, attackPath: edge.attackPath ? 'yes' : 'no' } })),
     ];
 
     const cy = cytoscape({
@@ -514,6 +549,7 @@ export function GraphView() {
       userZoomingEnabled: true,
       userPanningEnabled: true,
     });
+    cyInstanceRef.current = cy;
 
     cy.on('tap', 'node', (evt) => {
       const node = evt.target;
@@ -521,13 +557,36 @@ export function GraphView() {
     });
     cy.on('tap', (evt) => { if (evt.target === cy) setSelectedNode(null); });
 
-    return () => cy.destroy();
-  }, [nodes, edges]);
+    const firstMatch = searchMatches[0];
+    if (firstMatch) {
+      const match = cy.getElementById(firstMatch.id);
+      match.select();
+      cy.center(match);
+    }
+
+    return () => { cyInstanceRef.current = null; cy.destroy(); };
+  }, [renderNodes, renderEdges, searchMatches]);
 
   const nodeViolations = selectedNode ? violationDetails.filter(v => v.node === selectedNode.id) : [];
 
   return (
-    <div style={{ display: 'flex', gap: 0, height: 520, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+        <label htmlFor="graph-node-search" style={{ color: C.textSub, fontSize: 12, fontWeight: 700 }}>Find a node</label>
+        <input id="graph-node-search" aria-label="Search graph nodes" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search node name or ID" style={{ minWidth: 220, padding: '9px 12px', borderRadius: 8, border: `1px solid ${C.border}`, color: C.navy }} />
+        <span role="status" style={{ color: C.textMuted, fontSize: 12 }}>{searchQuery ? `${searchMatches.length} match${searchMatches.length === 1 ? '' : 'es'}` : `${renderNodes.length}/${nodes.length} nodes visible`}</span>
+        <label htmlFor="graph-zone-filter" style={{ color: C.textSub, fontSize: 12, fontWeight: 700 }}>Zone</label>
+        <select id="graph-zone-filter" aria-label="Filter graph zone" value={zoneFilter} onChange={(event) => setZoneFilter(event.target.value)} style={{ padding: '8px 10px', borderRadius: 8, border: `1px solid ${C.border}` }}>
+          <option value="ALL">All zones</option><option value="PUBLIC">Public</option><option value="DMZ">DMZ</option><option value="PRIVATE">Private</option>
+        </select>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: C.textSub, fontSize: 12 }}><input type="checkbox" checked={attackOnly} onChange={(event) => setAttackOnly(event.target.checked)} /> Attack paths only</label>
+        <button type="button" onClick={() => cyInstanceRef.current?.fit(undefined, 40)} style={{ padding: '8px 10px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.card, color: C.navy, cursor: 'pointer' }}>Fit graph</button>
+        {isBatching && <span role="status" style={{ color: C.blue, fontSize: 12, fontWeight: 700 }}>Batching large graph… {renderNodes.length}/{nodes.length}</span>}
+      </div>
+      <div role="status" style={{ marginBottom: 12, padding: '10px 12px', borderRadius: 8, background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', color: C.textSub, fontSize: 12 }}>
+        Attack narrative: {edges.filter((edge) => edge.attackPath).length ? `${edges.filter((edge) => edge.attackPath).length} red path${edges.filter((edge) => edge.attackPath).length === 1 ? '' : 's'} show how an exposed node can reach a sensitive target.` : 'No attack path was detected in this graph.'}
+      </div>
+      <div style={{ display: 'flex', gap: 0, height: 500 }}>
       {/* Legend */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
         <div style={{ padding: '12px 16px', background: '#f8faff', border: `1px solid ${C.border}`, borderRight: 'none', borderRadius: '8px 0 0 8px' }}>
@@ -561,7 +620,9 @@ export function GraphView() {
           border: `1px solid ${C.border}`,
           borderLeft: 'none',
         }}
-      />
+      >
+        {nodes.length === 0 && <div role="status" style={{ padding: 32, color: C.textSub }}>No graph nodes were returned for this scan.</div>}
+      </div>
 
       {/* Node details panel */}
       {selectedNode && (
@@ -624,6 +685,7 @@ export function GraphView() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

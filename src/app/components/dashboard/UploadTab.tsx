@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
+import { useSearchParams } from 'react-router';
 import { UploadCloud, CheckCircle, Loader } from 'lucide-react';
 import { ValidationResults } from '../results/ValidationResults';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { useSessions } from '../../hooks/useSessions';
-import { useWebSocket } from '../../hooks/useWebSocket';
+import { useScanPolling } from '../../hooks/useScanPolling';
+import { normalizeApiError } from '../../../services/api';
 
 const C = {
   navy: 'var(--c-primary)',
@@ -36,13 +38,28 @@ export function UploadTab() {
   const [sessionName, setSessionName] = useState('');
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [demoStarted, setDemoStarted] = useState(false);
+  const [searchParams] = useSearchParams();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const { loadSession } = useGraphContext();
   const { validateInfra } = useSessions();
-  const { progress, engineStatuses, isComplete } = useWebSocket(activeSessionId);
+  const { progress, engineStatuses, isComplete, status, timedOut, error: pollingError, stage: scanStage, stages: scanStages, elapsedMs } = useScanPolling(activeSessionId);
 
   const startValidation = async (name: string, file: File | null, demo: string | null) => {
+    setUploadError(null);
+    if (file) {
+      const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      if (!['.json', '.yaml', '.yml', '.tf'].includes(extension)) {
+        setUploadError('Upload a .json, .yaml, .yml, or .tf file');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setUploadError('Uploaded file exceeds the 10 MB limit');
+        return;
+      }
+    }
     setSessionName(name);
     setStage('processing');
 
@@ -55,14 +72,21 @@ export function UploadTab() {
       setActiveSessionId(sid);
     } catch (error) {
       setStage('idle');
-      alert("Failed to start validation.");
+      setUploadError(normalizeApiError(error).message);
     }
   };
 
   useEffect(() => {
+    const demo = searchParams.get('demo');
+    if (stage === 'idle' && !demoStarted && demo && ['bank', 'hospital', 'government'].includes(demo)) {
+      setDemoStarted(true);
+      void startValidation(`${demo[0].toUpperCase()}${demo.slice(1)} demo`, null, `${demo}.json`);
+    }
+  }, [demoStarted, searchParams, stage]);
+
+  useEffect(() => {
     if (isComplete && activeSessionId) {
-      loadSession(activeSessionId);
-      setStage('done');
+      void loadSession(activeSessionId).then(() => setStage('done')).catch((error) => setUploadError(normalizeApiError(error).message));
     }
   }, [isComplete, activeSessionId, loadSession]);
 
@@ -72,6 +96,8 @@ export function UploadTab() {
     const file = e.dataTransfer.files[0];
     if (file) startValidation(file.name.replace(/\.(json|yaml|tf)$/, ''), file, null);
   };
+
+  const elapsedLabel = `${(elapsedMs / 1000).toFixed(1)}s elapsed`;
 
   if (stage === 'done') {
     return (
@@ -131,6 +157,7 @@ export function UploadTab() {
       `}</style>
 
       {/* Drop Zone */}
+      {uploadError && <div role="alert" style={{ maxWidth: 600, margin: '0 auto 20px', padding: '12px 16px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{uploadError}</div>}
       <div
         className={`upload-zone${dragOver ? ' drag-over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -196,6 +223,23 @@ export function UploadTab() {
               }} />
             </div>
           </div>
+
+          <div aria-label="Scan stages" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginBottom: 20 }}>
+            {scanStages.map((item) => (
+              <div key={item.name} style={{ border: `1px solid ${item.state === 'running' ? C.blue : C.border}`, borderRadius: 8, padding: '8px 10px', background: item.state === 'running' ? C.blueLight : C.card }}>
+                <div style={{ fontSize: 11, color: C.textSub, textTransform: 'capitalize' }}>{item.name.replace('-', ' ')}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: item.state === 'failed' ? '#b91c1c' : item.state === 'complete' ? '#15803d' : item.state === 'running' ? C.blue : C.textMuted }}>{item.state}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: C.textSub, fontSize: 12, marginBottom: 16 }}>
+            <span>Current stage: <strong style={{ color: C.navy, textTransform: 'capitalize' }}>{scanStage.replace('-', ' ')}</strong></span>
+            <span>{elapsedLabel}</span>
+          </div>
+
+          {(pollingError || timedOut || status === 'failed') && <div role="alert" style={{ marginBottom: 20, padding: '12px 14px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{pollingError || 'The scan failed.'}</div>}
+
+          {(pollingError || timedOut || status === 'failed') && <button type="button" onClick={() => { setStage('idle'); setActiveSessionId(null); }} style={{ marginBottom: 16, padding: '9px 14px', borderRadius: 8, border: `1px solid ${C.blue}`, background: C.card, color: C.blue, cursor: 'pointer' }}>Start a new scan</button>}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {ENGINES.map((eng) => {

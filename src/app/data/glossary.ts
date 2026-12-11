@@ -1,0 +1,18 @@
+export const GLOSSARY = [
+  ['QVI', 'Quantum Vulnerability Index: a higher value means more quantum-related risk.'],
+  ['HNDL', 'Harvest Now, Decrypt Later: collecting encrypted data today to decrypt it when better cryptanalysis arrives.'],
+  ['PQC', 'Post-quantum cryptography designed to resist quantum attacks.'],
+  ['ML-KEM', 'The NIST post-quantum key-encapsulation mechanism used for key exchange.'],
+  ['ML-DSA', 'The NIST post-quantum digital-signature standard.'],
+  ['ZT', 'Zero-Trust: verify every request instead of trusting a network location.'],
+  ['SBOM', 'Software Bill of Materials: a component inventory for dependency review.'],
+  ['CVE', 'Common Vulnerabilities and Exposures identifier for a published issue.'],
+  ['CVSS', 'Common Vulnerability Scoring System severity score.'],
+  ['blast radius', 'The part of the graph that could be affected if a node is compromised.'],
+  ['lateral movement', 'An attacker moving from one compromised node to another.'],
+  ['DPDP', 'India’s Digital Personal Data Protection framework.'],
+  ['RBI', 'Reserve Bank of India security and resilience guidance.'],
+  ['NIST 800-207', 'The NIST Zero Trust Architecture publication.'],
+  ['attack path', 'A reachable sequence from an exposed node to a sensitive target.'],
+  ['zone', 'A graph trust boundary: PUBLIC, DMZ, PRIVATE, or RESTRICTED.'],
+] as const;
