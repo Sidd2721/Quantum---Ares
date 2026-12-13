@@ -1,82 +1,57 @@
-# QUANTUM-ARES interface system
+# QUANTUM-ARES — Architect's Terminal
 
-This document records the implementation-ready visual system used by the
-current React/Vite interface. It is derived from the local product surface and
-the visual review performed against the landing page and login page at
-`http://127.0.0.1:5173`. No external reference site was supplied or used.
+QUANTUM-ARES is an engineered instrument panel for inspecting infrastructure blueprints. The interface should make the evidence feel more trustworthy, not more theatrical: warm bone neutrals, oxidized patina teal, copper risk signals, ion-blue quantum data, and deliberate mono labels.
 
-## Direction
+The canonical tokens live in [`src/styles/tokens.css`](src/styles/tokens.css). The migration-safe `--c-*` aliases and `.qa-*` classes remain available while pages move onto the new primitives.
 
-QUANTUM-ARES should feel like a calm security operations instrument: precise,
-technical, premium, and trustworthy. The visual language uses deep ink/navy
-surfaces, electric blue for primary action, cyan for system health, and violet
-only as a secondary analytical highlight. Motion is purposeful and reduced when
-the user requests less motion.
+## Identity
 
-## Tokens
-
-The source of truth is `src/styles/tailwind.css`.
-
-| Role | Light | Dark |
+| Role | Dark default | Light theme |
 |---|---|---|
-| Canvas | `#f5f8fc` | `#07111f` |
-| Secondary canvas | `#edf3fa` | `#0b1a30` |
-| Card | translucent white | translucent navy |
-| Primary ink | `#0b1628` | `#f4f8ff` |
-| Primary action | `#2563eb` | `#65b8ff` |
-| Health/cyan | `#0ea5a4` | `#2dd4bf` |
-| Secondary violet | `#7c5cff` | `#a78bfa` |
-| Muted text | `#43546b` | `#b5c7df` |
+| Void/canvas | `#070B0D` | `#D9D2C4` registration field |
+| Base | `#0B1215` | `#EFE9DC` bone paper |
+| Panel | `#101A1E` | `#F7F3EA` paper panel |
+| Raised | `#162329` | `#FFFDF7` raised paper |
+| Text | `#EFE9DC` warm bone | `#12201F` ink |
+| Primary patina | `#3FD1B5` | darkened `#087C6B` |
+| Secondary copper | `#E08A4F` | darkened `#A85724` |
+| Quantum ion | `#8FD3FF` | darkened `#176B99` |
+| Critical / warning / pass | `#FF5C4D` / `#F2B84B` / `#7FD18C` | contrast-safe equivalents |
 
-Shared radius, gradient, shadow, border, and focus variables are also defined
-there. Components should use `var(--c-*)` tokens instead of introducing local
-brand colors.
+Purple, violet, indigo, pink, magenta, and fuchsia are not brand tokens. Blue-to-purple gradients, gradient headline text, fake trust logos, emoji as icons, and sparkle/magic-wand metaphors are forbidden.
 
 ## Typography
 
-- Display: **Space Grotesk**, used for product marks, hero headlines, score values, and
-  section titles.
-- Body: **Manrope**, used for navigation, labels, paragraphs, data, and forms.
-- Body copy should remain at least 14–16px with 1.5+ line height.
-- Uppercase labels use restrained tracking and should not replace descriptive
-  text for meaning.
+- Bricolage Grotesque Variable: display hierarchy, product mark, hero, section titles.
+- Instrument Sans Variable: body, controls, forms, navigation, explanatory copy.
+- JetBrains Mono Variable: scores, IDs, hashes, labels, code, evidence metadata.
+- Instrument Serif Italic: one short emphasized phrase per major heading at most.
 
-## Component behavior
+Fonts are self-hosted with `font-display: swap` and the Latin subset only. The four selected production font files total 133.87 kB raw, under the 150 kB budget.
 
-- Cards use a translucent surface, a quiet border, a large soft shadow, and a
-  2–4px hover lift only when they are interactive.
-- Primary buttons use the brand gradient, a cyan/blue glow, a visible focus
-  ring, and a small hover lift. Disabled controls reduce opacity and do not
-  move.
-- Navigation items use a subtle surface highlight and a 3px active rail.
-- Inputs use the elevated surface, a clear border, and a four-pixel focus halo.
-- Status is communicated with label + icon/dot + color, never color alone.
-- Tables gain a soft row highlight; horizontal overflow is contained on narrow
-  screens.
+## Surfaces and motion
 
-## Layout rules
+Focused panels use edge-lit glass: a 1px warm line, a restrained specular highlight, subtle saturation, and an inner glow. No viewport should show more than three blur layers; large scrolling surfaces stay solid. `prefers-reduced-transparency` or missing `backdrop-filter` uses opaque panel colors.
 
-- Desktop dashboard: fixed 240px navigation rail with a sticky 68px header.
-- Mobile dashboard: navigation becomes a slide-in panel with an overlay;
-  controls remain touch-friendly.
-- Landing sections use a constrained readable measure and fluid grids.
-- Hero headings use responsive sizing and `overflow-wrap` so long product copy
-  never creates horizontal scrolling.
-- Decorative particles, rings, and scan-line effects are background texture;
-  they never carry essential information.
+Interactions use 160–220ms transform/opacity/border transitions. Slow mesh motion belongs behind landing/auth content only. Reduced-motion disables movement, skeleton shimmer, route motion, and decorative loops. Interactive states are available on hover, focus, active, and touch—not hover alone.
 
-## Accessibility and motion
+## Signature product details
 
-- `:focus-visible` is always visible with the shared accent ring.
-- Contrast is kept high for body copy and controls in both themes.
-- The global stylesheet honors `prefers-reduced-motion: reduce`.
-- Inputs retain labels and controls retain accessible names.
-- Hover effects are paired with focus and active states for keyboard and touch
-  users.
+- `SI // 74.2`, `NODE 17/42`, and `SCAN 0x9F2A` mono labels make evidence scannable.
+- ScoreDial uses ticks, a band label, and the numeric score; it never relies on color alone.
+- Blueprint grids and registration marks belong on the hero and empty states.
+- A real backend stage drives scan sweep motion while validation is pending/running.
+- Attack-path pulses are limited to attack-path edges and include a text narration.
+- Verified reports receive a SignedSeal; unsupported anchoring remains labeled “Not anchored”.
 
-## Review notes
+## Page rules
 
-The initial visual inspection found a mobile hero heading clipping at the
-viewport edge, an unrelated gold dark-mode accent, and inconsistent card/control
-depth. The current implementation addresses those issues through shared tokens,
-responsive hero sizing, consistent surfaces, and shared interaction states.
+Landing: use real Bank demo graph data in light SVG/canvas; keep Three.js out of the initial path. Auth: split instrument/field layout with clear guest disclosure and complete validation states. Dashboard: grouped navigation, compact mono KPIs, visible health state, and resilient empty/error states. Results: answer-first score hero, top risks, evidence, and remediation delta before deep graph detail. Verify: large VALID/INVALID result with reason, key ID, hash, and SignedSeal. Trust pages: long-form content with sticky table of contents.
+
+## Accessibility contract
+
+All icon-only controls have labels, all inputs have labels and autocomplete, all images have dimensions and alt text, and all async errors use `aria-live`. Focus uses `:focus-visible`, touch targets are at least 44px, severity includes icon + text + color, and headings follow semantic order. Test widths are 360, 390, 768, 1024, 1440, and 1920px. There must be no horizontal scroll.
+
+## Verification
+
+Run `npm run ui:check`, `npm run typecheck`, `npm run build`, the Playwright suite, axe checks, and the screenshot matrix before claiming the system is complete. Review screenshots with the squint test, swap-logo test, and template-tell checklist. Record rejected suggestions and unresolved conditions in `design-system/quantum-ares/DECISIONS.md`.
