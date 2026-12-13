@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router';
 import { Eye, EyeOff, Shield, Zap, Link2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { normalizeApiError } from '../../services/api';
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 const C = {
@@ -18,6 +19,11 @@ const C = {
   textSub: 'var(--c-text-sub)',
 };
 
+function redirectTarget(location: ReturnType<typeof useLocation>) {
+  const from = (location.state as { from?: unknown } | null)?.from;
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard';
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,7 +38,7 @@ export function LoginPage() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated) { navigate((location.state as { from?: string } | null)?.from || '/dashboard', { replace: true }); return; }
+    if (isAuthenticated) { navigate(redirectTarget(location), { replace: true }); return; }
     setMounted(true);
   }, [isAuthenticated, location.state, navigate]);
 
@@ -53,9 +59,9 @@ export function LoginPage() {
         if (!success) setError('Invalid email or password.');
       }
 
-      if (success) navigate((location.state as { from?: string } | null)?.from || '/dashboard', { replace: true });
-    } catch (err: any) {
-      setError(err?.data?.detail || err?.message || 'An unexpected error occurred.');
+      if (success) navigate(redirectTarget(location), { replace: true });
+    } catch (err: unknown) {
+      setError(normalizeApiError(err).message);
     } finally {
       setLoading(false);
     }
@@ -67,9 +73,9 @@ export function LoginPage() {
     setLoading(true);
     try {
       await guest();
-      navigate((location.state as { from?: string } | null)?.from || '/dashboard', { replace: true });
-    } catch (err: any) {
-      setError(err?.data?.detail || err?.message || 'Guest demo is temporarily unavailable.');
+      navigate(redirectTarget(location), { replace: true });
+    } catch (err: unknown) {
+      setError(normalizeApiError(err).message || 'Guest demo is temporarily unavailable.');
     } finally {
       setLoading(false);
     }
