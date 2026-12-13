@@ -1,13 +1,13 @@
-import { lazy, Suspense, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Shield, Zap, Package, FileCheck, Upload, GitBranch, BarChart3, FileText, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import { scanService } from '../../services/scan.service';
 import { JudgeTour } from '../components/home/JudgeTour';
+import { DemoTopology } from '../components/home/DemoTopology';
 
 const NAV_LINKS = ['Features', 'How It Works', 'Why India'];
-const ThreeJSHero = lazy(() => import('../components/home/ThreeJSHero').then((module) => ({ default: module.ThreeJSHero })));
 
 const FEATURES = [
   {
@@ -495,7 +495,7 @@ export function HomePage() {
 
         {/* ── 3D HERO MODEL (RIGHT) ── */}
         <div className="qa-home-hero-model">
-          <Suspense fallback={<div aria-label="Loading visualization" style={{ height: 260 }} />}><ThreeJSHero /></Suspense>
+          <DemoTopology />
         </div>
 
         {/* LEFT */}

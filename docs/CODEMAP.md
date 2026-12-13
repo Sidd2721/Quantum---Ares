@@ -59,7 +59,7 @@ npm run dev:frontend -- --host 127.0.0.1 --port 5173
 │   │   │   ├── layout/            # Header, Sidebar
 │   │   │   ├── dashboard/         # Overview, History, Upload, Reports
 │   │   │   ├── results/           # score, graph, findings, remediation
-│   │   │   ├── home/              # tour and current 3D hero
+│   │   │   ├── home/              # tour and data-backed landing topology
 │   │   │   └── ui/                # generated Radix-style primitives
 │   │   ├── hooks/                 # auth, health, polling, sessions, theme
 │   │   └── data/                  # glossary and score display data
@@ -105,7 +105,7 @@ The `LOC` column is the source line count at the U0 snapshot. `Imports` is the n
 | `src/main.tsx` | 5 | 0 | 1 | Entry mount |
 | `src/app/App.tsx` | 33 | 8 | 5 | Suspense, providers, error boundary |
 | `src/app/routes.tsx` | 69 | 3 | 1 | All route declarations; lazy page imports |
-| `src/app/pages/HomePage.tsx` | 670 | 7 | 4 | Largest public page; current 3D hero is lazy-loaded |
+| `src/app/pages/HomePage.tsx` | 670 | 7 | 4 | Largest public page; landing narrative and data-backed topology |
 | `src/app/pages/LoginPage.tsx` | 363 | 4 | 1 | Large inline-style auth screen; U3 target |
 | `src/app/pages/DashboardPage.tsx` | 30 | 4 | 2 | Dashboard shell |
 | `src/app/pages/GlossaryPage.tsx` | 11 | 1 | 1 | Static route wrapper |
@@ -119,7 +119,7 @@ The `LOC` column is the source line count at the U0 snapshot. `Imports` is the n
 | `src/app/components/NetworkStatus.tsx` | 13 | 1 | 0 | Browser offline banner |
 | `src/app/components/ErrorBoundary.tsx` | 23 | 1 | 0 | Render failure fallback |
 | `src/app/components/home/JudgeTour.tsx` | 26 | 1 | 0 | Guided landing tour |
-| `src/app/components/home/ThreeJSHero.tsx` | 156 | 2 | 0 | Current decorative 3D hero; U4 replacement target |
+| `src/app/components/home/DemoTopology.tsx` | 151 | 3 | 0 | Accessible bank demo topology rendered from the stable fixture |
 | `src/app/components/dashboard/OverviewTab.tsx` | 199 | 5 | 2 | Overview KPIs and recent scans |
 | `src/app/components/dashboard/HistoryTab.tsx` | 194 | 6 | 3 | Search/history view |
 | `src/app/components/dashboard/UploadTab.tsx` | 249 | 8 | 5 | Upload/demo workflow |
@@ -183,21 +183,21 @@ Packages with direct source references include React/React DOM, React Router, Lu
 ## Duplicated style and architecture seams
 
 - `src/styles/theme.css` and `src/styles/tailwind.css` both define base theme/chart/sidebar variables. U1 should establish `src/styles/tokens.css` and preserve legacy aliases during migration.
-- `HomePage`, `LoginPage`, `Header`, `Sidebar`, and result panels each define local `const C` palette objects and inline layout styles. These should migrate to shared primitives/tokens.
+- `HomePage`, `LoginPage`, `Header`, `Sidebar`, and result panels each define local `const C` palette objects and inline layout styles. The shared token layer now exists; remaining migration is incremental by surface.
 - `Manrope` and `Space Grotesk` are repeated in global CSS and inline component styles. U1 replaces both with self-hosted design fonts and removes all old references.
 - Glass surfaces, gradients, border radii, focus rings, and shadows are repeated as inline values and `.qa-*` global classes. Keep aliases, then consolidate gradually so behavior does not change in one opaque rewrite.
-- `GraphView` and `ThreeJSHero` contain decorative SVG/3D detail that is not part of the analysis source of truth. U4 must make the landing graph real-data-driven and keep Three.js lazy to the 3D results view.
+- `GraphView` and the 3D results view contain visualization detail that is not part of the analysis source of truth. The landing topology now uses the stable bank fixture; Three.js remains limited to the results route.
 
 ## Tooling condition
 
-The requested `ui-ux-pro-max` `search.py` was not found in the repository, `.claude`, `.agents`, `.codex`, `C:\Users\avadu\.codex\skills`, or `C:\Users\avadu\.agents\skills`. It is not installed in the current checkout. Per the mission, no installation was performed. The exact command supplied by the mission to restore it is:
+The requested `ui-ux-pro-max` `search.py` was not found in the repository or local agent folders. It is not installed in the current checkout. The upstream repository was used as an external design reference rather than vendored or installed. Its guidance is recorded in `docs/DESIGN.md` and `design-system/quantum-ares/DECISIONS.md`; no installation was performed.
 
 ```powershell
 npx ui-ux-pro-max-cli init --ai <agent>
 ```
 
-Until that skill is restored, U1 will use the hard design constraints in the mission as the source of truth and will record the missing skill as a risk in `design-system/quantum-ares/DECISIONS.md` once the design-system folder exists.
+The local checks provide the enforceable project guardrails: semantic tokens, self-hosted fonts, contrast pairs, focus states, reduced-motion handling, and a production build gate.
 
-## U2 result
+## Current implementation result
 
-U0 and U1 are committed. U2 removed proven-unused generated primitives and dependencies, added the UI component guide, and reduced the graph renderer to a token-driven feature component. The remaining large public/auth files are tracked as U3/U4 extraction targets so their behavior can be migrated with route and session tests in place.
+U0 through U3 are committed. The design-system migration, unused-infrastructure cleanup, token-driven graph renderer, auth/session flow, deep-link preservation, and landing topology are implemented. The topology uses the bank demo fixture (`src/app/data/bankDemoGraph.ts`) and is covered by the full browser suite. Remaining work is the dashboard/results surface polish, final documentation metrics, backend verification, and release-history check.
