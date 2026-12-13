@@ -156,30 +156,27 @@ The `LOC` column is the source line count at the U0 snapshot. `Imports` is the n
 
 ## UI primitive inventory
 
-`src/app/components/ui/` contains 48 generated Radix/shadcn-style files. The following primitives have direct non-primitive source references at U0: `alert`, `badge`, `button`, `card`, `chart`, `checkbox`, `dialog`, `form`, `input`, `label`, `progress`, `select`, `sidebar`, `skeleton`, `sonner`, `table`, and `toggle`. The remaining primitives currently have zero non-primitive source hits in the static scan and are removal candidates, not yet deleted:
+`src/app/components/ui/` now contains the generated Radix/shadcn-style files with direct non-primitive source references: `alert`, `badge`, `button`, `card`, `chart`, `checkbox`, `dialog`, `form`, `input`, `label`, `progress`, `select`, `sidebar`, `skeleton`, `sonner`, `table`, and `toggle`, plus their supporting utilities. The zero-reference candidates from U0 were removed in U2 after a non-primitive import scan found no references.
 
 ```text
-accordion, alert-dialog, aspect-ratio, avatar, breadcrumb, calendar, carousel,
-collapsible, command, context-menu, drawer, dropdown-menu, hover-card,
-input-otp, menubar, navigation-menu, pagination, popover, radio-group,
-resizable, scroll-area, sheet, slider, tabs, textarea, toggle-group, tooltip
+No zero-reference primitive remains in the tracked UI folder after U2 cleanup.
 ```
 
-The scan is intentionally conservative: a zero hit means “no current source reference found,” not permission to delete a primitive without checking its exports, generated imports, and E2E coverage. U2 will remove only proven-unused files and dependencies in a dedicated commit.
+The scan is intentionally conservative: a zero hit means “no current source reference found.” Removal was limited to files with no non-primitive source references and no package export dependency.
 
 ## Files over 300 lines
 
 | File | LOC | Why it matters |
 |---|---:|---|
 | `src/app/components/ui/sidebar.tsx` | 672 | Generated primitive; likely removable or replaceable by a small app-specific navigation primitive |
-| `src/app/components/results/GraphView.tsx` | 652 | Mixes Cytoscape setup, icon SVG catalog, filtering, batching, and side panel; split in U2/U5 |
+| `src/app/components/results/GraphView.tsx` | ~153 | Token-driven Cytoscape renderer, filtering, batching, and side panel; compact enough for focused U5 extraction |
 | `src/app/pages/HomePage.tsx` | 670 | Mixes landing content, inline styles, demo auth, hero, stats, and responsive CSS; split by feature |
 | `src/app/pages/LoginPage.tsx` | 363 | Mixes auth state, form markup, inline styles, and decorative illustration; U3 split |
 | `src/app/components/ui/chart.tsx` | 313 | Generated chart wrapper; use only if the results/dashboard composition still needs it |
 
 ## Dependency evidence
 
-The static source-import scan found these declared runtime packages with zero direct references in `src/`: `@popperjs/core`, `react-dnd`, `react-dnd-html5-backend`, `react-popper`, `react-responsive-masonry`, `react-slick`, and `tw-animate-css`. `date-fns` also had zero direct source hits at this snapshot. These are U2 removal candidates; no package was removed in U0.
+The static source-import scan found these declared runtime packages with zero direct references in `src/`: `@popperjs/core`, `react-dnd`, `react-dnd-html5-backend`, `react-popper`, `react-responsive-masonry`, `react-slick`, and `date-fns`. U2 removed those seven packages. `tw-animate-css` remains because it is imported by `src/styles/tailwind.css`.
 
 Packages with direct source references include React/React DOM, React Router, Lucide, Cytoscape, Three.js, Recharts, Sonner, Radix wrappers, `cmdk`, `react-hook-form`, `motion`, `next-themes`, and the UI utility packages. Counts include wrapper files, so they are evidence for review rather than an automated deletion rule.
 
@@ -201,6 +198,6 @@ npx ui-ux-pro-max-cli init --ai <agent>
 
 Until that skill is restored, U1 will use the hard design constraints in the mission as the source of truth and will record the missing skill as a risk in `design-system/quantum-ares/DECISIONS.md` once the design-system folder exists.
 
-## Next U0/U1 boundary
+## U2 result
 
-U0 is complete when this codemap, the explicit local run instructions, the health diagnostics, and the baseline gates are committed. U1 then establishes Architect's Terminal tokens, self-hosted fonts, legacy aliases, primitive contracts, and the design-system decision log before broad page migration.
+U0 and U1 are committed. U2 removed proven-unused generated primitives and dependencies, added the UI component guide, and reduced the graph renderer to a token-driven feature component. The remaining large public/auth files are tracked as U3/U4 extraction targets so their behavior can be migrated with route and session tests in place.
