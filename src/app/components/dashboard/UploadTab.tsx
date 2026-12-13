@@ -150,15 +150,16 @@ export function UploadTab() {
 
       {/* Drop Zone */}
       {uploadError && <ErrorState description={uploadError} />}
-      <div
+      <label
+        htmlFor="infrastructure-file"
         className={`qa-upload-zone${dragOver ? ' drag-over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
-        onClick={() => fileRef.current?.click()}
       >
         <input
           ref={fileRef}
+          id="infrastructure-file"
           type="file"
           accept=".json,.yaml,.yml,.tf"
           style={{ display: 'none' }}
@@ -179,7 +180,7 @@ export function UploadTab() {
         <span className="qa-upload-browse">
           or click to browse
         </span>
-      </div>
+      </label>
 
       {/* Demo scenarios */}
       {stage === 'idle' && (

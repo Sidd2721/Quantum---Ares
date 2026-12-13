@@ -120,7 +120,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="qa-home-shell" style={{ background: C.bg, color: C.textMain, fontFamily: "var(--qa-font-body)", minHeight: '100vh' }}>
+    <div className="qa-home-shell" data-cursor-surface="true" style={{ background: C.bg, color: C.textMain, fontFamily: "var(--qa-font-body)", minHeight: '100vh' }}>
       <SignalCursor />
       <style>{`
         .grid-dots-home {
@@ -334,7 +334,7 @@ export function HomePage() {
       `}</style>
 
       {/* NAVBAR */}
-      <nav className="qa-home-nav" style={{
+      <nav className={`qa-home-nav${scrolled ? ' is-scrolled' : ''}`} style={{
         position: 'fixed',
         top: 0, left: 0, right: 0,
         zIndex: 100,
@@ -351,7 +351,7 @@ export function HomePage() {
         borderBottom: scrolled ? `1px solid ${C.border}` : 'none',
       }}>
         <Link to="/" style={{ textDecoration: 'none' }}>
-          <span className="qa-home-brand" style={{ fontFamily: "var(--qa-font-display)", fontSize: 20, fontWeight: 800, color: 'var(--qa-hero-text)', letterSpacing: '0.1em' }}>
+          <span className="qa-home-brand" style={{ fontFamily: "var(--qa-font-display)", fontSize: 20, fontWeight: 800, color: scrolled ? 'var(--qa-text)' : 'var(--qa-hero-text)', letterSpacing: '0.1em' }}>
             QUANTUM·ARES
           </span>
         </Link>
@@ -364,14 +364,15 @@ export function HomePage() {
 
         <div className="qa-home-nav-actions" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <button
+            className="qa-home-theme-toggle"
             type="button"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             onClick={toggleTheme}
             style={{
               background: 'transparent', border: 'none', cursor: 'pointer',
-              color: 'var(--qa-hero-text)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: scrolled ? 'var(--qa-text)' : 'var(--qa-hero-text)', display: 'flex', alignItems: 'center', justifyContent: 'center',
               width: 40, height: 40, borderRadius: '50%',
-              transition: 'background 0.2s', padding: 0
+              transition: 'background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease', padding: 0
             }}
             onMouseEnter={e => e.currentTarget.style.background = C.blueLight}
             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}

@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router';
 import { Clock, FileText, LayoutDashboard, LogOut, Settings, Upload } from 'lucide-react';
 import { MonoLabel } from '../../../design';
 import { useAuth } from '../../hooks/useAuth';
+import logo from '../../../assets/logo.png';
 
 const NAV_ITEMS = [
   { icon: LayoutDashboard, label: 'Overview', detail: 'Posture', to: '/dashboard', end: true },
@@ -20,7 +21,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
 
   return (
     <aside className={`qa-sidebar${mobileOpen ? ' open' : ''}`}>
-      <div className="qa-sidebar-brand"><div className="qa-sidebar-brand-line"><img src="/src/assets/logo.png" alt="QUANTUM Logo" /><div><strong>QUANTUM·ARES</strong><MonoLabel>security instrument</MonoLabel></div></div><span className="qa-sidebar-version">v1.0 checkpoint</span></div>
+      <div className="qa-sidebar-brand"><div className="qa-sidebar-brand-line"><img src={logo} alt="QUANTUM Logo" width="26" height="26" /><div><strong translate="no">QUANTUM·ARES</strong><MonoLabel>security instrument</MonoLabel></div></div><span className="qa-sidebar-version">v1.0 checkpoint</span></div>
       <nav className="qa-sidebar-nav" aria-label="Workspace navigation">{NAV_ITEMS.map((item) => { const Icon = item.icon; return <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `qa-nav-item${isActive ? ' active' : ''}`} onClick={onNavigate}><span className="qa-nav-icon"><Icon size={17} aria-hidden="true" /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span></NavLink>; })}</nav>
       <div className="qa-sidebar-user"><div className="qa-user-card"><span className="qa-user-avatar">{initials}</span><div><strong>{displayName}</strong><MonoLabel tone="copper">{user?.role ?? 'CISO'}</MonoLabel></div></div><button type="button" className="qa-logout-btn" onClick={handleLogout}><LogOut size={15} aria-hidden="true" />Logout</button></div>
     </aside>

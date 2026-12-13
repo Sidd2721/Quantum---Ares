@@ -15,7 +15,7 @@ export function SignalCursor() {
       setPoint(nextPoint.current);
     };
     const onMove = (event: PointerEvent) => {
-      const target = event.target instanceof Element ? event.target.closest('a, button, [data-cursor="interactive"]') : null;
+      const target = event.target instanceof Element ? event.target.closest('a, button, input, select, textarea, [role="button"], [data-cursor="interactive"]') : null;
       nextPoint.current = { x: event.clientX, y: event.clientY, visible: true, interactive: Boolean(target) };
       if (frame.current === null) frame.current = window.requestAnimationFrame(commit);
     };
@@ -33,5 +33,5 @@ export function SignalCursor() {
     };
   }, []);
 
-  return <div className={`qa-signal-cursor${point.visible ? ' is-visible' : ''}${point.interactive ? ' is-interactive' : ''}`} aria-hidden="true" style={{ transform: `translate3d(${point.x}px, ${point.y}px, 0)` }}><span className="qa-signal-cursor-ring" /><span className="qa-signal-cursor-dot" /></div>;
+  return <div className={`qa-signal-cursor${point.visible ? ' is-visible' : ''}${point.interactive ? ' is-interactive' : ''}`} aria-hidden="true" style={{ transform: `translate3d(${point.x - 11}px, ${point.y - 11}px, 0)` }}><span className="qa-signal-cursor-ring" /><span className="qa-signal-cursor-dot" /></div>;
 }

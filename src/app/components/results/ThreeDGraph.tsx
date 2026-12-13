@@ -75,8 +75,10 @@ export function ThreeDGraph() {
             appserver: { main: themeColor('--qa-primary'), glow: themeColor('--qa-primary'), emissive: new THREE.Color(themeColor('--qa-primary-strong')) },
             database: { main: themeColor('--qa-success'), glow: themeColor('--qa-success'), emissive: new THREE.Color(themeColor('--qa-success')) },
         };
-        const W = mountRef.current.clientWidth || 900;
-        const H = 560;
+        const getSize = () => ({ width: mountRef.current?.clientWidth || 900, height: mountRef.current?.clientHeight || 560 });
+        const initialSize = getSize();
+        const W = initialSize.width;
+        const H = initialSize.height;
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
         renderer.setSize(W, H);
@@ -208,9 +210,11 @@ export function ThreeDGraph() {
         });
 
         let animId: number; let t = 0;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const animate = () => {
-            animId = requestAnimationFrame(animate); t += 0.016;
-            if (!isDrag) azimuth += 0.0018;
+            if (!reducedMotion) animId = requestAnimationFrame(animate);
+            t += reducedMotion ? 0 : 0.016;
+            if (!reducedMotion && !isDrag) azimuth += 0.0018;
             const dist = camera.position.length();
             camera.position.x = dist * Math.sin(azimuth) * Math.cos(elevation);
             camera.position.y = dist * Math.sin(elevation) + 1.5;
@@ -225,14 +229,14 @@ export function ThreeDGraph() {
                 const isSel = selectedRef.current === n.id;
                 const isHov = hoveredRef.current === n.id;
 
-                const floatY = (mesh.userData.baseY || 0) + Math.sin(t * 0.75 + i * 1.3) * 0.12;
+                const floatY = (mesh.userData.baseY || 0) + (reducedMotion ? 0 : Math.sin(t * 0.75 + i * 1.3) * 0.12);
                 mesh.position.y = floatY; glow.position.y = floatY;
                 mat.emissiveIntensity = isSel ? 1.5 + Math.sin(t * 5) * 0.4 : isHov ? 1.3 : 0.7 + Math.sin(t * 1.4 + i) * 0.18;
                 const gs = isSel ? 1.7 + Math.sin(t * 5) * 0.3 : isHov ? 1.45 : 1.05 + Math.sin(t * 1.2 + i) * 0.07;
                 glow.scale.setScalar(3.2 * gs);
                 const ts = isSel ? 1.22 : isHov ? 1.14 : 1.0;
                 mesh.scale.lerp(new THREE.Vector3(ts, ts, ts), 0.12);
-                if (mesh.userData.type === 'appserver') { mesh.rotation.y = t * 0.38; mesh.rotation.x = t * 0.18; }
+                if (!reducedMotion && mesh.userData.type === 'appserver') { mesh.rotation.y = t * 0.38; mesh.rotation.x = t * 0.18; }
             });
 
             attackMeshes.forEach((m) => {
@@ -244,9 +248,17 @@ export function ThreeDGraph() {
             renderer.render(scene, camera);
         };
         animate();
+        const resizeObserver = new ResizeObserver(() => {
+            const next = getSize();
+            renderer.setSize(next.width, next.height, false);
+            camera.aspect = next.width / next.height;
+            camera.updateProjectionMatrix();
+        });
+        resizeObserver.observe(mountRef.current);
 
         return () => {
-            cancelAnimationFrame(animId);
+            if (animId) cancelAnimationFrame(animId);
+            resizeObserver.disconnect();
             renderer.domElement.removeEventListener('mousemove', onMouseMove);
             renderer.domElement.removeEventListener('click', onClick);
             renderer.dispose();
@@ -258,9 +270,9 @@ export function ThreeDGraph() {
     const nodeViolations = violations.filter(v => v.node_id === selected);
 
     return (
-        <div style={{ display: 'flex', gap: 0, fontFamily: "var(--qa-font-body)", background: themeColor('--qa-void'), borderRadius: 12, overflow: 'hidden', border: `1px solid ${themeColor('--qa-line-strong')}` }}>
+        <div className="qa-three-d-graph" style={{ display: 'flex', gap: 0, fontFamily: "var(--qa-font-body)", background: themeColor('--qa-void'), borderRadius: 12, overflow: 'hidden', border: `1px solid ${themeColor('--qa-line-strong')}` }}>
             <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                <div ref={mountRef} style={{ width: '100%', height: 560, display: 'block' }} />
+                <div ref={mountRef} className="qa-three-d-graph-canvas" style={{ width: '100%', height: 560, display: 'block' }} />
 
                 <div style={{ position: 'absolute', top: 14, left: 14, background: 'color-mix(in srgb, var(--qa-void) 85%, transparent)', backdropFilter: 'blur(12px)', border: '1px solid color-mix(in srgb, var(--qa-primary) 28%, transparent)', borderRadius: 10, padding: '12px 16px', minWidth: 185 }}>
                     <div style={{ fontSize: 9, fontWeight: 700, color: themeColor('--qa-ion'), letterSpacing: '0.14em', marginBottom: 8 }}>SECURITY OVERVIEW</div>
@@ -270,10 +282,10 @@ export function ThreeDGraph() {
                 </div>
 
                 {selected && selNode && (
-                    <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 300, background: 'color-mix(in srgb, var(--qa-base) 95%, transparent)', borderLeft: '1px solid color-mix(in srgb, var(--qa-primary) 20%, transparent)', padding: 20, overflowY: 'auto' }}>
+                    <div className="qa-three-d-graph-detail" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 300, background: 'color-mix(in srgb, var(--qa-base) 95%, transparent)', borderLeft: '1px solid color-mix(in srgb, var(--qa-primary) 20%, transparent)', padding: 20, overflowY: 'auto' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
                             <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 16, fontWeight: 800, color: themeColor('--qa-text') }}>{selNode.label || selNode.id}</div>
-                            <button aria-label="Close node details" onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', color: themeColor('--qa-muted'), cursor: 'pointer' }}><X size={16} aria-hidden="true" /></button>
+                            <button type="button" aria-label="Close node details" onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', color: themeColor('--qa-muted'), cursor: 'pointer' }}><X size={16} aria-hidden="true" /></button>
                         </div>
 
                         <div style={{ marginBottom: 24 }}>

@@ -104,6 +104,32 @@ All data-driven surfaces are expected to expose these states:
 
 The history and findings tables currently render bounded, paginated results from the existing API contract. The implementation follows the headless principles in [TanStack Table](https://github.com/TanStack/table): semantic table markup, feature-owned state, and presentation-independent filtering/action logic. The graph scale path uses existing batching and follows the virtualization boundary described by [TanStack Virtual](https://github.com/TanStack/virtual). No TanStack dependency was added because the current API/page-size bounds do not require it yet; cursor pagination or virtualization should be introduced when those bounds change.
 
+## 2026-12-13 browser audit and refinement pass
+
+The latest local-host review covered the complete route and component surface, not only the landing page. The pass used desktop and narrow mobile viewports, authenticated guest workspace data, reduced-motion-safe browser behavior, and a production build check.
+
+| Surface | Review coverage | Result |
+|---|---|---|
+| Public shell | Home navigation before/after scroll, hero topology, six capability cards, project-sync telemetry, How It Works, footer, theme control, cursor fallback | Scrolled navigation now switches to readable surface tokens; the signal cursor stays centered and only activates on fine pointers; touch and reduced-motion paths remain native and stable. |
+| Public routes | Login, glossary, methodology/trust, report verification, and not-found recovery | Shared spacing, focus states, readable contrast, semantic actions, and recovery links remain consistent across routes. |
+| Workspace shell | Header, sidebar, health state, responsive actions, mobile width constraints, dashboard navigation | Header content is bounded by a structural inner rail; health is announced as live status; the production logo is emitted as an asset; long titles and actions no longer force overflow. |
+| Intake and communication | Upload drop surface, file input, demo launch, chat input, suggestion actions, send control | Upload is a real labeled file-input surface; chat controls have explicit types, labels, focus styling, and explicit transitions. |
+| Dashboard data surfaces | Overview KPI cards, recent sessions, history, reports, settings, empty/loading/error states | KPI reveal no longer leaves cards invisible on mobile or slow frames; glass panels retain readable content order and clear primary actions. |
+| Result workspace | Validation composition, Cytoscape graph, 3D graph, score, violations, quantum risk, AutoFix, compliance, AI chat | 3D canvas responds to its container, pauses animation for reduced-motion users, and keeps detail drawers inside the mobile viewport. |
+| Design system | Tokens, panels, glass layers, buttons, focus rings, contrast pairs, pointer/touch behavior | Layered surfaces use explicit z-order and isolation; hover/focus feedback is intentional; no targeted `transition: all`, hidden outline, or source-path logo regression remains. |
+
+The refinement is guided by [Melon UI](https://www.melonui.dev/components), while preserving Quantum Ares-specific tokens, evidence language, accessibility behavior, and existing API contracts. The visual direction is a restrained “liquid signal” system: translucent panels, restrained cyan/lime signal accents, dimensional topology, and motion that communicates state rather than decoration.
+
+### Final verification evidence
+
+- `npm run typecheck` — passed.
+- `npm run ui:check` — passed: 86 source files, 10 contrast pairs, semantic palette clean.
+- `npm run build` — passed; the compiled output includes a hashed logo asset and all route chunks.
+- `npm run test:e2e` — passed: 7 tests, including graph scale and result-view flows.
+- `py -m pytest -q` — passed: 40 tests; existing dependency deprecation warnings remain non-blocking.
+- Local smoke check — `http://127.0.0.1:5173/` and `http://127.0.0.1:8000/api/v1/health` both returned HTTP 200.
+- `git diff --check` — passed; only expected CRLF normalization notices were reported for two existing TypeScript files.
+
 ## Verification commands
 
 ```powershell
