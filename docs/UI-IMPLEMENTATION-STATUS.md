@@ -120,6 +120,20 @@ The latest local-host review covered the complete route and component surface, n
 
 The refinement is guided by [Melon UI](https://www.melonui.dev/components), while preserving Quantum Ares-specific tokens, evidence language, accessibility behavior, and existing API contracts. The visual direction is a restrained “liquid signal” system: translucent panels, restrained cyan/lime signal accents, dimensional topology, and motion that communicates state rather than decoration.
 
+### Homepage liquid-glass component inventory
+
+The homepage now has explicit component boundaries for the premium interaction layer:
+
+| Component | Pattern applied | Verification |
+|---|---|---|
+| `HomeGlassNav` | Liquid Dimensional Nav-inspired centered glass rail, bounded three-column desktop layout, mobile navigation sheet, theme-aware surface, and explicit ARIA menu state | Scraped at desktop/tablet/mobile sizes; menu opens, exposes three links, and closes after navigation. |
+| `GlassFeatureCard` | Proximity Glass Grid / Anti-Gravity Bento-inspired pointer light, depth lift, indexed glass card, and six-signal grid | Six cards render; hover changes both transform and proximity glow without changing document width. |
+| `ArchitectureField` | Project-specific 3D perspective grid, topology nodes, signal links, orbit rings, and security core inspired by interactive graph/background patterns | Rendered behind the hero at every tested breakpoint; hidden motion under reduced-motion preference. |
+| `SignalCursor` | Crosshair/terminal-cursor-inspired fine-pointer signal cursor | Remains touch-safe and hidden for coarse pointers/reduced motion. |
+| `DemoTopology` + `ProjectSyncPanel` | Interactive graph network and dimensional data-pad-inspired topology/evidence surfaces | Both remain aligned with hero copy and the new header at all tested breakpoints. |
+
+The alignment scrape tested `1920×900`, `1440×900`, `1280×720`, `1024×768`, `768×900`, and `390×844`. It asserted zero header/topology overlap, zero hero-copy/topology overlap, no horizontal overflow, six feature cards, the architecture field, and the project-sync panel at each size. The interaction scrape also verified the scroll-state glass header, feature-card hover glow, mobile menu state, and reduced-motion animation shutdown.
+
 ### Final verification evidence
 
 - `npm run typecheck` — passed.

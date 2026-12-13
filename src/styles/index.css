@@ -228,3 +228,32 @@ input:focus, select:focus, textarea:focus { border-color: var(--c-accent); box-s
   .qa-project-sync::after { display: none; }
   .qa-home-theme-toggle { transition: none; }
 }
+
+/* Home background: a restrained 3D architecture field, inspired by topology maps and liquid glass surfaces. */
+.qa-architecture-field { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: .72; }
+.qa-architecture-field-grid { position: absolute; right: -10%; bottom: -20%; left: 42%; height: 72%; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--qa-primary) 13%, transparent) 0 1px, transparent 1px 52px), repeating-linear-gradient(0deg, color-mix(in srgb, var(--qa-ion) 10%, transparent) 0 1px, transparent 1px 52px); mask-image: linear-gradient(to bottom, transparent, black 22%, black 75%, transparent); transform: perspective(760px) rotateX(58deg) rotateZ(-4deg); transform-origin: center top; animation: qa-architecture-grid-drift 14s ease-in-out infinite; }
+.qa-architecture-field-horizon { position: absolute; top: 48%; right: 6%; left: 46%; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--qa-primary) 45%, transparent), transparent); box-shadow: 0 0 26px color-mix(in srgb, var(--qa-primary) 22%, transparent); }
+.qa-architecture-field-core { position: absolute; top: 42%; right: 20%; display: grid; place-items: center; width: 74px; height: 74px; border: 1px solid color-mix(in srgb, var(--qa-primary) 50%, transparent); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--qa-primary) 22%, transparent), transparent 68%); box-shadow: 0 0 36px color-mix(in srgb, var(--qa-primary) 24%, transparent), inset 0 0 20px color-mix(in srgb, var(--qa-ion) 18%, transparent); transform: translateZ(0); animation: qa-architecture-core-pulse 3.6s ease-in-out infinite; }
+.qa-architecture-field-core::before, .qa-architecture-field-core::after { position: absolute; inset: -13px; border: 1px solid color-mix(in srgb, var(--qa-ion) 25%, transparent); border-radius: inherit; content: ''; transform: rotate(35deg) scaleX(1.4); }
+.qa-architecture-field-core::after { inset: -22px; border-color: color-mix(in srgb, var(--qa-secondary) 22%, transparent); transform: rotate(-35deg) scaleX(1.4); }
+.qa-architecture-field-core span { width: 12px; height: 12px; border: 2px solid var(--qa-primary); border-radius: 50%; background: var(--qa-void); box-shadow: 0 0 20px var(--qa-primary); }
+.qa-architecture-field-orbit { position: absolute; top: 35%; right: 10%; width: 300px; height: 150px; border: 1px solid color-mix(in srgb, var(--qa-primary) 18%, transparent); border-radius: 50%; transform: rotate(-20deg); }
+.qa-architecture-field-orbit::after { position: absolute; top: -4px; left: 42%; width: 7px; height: 7px; border-radius: 50%; background: var(--qa-secondary); box-shadow: 0 0 16px var(--qa-secondary); content: ''; }
+.qa-architecture-field-orbit.is-orbit-two { top: 46%; right: 6%; width: 420px; height: 210px; border-color: color-mix(in srgb, var(--qa-ion) 14%, transparent); transform: rotate(28deg); }
+.qa-architecture-field-orbit.is-orbit-two::after { top: auto; right: 11%; bottom: -4px; left: auto; background: var(--qa-ion); box-shadow: 0 0 16px var(--qa-ion); }
+.qa-architecture-field-links i { position: absolute; display: block; height: 1px; transform-origin: left center; background: linear-gradient(90deg, color-mix(in srgb, var(--qa-primary) 52%, transparent), transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--qa-primary) 24%, transparent); }
+.qa-architecture-field-links .is-link-one { top: 48%; right: 22%; width: 180px; transform: rotate(-28deg); }
+.qa-architecture-field-links .is-link-two { top: 52%; right: 18%; width: 250px; transform: rotate(18deg); }
+.qa-architecture-field-links .is-link-three { top: 64%; right: 26%; width: 170px; transform: rotate(42deg); background: linear-gradient(90deg, color-mix(in srgb, var(--qa-secondary) 48%, transparent), transparent); }
+.qa-architecture-field-node { position: absolute; display: grid; place-items: center; min-width: 52px; height: 24px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--qa-text) 18%, transparent); border-radius: 6px; color: var(--qa-muted); background: color-mix(in srgb, var(--qa-panel) 70%, transparent); box-shadow: inset 0 1px color-mix(in srgb, var(--qa-text) 10%, transparent), 0 10px 24px color-mix(in srgb, var(--qa-void) 18%, transparent); font-family: var(--qa-font-mono); font-size: 8px; letter-spacing: .12em; backdrop-filter: blur(10px); transform: perspective(500px) rotateX(16deg) rotateY(-12deg); }
+.qa-architecture-field-node b { font-weight: 700; }
+.qa-architecture-field-node.is-edge { top: 30%; right: 37%; color: var(--qa-danger); }
+.qa-architecture-field-node.is-app { top: 58%; right: 33%; color: var(--qa-primary); }
+.qa-architecture-field-node.is-data { top: 70%; right: 12%; color: var(--qa-ion); }
+.qa-architecture-field-node.is-sign { top: 26%; right: 11%; color: var(--qa-secondary); }
+.qa-architecture-field-caption { position: absolute; right: 9%; bottom: 10%; color: color-mix(in srgb, var(--qa-primary) 50%, transparent); font-family: var(--qa-font-mono); font-size: 9px; letter-spacing: .16em; }
+@keyframes qa-architecture-grid-drift { 0%, 100% { transform: perspective(760px) rotateX(58deg) rotateZ(-4deg) translateY(0); } 50% { transform: perspective(760px) rotateX(58deg) rotateZ(-4deg) translateY(15px); } }
+@keyframes qa-architecture-core-pulse { 0%, 100% { transform: scale(1); opacity: .68; } 50% { transform: scale(1.06); opacity: 1; } }
+@media (max-width: 900px) { .qa-architecture-field { opacity: .42; }.qa-architecture-field-grid { right: -34%; left: 28%; }.qa-architecture-field-core { right: 17%; }.qa-architecture-field-caption { right: 6%; } }
+@media (max-width: 760px) { .qa-architecture-field { opacity: .2; }.qa-architecture-field-grid { right: -70%; left: -10%; }.qa-architecture-field-node, .qa-architecture-field-caption { display: none; }.qa-architecture-field-core { top: 18%; right: 10%; }.qa-architecture-field-orbit { top: 13%; right: -20%; }.qa-architecture-field-orbit.is-orbit-two { top: 28%; right: -42%; } }
+@media (prefers-reduced-motion: reduce) { .qa-architecture-field-grid, .qa-architecture-field-core { animation: none; } }
