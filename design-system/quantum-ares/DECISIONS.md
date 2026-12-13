@@ -20,4 +20,5 @@ No `@fontsource-variable/instrument-serif` package exists. The available `@fonts
 
 - Purple/violet/indigo accents: rejected by the hard palette constraint and removed from canonical tokens.
 - Remote Google Fonts: rejected because production needs self-hosted, cacheable fonts and a deterministic CSP.
-- Decorative landing Three.js scene: retained only as a temporary compatibility path; U4 must replace it with a real-data SVG/canvas graph and keep Three.js lazy to 3D results.
+- Decorative landing Three.js scene: removed from the landing route and replaced with the stable bank topology fixture; Three.js remains lazy for the 3D results view.
+- TanStack Table and TanStack Virtual: reviewed as references for headless table semantics, stable row rendering, and virtualization boundaries. The current session/history/graph surfaces use bounded datasets and existing batching, so no dependency was added yet; adoption remains a focused follow-up if production datasets exceed those bounds.

@@ -1,126 +1,67 @@
-import { useEffect, useState } from 'react';
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer, Tooltip } from 'recharts';
+import { AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { scoreBand, securityIndex } from '../../data/scoring';
-
-const C = {
-  navy: 'var(--c-primary)',
-  blue: 'var(--c-accent)',
-  blueLight: 'var(--c-accent-light)',
-  card: 'var(--c-bg-card)',
-  border: 'var(--c-border)',
-  textSub: 'var(--c-text-sub)',
-};
-
-function ScoreRing({ score, size = 120 }: { score: number; size?: number }) {
-  const [displayed, setDisplayed] = useState(0);
-  const circumference = 2 * Math.PI * (size / 2 - 10);
-
-  useEffect(() => {
-    let current = 0;
-    const step = score / 60;
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= score) { setDisplayed(score); clearInterval(timer); return; }
-      setDisplayed(Math.floor(current));
-    }, 16);
-    return () => clearInterval(timer);
-  }, [score]);
-
-  return (
-    <div style={{ position: 'relative', width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)', position: 'absolute' }}>
-        <circle cx={size / 2} cy={size / 2} r={size / 2 - 10} fill="none" stroke="color-mix(in srgb, var(--qa-primary) 12%, transparent)" strokeWidth={10} />
-        <circle
-          cx={size / 2} cy={size / 2} r={size / 2 - 10}
-          fill="none" stroke={C.blue} strokeWidth={10}
-          strokeDasharray={`${(displayed / 100) * circumference} ${circumference}`}
-          strokeLinecap="round"
-          style={{ transition: 'none' }}
-        />
-      </svg>
-      <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-        <div style={{ fontFamily: "var(--qa-font-display)", fontSize: size > 100 ? 32 : 20, fontWeight: 800, color: C.blue, lineHeight: 1 }}>
-          {displayed}
-        </div>
-        <div style={{ color: C.textSub, fontSize: 11 }}>/100</div>
-      </div>
-    </div>
-  );
-}
-
-function getBarColor(score: number) {
-  if (score >= 80) return 'var(--qa-success)';
-  if (score >= 70) return 'var(--qa-warning)';
-  return 'var(--qa-danger)';
-}
+import { BandChip, MonoLabel, Meter, Panel, ScoreDial, SeverityPill, Surface } from '../../../design';
 
 const SEVERITY_RANK: Record<string, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
+const SEVERITY_LEVELS = ['critical', 'high', 'medium', 'low', 'info'] as const;
+
+function severityLevel(value: unknown) {
+  const normalized = String(value || 'info').toLowerCase();
+  return (SEVERITY_LEVELS.includes(normalized as typeof SEVERITY_LEVELS[number]) ? normalized : 'info') as typeof SEVERITY_LEVELS[number];
+}
 
 export function ScoreDashboard() {
   const { scores, violationDetails } = useGraphContext();
-
   const engines = [
-    { name: 'Zero-Trust', score: scores.zeroTrust, label: 'Zero-Trust Score' },
-    { name: 'Quantum Vuln', score: scores.quantumVuln, label: 'Quantum Vuln Index' },
-    { name: 'Attack Path', score: scores.attackPath, label: 'Attack Path Score' },
-    { name: 'Supply Chain', score: scores.supplyChain, label: 'Supply Chain Score' },
-    { name: 'Compliance', score: scores.compliance, label: 'Compliance Score' },
+    { name: 'Zero-Trust', score: scores.zeroTrust, label: 'Boundary assurance' },
+    { name: 'Quantum Vuln', score: scores.quantumVuln, label: 'Post-quantum exposure' },
+    { name: 'Attack Path', score: scores.attackPath, label: 'Path containment' },
+    { name: 'Supply Chain', score: scores.supplyChain, label: 'Dependency integrity' },
+    { name: 'Compliance', score: scores.compliance, label: 'Control evidence' },
   ];
-
-  const radarData = engines.map((e) => ({ subject: e.name, score: e.name === 'Quantum Vuln' ? 100 - e.score : e.score }));
+  const radarData = engines.map((engine) => ({ subject: engine.name, score: engine.name === 'Quantum Vuln' ? 100 - engine.score : engine.score }));
   const index = securityIndex(scores);
   const band = scoreBand(index);
   const priority = engines.slice().sort((left, right) => (left.name === 'Quantum Vuln' ? 100 - left.score : left.score) - (right.name === 'Quantum Vuln' ? 100 - right.score : right.score))[0];
   const topRisks = violationDetails.slice().sort((left, right) => (SEVERITY_RANK[String(left.severity).toUpperCase()] ?? 9) - (SEVERITY_RANK[String(right.severity).toUpperCase()] ?? 9)).slice(0, 3);
 
   return (
-    <div style={{ padding: 16 }}>
-      <section className="qa-panel" aria-label="CISO executive summary" style={{ marginBottom: 24, padding: 20 }}>
-        <div style={{ color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', marginBottom: 8 }}>CISO EXECUTIVE SUMMARY</div>
-        <h2 style={{ margin: 0, color: C.navy, fontFamily: "var(--qa-font-display)", fontSize: 20 }}>Security Index: {index}/100 · {band.name}</h2>
-        <p style={{ margin: '8px 0 0', color: C.textSub, lineHeight: 1.6 }}>The first remediation conversation should focus on <strong>{priority.name}</strong>. This summary uses the five measured engine scores and {violationDetails.length} findings; blockchain anchoring is not assumed.</p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}><span style={{ color: band.color, fontWeight: 800 }}>{band.name}</span><span style={{ color: C.textSub }}>Higher is safer; Quantum Vuln is inverted because higher QVI is risk.</span></div>
-        <div aria-label="Top risks" style={{ marginTop: 16, display: 'grid', gap: 6 }}>
-          <strong style={{ color: C.navy }}>Top risks</strong>
-          {topRisks.length ? topRisks.map((risk: any, index: number) => <div key={`${risk.id || risk.rule_id || 'risk'}-${index}`} style={{ color: C.textSub, fontSize: 13 }}><span style={{ color: risk.severity === 'CRITICAL' ? 'var(--qa-danger)' : 'var(--qa-warning)', fontWeight: 800 }}>{risk.severity || 'RISK'}</span> · {risk.description || risk.title || risk.rule_id}</div>) : <div style={{ color: C.textSub, fontSize: 13 }}>No findings are recorded for this scan.</div>}
+    <div className="qa-score-workspace">
+      <Panel eyebrow="Decision brief" title="CISO executive summary" description="A weighted view across the five validation engines, with quantum exposure inverted so higher is safer." className="qa-score-summary-panel">
+        <div className="qa-score-summary-layout">
+          <ScoreDial score={index} size={174} />
+          <div className="qa-score-summary-copy">
+            <BandChip score={index} />
+            <h2>Security Index: {index}/100 · {band.name}</h2>
+            <p>The first remediation conversation should focus on <strong>{priority.name}</strong>. This scan contains {violationDetails.length} findings and does not assume blockchain anchoring.</p>
+            <div className="qa-score-summary-meta"><span><ShieldCheck size={14} aria-hidden="true" />Evidence weighted</span><span><AlertTriangle size={14} aria-hidden="true" />{violationDetails.length} findings</span></div>
+          </div>
         </div>
-      </section>
-      <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-      {/* Radar Chart side */}
-      <div className="qa-panel" style={{ flex: 1, minWidth: 320, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24 }}>
-        <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
-          Risk Surface Mapping
-        </div>
-        <div style={{ width: '100%', height: 280 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-              <PolarGrid stroke="color-mix(in srgb, var(--qa-void) 8%, transparent)" />
-              <PolarAngleAxis dataKey="subject" tick={{ fill: C.textSub, fontSize: 12, fontFamily: 'var(--qa-font-body)' }} />
-              <Radar name="Score" dataKey="score" stroke={C.blue} fill={C.blue} fillOpacity={0.15} strokeWidth={2} />
-              <Tooltip
-                contentStyle={{ background: 'var(--qa-text)', border: `1px solid ${C.border}`, borderRadius: 8, color: C.navy }}
-                formatter={(val) => [`${val}/100`, 'Score']}
-              />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
+      </Panel>
+
+      <div className="qa-score-grid">
+        <Panel eyebrow="Five engines" title="Risk surface mapping" description="Relative posture by engine; the outer shape is a directional comparison, not a certification.">
+          <div className="qa-score-radar"><ResponsiveContainer width="100%" height="100%"><RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}><PolarGrid stroke="var(--qa-line)" /><PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--qa-muted)', fontSize: 11, fontFamily: 'var(--qa-font-body)' }} /><Radar name="Score" dataKey="score" stroke="var(--qa-primary)" fill="var(--qa-primary)" fillOpacity={0.14} strokeWidth={2} /><Tooltip contentStyle={{ background: 'var(--qa-panel)', border: '1px solid var(--qa-line-strong)', borderRadius: 8, color: 'var(--qa-text)' }} formatter={(value) => [`${value}/100`, 'Score']} /></RadarChart></ResponsiveContainer></div>
+          <div className="qa-score-radar-note"><MonoLabel tone="primary">Reading the surface</MonoLabel><span>Higher coverage expands the shape. Review the smallest edge first.</span></div>
+        </Panel>
+
+        <Panel eyebrow="Engine telemetry" title="Individual scores" description="Every score stays traceable to a distinct control conversation.">
+          <div className="qa-engine-grid">
+            {engines.map((engine) => {
+              const effectiveScore = engine.name === 'Quantum Vuln' ? 100 - engine.score : engine.score;
+              return <Surface key={engine.name} as="article" variant="raised" className="qa-engine-card"><div className="qa-engine-card-header"><MonoLabel>{engine.name}</MonoLabel><ArrowRight size={14} aria-hidden="true" /></div><ScoreDial score={effectiveScore} size={106} label="assurance" /><p>{engine.label}</p><Meter value={effectiveScore} label={`${Math.round(effectiveScore)}/100`} tone={effectiveScore < 60 ? 'danger' : effectiveScore < 80 ? 'copper' : 'primary'} /></Surface>;
+            })}
+          </div>
+        </Panel>
       </div>
-      {/* Individual Scores side */}
-      <div className="qa-panel" style={{ flex: 1, padding: 24 }}>
-        <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 16, fontWeight: 700, color: C.navy, marginBottom: 16 }}>
-          Individual Scores
+
+      <Panel eyebrow="Prioritization" title="Top risks" description="The highest-severity findings currently shaping the score.">
+        <div className="qa-score-risk-list" aria-label="Top risks">
+          {topRisks.length ? topRisks.map((risk: any, index: number) => <div className="qa-score-risk-row" key={`${risk.id || risk.rule_id || 'risk'}-${index}`}><SeverityPill level={severityLevel(risk.severity)} /><div><strong>{risk.title || risk.description || risk.rule_id || 'Unclassified finding'}</strong><span>{risk.node || risk.node_id || 'Node not specified'}</span></div><ArrowRight size={15} aria-hidden="true" /></div>) : <div className="qa-score-no-risks"><ShieldCheck size={18} aria-hidden="true" />No findings are recorded for this scan.</div>}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center' }}>
-          {engines.map((engine) => (
-            <div key={engine.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-              <ScoreRing score={engine.score} size={100} />
-              <div style={{ fontSize: 14, color: C.navy, fontWeight: 500 }}>{engine.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-      </div>
+      </Panel>
     </div>
   );
 }

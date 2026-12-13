@@ -29,5 +29,5 @@ export function PasswordInput({ label = 'Password', ...props }: Omit<InputHTMLAt
 }
 
 export function Tabs({ items, active, onChange }: { items: Array<{ id: string; label: string }>; active: string; onChange: (id: string) => void }) {
-  return <div className="qa-design-tabs" role="tablist" aria-label="View sections">{items.map((item) => <button key={item.id} type="button" role="tab" aria-selected={active === item.id} className={active === item.id ? 'is-active' : ''} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>;
+  return <div className="qa-design-tabs" aria-label="View sections">{items.map((item) => <button key={item.id} type="button" aria-pressed={active === item.id} className={active === item.id ? 'is-active' : ''} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>;
 }
