@@ -147,7 +147,10 @@ npm ci
 Run the backend and frontend in separate terminals:
 
 ```powershell
-.\.venv311\Scripts\python.exe -m uvicorn saas_platform.backend.main:app --port 8000
+$env:CORS_ORIGINS='http://127.0.0.1:5173'
+.\.venv311\Scripts\python.exe -m uvicorn saas_platform.backend.main:app --host 127.0.0.1 --port 8000
+
+$env:VITE_API_URL='http://127.0.0.1:8000'
 npm run dev:frontend -- --host 127.0.0.1 --port 5173
 ```
 
@@ -236,6 +239,7 @@ risk register.
 
 - [`DESIGN.md`](DESIGN.md) — interface direction, tokens, typography, interaction rules, and responsive review notes.
 - [`docs/UI-REVAMP-STRATEGY.md`](docs/UI-REVAMP-STRATEGY.md) — the revamp thesis, workstreams, implementation rules, and verification matrix.
+- [`docs/CODEMAP.md`](docs/CODEMAP.md) — the frontend tree, route/component map, U0 baseline metrics, import evidence, and refactor seams.
 - [`docs/PROJECT-COMPLETE-STATE.md`](docs/PROJECT-COMPLETE-STATE.md) — the detailed component map, runtime conditions, verification evidence, Git state, and remaining limitations.
 - [`docs/PROJECT_STATUS_AND_COMPARISON.md`](docs/PROJECT_STATUS_AND_COMPARISON.md) — workspace audit and group comparison.
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) — goal-by-goal delivery evidence and risks.
