@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import { UploadCloud, CheckCircle, Loader, Landmark, Hospital, Building2, Check } from 'lucide-react';
+import { ArrowLeft, UploadCloud, CheckCircle, Loader, Landmark, Hospital, Building2, Check } from 'lucide-react';
 import { ValidationResults } from '../results/ValidationResults';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { useSessions } from '../../hooks/useSessions';
 import { useScanPolling } from '../../hooks/useScanPolling';
 import { normalizeApiError } from '../../../services/api';
+import { Button, ErrorState, PageHeader } from '../../../design';
 
 const C = {
   navy: 'var(--c-primary)',
@@ -101,25 +102,16 @@ export function UploadTab() {
 
   if (stage === 'done') {
     return (
-      <div className="qa-page qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
-        <button
-          onClick={() => { setStage('idle'); setActiveSessionId(null); }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 8,
-            background: 'none', border: 'none', color: C.blue,
-            cursor: 'pointer', fontSize: 14, fontWeight: 600,
-            marginBottom: 24, fontFamily: "var(--qa-font-body)", padding: 0,
-          }}
-        >
-          ← New Validation
-        </button>
+      <div className="qa-page qa-upload-page">
+        <Button type="button" variant="ghost" onClick={() => { setStage('idle'); setActiveSessionId(null); }}><ArrowLeft size={15} aria-hidden="true" />New validation</Button>
         <ValidationResults sessionName={sessionName} />
       </div>
     );
   }
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
+    <div className="qa-page qa-upload-page">
+      <PageHeader eyebrow="Workspace / validation" title="Validate your infrastructure" description="Upload a topology or start with a demo scenario. QUANTUM·ARES will trace the graph, score five security dimensions, and produce verifiable evidence." />
       <style>{`
         .upload-zone {
           border: 2px dashed color-mix(in srgb, var(--qa-primary) 30%, transparent);
@@ -157,14 +149,13 @@ export function UploadTab() {
       `}</style>
 
       {/* Drop Zone */}
-      {uploadError && <div role="alert" style={{ maxWidth: 600, margin: '0 auto 20px', padding: '12px 16px', borderRadius: 8, color: 'var(--qa-danger)', background: 'color-mix(in srgb, var(--qa-danger) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--qa-danger) 20%, transparent)' }}>{uploadError}</div>}
+      {uploadError && <ErrorState description={uploadError} />}
       <div
-        className={`upload-zone${dragOver ? ' drag-over' : ''}`}
+        className={`qa-upload-zone${dragOver ? ' drag-over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         onClick={() => fileRef.current?.click()}
-        style={{ maxWidth: 600, margin: '0 auto 40px' }}
       >
         <input
           ref={fileRef}
@@ -176,31 +167,31 @@ export function UploadTab() {
             if (file) startValidation(file.name.replace(/\.(json|yaml|yml|tf)$/, ''), file, null);
           }}
         />
-        <div style={{ width: 64, height: 64, background: C.blueLight, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-          <UploadCloud size={32} color={C.blue} />
+        <div className="qa-upload-mark">
+          <UploadCloud size={30} aria-hidden="true" />
         </div>
-        <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 20, fontWeight: 700, color: C.navy, marginBottom: 8 }}>
+        <div className="qa-upload-zone-title">
           Drop your infrastructure file here
         </div>
-        <div style={{ color: C.textSub, fontSize: 14, marginBottom: 8 }}>
+        <div className="qa-upload-zone-copy">
           Supports JSON, YAML, Terraform (.tf)
         </div>
-        <span style={{ color: C.blue, fontSize: 14, textDecoration: 'underline', cursor: 'pointer' }}>
+        <span className="qa-upload-browse">
           or click to browse
         </span>
       </div>
 
       {/* Demo scenarios */}
       {stage === 'idle' && (
-        <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <div style={{ color: C.textSub, fontSize: 14, textAlign: 'center', marginBottom: 16 }}>
+        <div className="qa-upload-demos">
+          <div className="qa-upload-demos-label">
             Or try a demo scenario:
           </div>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="qa-upload-demo-grid">
             {DEMO_SCENARIOS.map((s) => (
-              <button key={s.label} className="qa-demo-btn" onClick={() => startValidation(s.label.split('Load ')[1], null, s.name)}>
+              <button type="button" key={s.label} className="qa-demo-card" onClick={() => startValidation(s.label.split('Load ')[1], null, s.name)}>
                 <s.icon size={18} aria-hidden="true" />
-                {s.label}
+                <span><strong>{s.label}</strong><small>{s.name} · deterministic fixture</small></span>
               </button>
             ))}
           </div>
