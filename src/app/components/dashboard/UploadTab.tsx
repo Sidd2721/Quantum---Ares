@@ -119,7 +119,7 @@ export function UploadTab() {
           padding: 60px 40px;
           text-align: center;
           cursor: pointer;
-          transition: all 0.3s;
+          transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
           background: var(--c-gradient-surface);
         }
         .upload-zone:hover, .upload-zone.drag-over {
@@ -137,7 +137,7 @@ export function UploadTab() {
           font-family: var(--qa-font-body);
           font-weight: 500;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
           display: flex;
           align-items: center;
           gap: 8px;

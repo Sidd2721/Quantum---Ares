@@ -48,7 +48,7 @@
 .qa-design-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid transparent; border-radius: var(--qa-radius-sm); color: var(--qa-text); font-weight: 700; cursor: pointer; transition: transform var(--qa-motion-fast) var(--qa-ease), border-color var(--qa-motion-fast) ease, background-color var(--qa-motion-fast) ease, box-shadow var(--qa-motion-fast) ease; }
 .qa-design-button:hover { transform: translateY(-2px); }
 .qa-design-button:active { transform: translateY(0); }
-.qa-design-button-primary { border-color: color-mix(in srgb, var(--qa-primary) 70%, transparent); color: var(--qa-void); background: var(--qa-primary); box-shadow: 0 10px 26px var(--qa-primary-soft); }
+.qa-design-button-primary { border-color: color-mix(in srgb, var(--qa-primary) 70%, transparent); color: var(--qa-on-primary); background: var(--qa-primary); box-shadow: 0 10px 26px var(--qa-primary-soft); }
 .qa-design-button-secondary { border-color: var(--qa-line-strong); background: var(--qa-raised); }
 .qa-design-button-ghost { border-color: transparent; background: transparent; }
 .qa-design-button-danger { border-color: color-mix(in srgb, var(--qa-danger) 55%, transparent); color: var(--qa-danger); background: var(--qa-danger-soft); }

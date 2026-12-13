@@ -61,6 +61,8 @@ The remaining release work is verification and documentation accuracy: run the c
 | Component | Role |
 |---|---|
 | `DemoTopology` | SVG topology generated from `BANK_DEMO_GRAPH`; zones, nodes, edges, attack path, legend, and accessible description. |
+| `ProjectSyncPanel` | Glass telemetry panel explaining topology intake, five engines, evidence readiness, six capabilities, and RSA output. |
+| `SignalCursor` | Fine-pointer-only signal cursor with interactive hover expansion and reduced-motion/touch fallback. |
 | `JudgeTour` | Landing page guided tour for evaluation and first-run orientation. |
 | `bankDemoGraph.ts` | Stable frontend fixture mirrored from `saas_platform/backend/demo/demo_bank.json`; six nodes and five edges. |
 

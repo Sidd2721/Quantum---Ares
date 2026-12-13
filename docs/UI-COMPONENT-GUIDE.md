@@ -59,3 +59,5 @@ The UI check rejects legacy fonts, forbidden palette families, emoji icons, and 
 The [UI UX Pro Max skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) was reviewed as a process guide for inspecting the existing system first, migrating semantic roles in small batches, and validating contrast, focus, responsive behavior, themes, and reduced motion. It was not installed or vendored into this repository.
 
 The data-heavy surfaces also reference [TanStack Table](https://github.com/TanStack/table) for headless table state and semantic markup, and [TanStack Virtual](https://github.com/TanStack/virtual) for the future virtualization boundary. The current bounded API results do not justify adding either dependency yet.
+
+Melon UI's glass, status-grid, cursor, and interaction catalog was used as a visual reference for the Project Sync panel and signal cursor. Obscura was reviewed as a browser-automation reference for repeatable localhost review. Neither dependency or repository is copied into the application; the implementation remains native React/CSS with the local accessibility contract.
