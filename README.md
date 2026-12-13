@@ -106,7 +106,7 @@ The `quantum_ares_core` package contains parsers, graph construction,
 deterministic engines, scoring, confidence, AutoFix, advisory templates,
 compliance checks, and report support. Tier-2 ML retrieval is optional and is
 disabled by default in the core install. The measured release catalog contains
-20 Zero-Trust rules and 10 Tier-1 advisory templates.
+20 rules and 10 templates: the Zero-Trust rule set and Tier-1 advisory catalog.
 
 ## Repository structure
 
