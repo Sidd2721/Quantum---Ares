@@ -53,3 +53,9 @@ npm run test:e2e
 ```
 
 The UI check rejects legacy fonts, forbidden palette families, emoji icons, and hard-coded colors outside token files. Manual review still covers keyboard focus, contrast in both themes, reduced motion/transparency, responsive wrapping, and the squint/swap-logo/template-tell checks.
+
+## External implementation references
+
+The [UI UX Pro Max skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) was reviewed as a process guide for inspecting the existing system first, migrating semantic roles in small batches, and validating contrast, focus, responsive behavior, themes, and reduced motion. It was not installed or vendored into this repository.
+
+The data-heavy surfaces also reference [TanStack Table](https://github.com/TanStack/table) for headless table state and semantic markup, and [TanStack Virtual](https://github.com/TanStack/virtual) for the future virtualization boundary. The current bounded API results do not justify adding either dependency yet.

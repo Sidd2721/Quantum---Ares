@@ -106,29 +106,29 @@ The `LOC` column is the source line count at the U0 snapshot. `Imports` is the n
 | `src/app/App.tsx` | 33 | 8 | 5 | Suspense, providers, error boundary |
 | `src/app/routes.tsx` | 69 | 3 | 1 | All route declarations; lazy page imports |
 | `src/app/pages/HomePage.tsx` | 670 | 7 | 4 | Largest public page; landing narrative and data-backed topology |
-| `src/app/pages/LoginPage.tsx` | 363 | 4 | 1 | Large inline-style auth screen; U3 target |
+| `src/app/pages/LoginPage.tsx` | 363 | 4 | 1 | Tokenized split auth surface with protected-destination preservation |
 | `src/app/pages/DashboardPage.tsx` | 30 | 4 | 2 | Dashboard shell |
-| `src/app/pages/GlossaryPage.tsx` | 11 | 1 | 1 | Static route wrapper |
-| `src/app/pages/TrustDocsPage.tsx` | 11 | 1 | 0 | Three pathname-selected trust pages |
-| `src/app/pages/ReportVerifyPage.tsx` | 21 | 3 | 2 | Public verification wrapper |
+| `src/app/pages/GlossaryPage.tsx` | 11 | 1 | 1 | Responsive indexed glossary cards |
+| `src/app/pages/TrustDocsPage.tsx` | 11 | 1 | 0 | Three pathname-selected trust-center panel sets |
+| `src/app/pages/ReportVerifyPage.tsx` | 21 | 3 | 2 | Public verification form and signed result state |
 | `src/app/pages/ScanDeepLinkPage.tsx` | 18 | 5 | 3 | Scan route wrapper |
-| `src/app/pages/SettingsPage.tsx` | 18 | 4 | 2 | Settings route wrapper |
-| `src/app/pages/NotFoundPage.tsx` | 4 | 1 | 0 | Fallback route |
-| `src/app/components/layout/Header.tsx` | 95 | 4 | 2 | Health indicator, theme, controls |
-| `src/app/components/layout/Sidebar.tsx` | 155 | 3 | 1 | Dashboard navigation |
+| `src/app/pages/SettingsPage.tsx` | 18 | 4 | 2 | Destructive workspace control panel |
+| `src/app/pages/NotFoundPage.tsx` | 4 | 1 | 0 | Graph-themed fallback card |
+| `src/app/components/layout/Header.tsx` | 95 | 4 | 2 | Tokenized health indicator, theme, controls |
+| `src/app/components/layout/Sidebar.tsx` | 155 | 3 | 1 | Tokenized responsive dashboard navigation |
 | `src/app/components/NetworkStatus.tsx` | 13 | 1 | 0 | Browser offline banner |
 | `src/app/components/ErrorBoundary.tsx` | 23 | 1 | 0 | Render failure fallback |
 | `src/app/components/home/JudgeTour.tsx` | 26 | 1 | 0 | Guided landing tour |
 | `src/app/components/home/DemoTopology.tsx` | 151 | 3 | 0 | Accessible bank demo topology rendered from the stable fixture |
-| `src/app/components/dashboard/OverviewTab.tsx` | 199 | 5 | 2 | Overview KPIs and recent scans |
-| `src/app/components/dashboard/HistoryTab.tsx` | 194 | 6 | 3 | Search/history view |
-| `src/app/components/dashboard/UploadTab.tsx` | 249 | 8 | 5 | Upload/demo workflow |
-| `src/app/components/dashboard/ReportsTab.tsx` | 69 | 4 | 2 | Report inventory |
-| `src/app/components/results/ValidationResults.tsx` | 176 | 12 | 10 | Results composition; highest local coupling |
+| `src/app/components/dashboard/OverviewTab.tsx` | 199 | 5 | 2 | Command center, posture cards, recent evidence |
+| `src/app/components/dashboard/HistoryTab.tsx` | 194 | 6 | 3 | Bounded semantic history table and result drill-in |
+| `src/app/components/dashboard/UploadTab.tsx` | 249 | 8 | 5 | Premium upload/demo workflow and telemetry |
+| `src/app/components/dashboard/ReportsTab.tsx` | 69 | 4 | 2 | Signed report archive, verify, download |
+| `src/app/components/results/ValidationResults.tsx` | 176 | 12 | 10 | Result shell, export, lazy views, tab state |
 | `src/app/components/results/GraphView.tsx` | 652 | 4 | 1 | Cytoscape graph; largest logic file |
 | `src/app/components/results/ThreeDGraph.tsx` | 274 | 3 | 1 | Three.js result graph |
-| `src/app/components/results/ScoreDashboard.tsx` | 116 | 4 | 2 | Score dimensions |
-| `src/app/components/results/ViolationPanel.tsx` | 157 | 3 | 1 | Findings/remediation |
+| `src/app/components/results/ScoreDashboard.tsx` | 116 | 4 | 2 | Executive score surface and engine telemetry |
+| `src/app/components/results/ViolationPanel.tsx` | 157 | 3 | 1 | Keyboard-selectable findings registry |
 | `src/app/components/results/QuantumPanel.tsx` | 141 | 3 | 1 | Quantum risk/HNDL |
 | `src/app/components/results/AutoFixPanel.tsx` | 57 | 5 | 4 | Fix projection |
 | `src/app/components/results/CompliancePanel.tsx` | 22 | 1 | 1 | Compliance mapping |
@@ -171,7 +171,7 @@ The scan is intentionally conservative: a zero hit means “no current source re
 | `src/app/components/ui/sidebar.tsx` | 672 | Generated primitive; likely removable or replaceable by a small app-specific navigation primitive |
 | `src/app/components/results/GraphView.tsx` | ~153 | Token-driven Cytoscape renderer, filtering, batching, and side panel; compact enough for focused U5 extraction |
 | `src/app/pages/HomePage.tsx` | 670 | Mixes landing content, inline styles, demo auth, hero, stats, and responsive CSS; split by feature |
-| `src/app/pages/LoginPage.tsx` | 363 | Mixes auth state, form markup, inline styles, and decorative illustration; U3 split |
+| `src/app/pages/LoginPage.tsx` | 363 | Auth state and form composition; visuals now use the shared token layer |
 | `src/app/components/ui/chart.tsx` | 313 | Generated chart wrapper; use only if the results/dashboard composition still needs it |
 
 ## Dependency evidence
@@ -190,7 +190,7 @@ Packages with direct source references include React/React DOM, React Router, Lu
 
 ## Tooling condition
 
-The requested `ui-ux-pro-max` `search.py` was not found in the repository or local agent folders. It is not installed in the current checkout. The upstream repository was used as an external design reference rather than vendored or installed. Its guidance is recorded in `docs/DESIGN.md` and `design-system/quantum-ares/DECISIONS.md`; no installation was performed.
+The requested `ui-ux-pro-max` `search.py` was not found in the repository or local agent folders. It is not installed in the current checkout. The upstream repository was used as an external design reference rather than vendored or installed. Its guidance is recorded in `docs/UI-COMPONENT-GUIDE.md` and `design-system/quantum-ares/DECISIONS.md`; no installation was performed.
 
 ```powershell
 npx ui-ux-pro-max-cli init --ai <agent>
@@ -200,4 +200,4 @@ The local checks provide the enforceable project guardrails: semantic tokens, se
 
 ## Current implementation result
 
-U0 through U3 are committed. The design-system migration, unused-infrastructure cleanup, token-driven graph renderer, auth/session flow, deep-link preservation, and landing topology are implemented. The topology uses the bank demo fixture (`src/app/data/bankDemoGraph.ts`) and is covered by the full browser suite. Remaining work is the dashboard/results surface polish, final documentation metrics, backend verification, and release-history check.
+The design-system migration, unused-infrastructure cleanup, token-driven graph renderer, auth/session flow, deep-link preservation, data-backed landing topology, dashboard/results surfaces, public trust surfaces, and login experience are implemented in focused commits. The topology uses the bank demo fixture (`src/app/data/bankDemoGraph.ts`) and the UI is covered by the browser suite. Final release work is limited to the complete verification matrix and final repository-history confirmation; see `docs/UI-IMPLEMENTATION-STATUS.md` for the detailed component inventory.

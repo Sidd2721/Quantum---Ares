@@ -1,0 +1,133 @@
+# QUANTUM-ARES UI implementation status
+
+Snapshot: 2026-12-13  
+Branch: `feat/premium-ui`  
+Design language: Architect's Terminal  
+Deployment scope: Vercel/local verification only; Render was intentionally not used.
+
+## Executive status
+
+The frontend has completed its primary visual and structural migration. The product now uses self-hosted fonts, semantic design tokens, reusable surfaces and controls, data-backed landing topology, explicit loading/empty/error states, and a consistent dark/light workspace shell.
+
+The remaining release work is verification and documentation accuracy: run the complete backend/frontend matrix, confirm a clean working tree, and record the final commit history. No API contract or business scoring behavior was intentionally changed by the UI work.
+
+## System architecture
+
+| Layer | Location | Current condition |
+|---|---|---|
+| Application entry | `src/main.tsx`, `src/app/App.tsx` | React entry, providers, route suspense, error boundary, and offline status are active. |
+| Route map | `src/app/routes.tsx` | Public, protected, deep-link, and dev-only design-kit routes are defined in one place. |
+| Design primitives | `src/design/` | `Surface`, `Panel`, `PageHeader`, `Button`, `IconButton`, `Input`, `PasswordInput`, `Tabs`, `SeverityPill`, `EmptyState`, `ErrorState`, `SignedSeal`, `ScoreDial`, and `Meter`. |
+| Visual tokens | `src/styles/tokens.css` | Semantic Architect's Terminal roles for void, panel, raised, line, bone text, patina, copper, ion, danger, warning, and success. |
+| Global composition | `src/styles/index.css`, `src/design/primitives.css` | Responsive layout, focus treatment, motion preferences, data tables, workspace shell, login shell, and feature surfaces. |
+| Fonts | `src/styles/fonts.css` | Self-hosted Bricolage Grotesque, Instrument Sans, JetBrains Mono, and static Instrument Serif accent. |
+| API/services | `src/services/` | Existing auth, scan, report, health, and normalized-error contracts preserved. |
+| Verification | `scripts/ui-check.mjs`, TypeScript, Vite, Playwright, pytest | Static UI guard and automated runtime checks are available. |
+
+## Page and route inventory
+
+| Route | Component | Responsibility | Current UI state |
+|---|---|---|---|
+| `/` | `HomePage` | Product narrative, bank demo CTA, feature explanation, evidence language. | Premium landing composition with the real bank topology rendered by `DemoTopology`; no decorative Three.js hero. |
+| `/login` | `LoginPage` | Sign in, sign up, guest access, preserved protected destination. | Redesigned split signal/form experience using shared form primitives and explicit auth errors. |
+| `/glossary` | `GlossaryPage` | Security term reference. | Responsive indexed cards with semantic surfaces and mono labels. |
+| `/verify` | `ReportVerifyPage` | Public report integrity check. | Labeled form, read-only verification result, signed seal, hash presentation, and recoverable error state. |
+| `/methodology` | `TrustDocsPage` | Scoring and evidence explanation. | Trust-center evidence panels. |
+| `/security` | `TrustDocsPage` | Tenant, upload, and report boundaries. | Trust-center evidence panels. |
+| `/limitations` | `TrustDocsPage` | Product limitations and roadmap. | Trust-center evidence panels. |
+| `/dashboard` | `DashboardPage` + `OverviewTab` | Workspace posture overview. | New command-center hierarchy, score/findings/time cards, recent-session evidence table, and next-action strip. |
+| `/dashboard/history` | `HistoryTab` | Search and reopen scan history. | Semantic table, bounded row rendering, filters, empty/error/loading states, and result drill-in. |
+| `/dashboard/upload` | `UploadTab` | Upload or launch deterministic demo validation. | Premium drop zone, scenario cards, processing telemetry, engine progress, timeout/failure recovery. |
+| `/dashboard/reports` | `ReportsTab` | Report archive, verification, and PDF download. | Signed-evidence archive with verification status, empty state, refresh, and download controls. |
+| `/dashboard/settings` | `SettingsPage` | Account/data deletion control. | Explicit destructive-action panel and recovery error state. |
+| `/dashboard/scans/:id/:tab?` | `ScanDeepLinkPage` | Protected scan deep link. | Loads the graph context and selects a validated result tab. |
+| `/scans/:id/:tab?` | `ScanDeepLinkPage` | Shareable scan deep link. | Same result composition with public route handling. |
+| `/dev/kit` | `DesignKitPage` | Development-only visual contract. | Interactive specimen for surfaces, states, forms, score, signature, tabs, and responsive behavior. |
+| `*` | `NotFoundPage` | Branded fallback. | Graph-themed 404 card with return action. |
+
+## Feature component inventory
+
+### Layout and workspace
+
+| Component | Role |
+|---|---|
+| `Header` | Sticky workspace header, current route title, backend health indicator, theme toggle, notification affordance, mobile navigation trigger. |
+| `Sidebar` | Responsive workspace navigation, product identity, current-user identity, role label, logout action. |
+| `NetworkStatus` | Browser offline banner. |
+| `ErrorBoundary` | Render failure recovery boundary. |
+
+### Landing and public evidence
+
+| Component | Role |
+|---|---|
+| `DemoTopology` | SVG topology generated from `BANK_DEMO_GRAPH`; zones, nodes, edges, attack path, legend, and accessible description. |
+| `JudgeTour` | Landing page guided tour for evaluation and first-run orientation. |
+| `bankDemoGraph.ts` | Stable frontend fixture mirrored from `saas_platform/backend/demo/demo_bank.json`; six nodes and five edges. |
+
+### Dashboard
+
+| Component | Role |
+|---|---|
+| `OverviewTab` | Workspace KPI cards, recent sessions, session actions, and next-action strip. |
+| `HistoryTab` | Searchable session table, status/score presentation, delete action, and result drill-in. |
+| `UploadTab` | File validation, demo scenario launch, scan polling, engine telemetry, and result handoff. |
+| `ReportsTab` | Signed report list, PDF download, report verification, and anchor-state presentation. |
+
+### Results
+
+| Component | Role |
+|---|---|
+| `ValidationResults` | Result header, score dial, report export, tab navigation, lazy visualization loading, and result composition. |
+| `GraphView` | Token-driven Cytoscape graph with search, severity filters, batching, selection, and evidence detail. |
+| `ThreeDGraph` | Lazy 3D graph view for result exploration; runtime colors resolve through `themeColor()`. |
+| `ScoreDashboard` | Executive summary, weighted index, radar surface, engine score dials, meters, and top risks. |
+| `ViolationPanel` | Filterable findings registry, keyboard-selectable rows, pagination, and graph highlight feedback. |
+| `QuantumPanel` | Quantum vulnerability/HNDL evidence and migration recommendations. |
+| `AutoFixPanel` | Remediation what-if projection and score delta. |
+| `CompliancePanel` | Compliance mapping summary. |
+| `ChatInterface` | Scan-scoped assistant interaction. |
+
+## State and interaction contract
+
+All data-driven surfaces are expected to expose these states:
+
+1. Loading uses stable skeleton geometry and does not rely on an empty table.
+2. Empty states explain the next step, such as starting a validation or clearing a filter.
+3. Errors preserve context and provide retry/recovery where the action is safe.
+4. Ready states show the primary result before secondary controls.
+5. Partial/unsupported evidence is labeled explicitly; blockchain anchoring is never implied.
+6. Keyboard focus remains visible, controls have text or accessible labels, and reduced-motion is respected.
+
+## Data-heavy surface decision
+
+The history and findings tables currently render bounded, paginated results from the existing API contract. The implementation follows the headless principles in [TanStack Table](https://github.com/TanStack/table): semantic table markup, feature-owned state, and presentation-independent filtering/action logic. The graph scale path uses existing batching and follows the virtualization boundary described by [TanStack Virtual](https://github.com/TanStack/virtual). No TanStack dependency was added because the current API/page-size bounds do not require it yet; cursor pagination or virtualization should be introduced when those bounds change.
+
+## Verification commands
+
+```powershell
+npm run ui:check
+npm run typecheck
+npm run build
+npm run test:e2e
+py -m pytest -q
+git diff --check
+git status --short
+git log --oneline
+```
+
+## Commit slices completed in this work
+
+- `b31ecb5` — token layer
+- `6b76b24` — design-system migration and UI guard
+- `67cca03` — unused UI infrastructure cleanup
+- `92c1023` — auth/session transitions and deep-link preservation
+- `2cbfa1e` — data-backed landing topology
+- `0f3c0aa` — command center and results workspace
+- `49170d0` — history and findings surfaces
+- `c8ecfc4` — dashboard shell and evidence archive
+- `8ae4aa0` — validation intake workflow
+- `2faade5` — public trust surfaces
+- `3cf92a9` — login experience
+- `2b06549` — settings and fallback states
+
+The branch remains separate from `main`; no merge or Render deployment is part of this task.
