@@ -19,6 +19,8 @@ jobs:
       - run: python -m venv .venv311
       - run: .venv311/bin/python -m pip install -r requirements.txt
       - run: npm ci --ignore-scripts
+      - run: npm run ui:check
+      - run: npm run typecheck
       - run: .venv311/bin/python scripts/verify.py
       - run: npm run test:e2e -- --list
       - name: gitleaks

@@ -181,7 +181,7 @@ export function ThreeJSHero() {
       style={{
         width: 560,
         height: 560,
-        filter: 'drop-shadow(0 4px 24px rgba(37,99,235,0.15))',
+        filter: 'drop-shadow(0 4px 24px color-mix(in srgb, var(--qa-primary) 15%, transparent))',
         transition: 'transform 0.1s ease-out',
       }}
     />

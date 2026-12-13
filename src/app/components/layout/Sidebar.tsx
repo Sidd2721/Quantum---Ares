@@ -37,7 +37,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
       display: 'flex', flexDirection: 'column',
       position: 'fixed', left: 0, top: 0, bottom: 0,
       zIndex: 50,
-      fontFamily: "'Manrope', sans-serif",
+      fontFamily: "var(--qa-font-body)",
       boxShadow: '12px 0 40px var(--c-shadow)',
     }}>
       <style>{`
@@ -76,7 +76,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
           background: none;
           border: none;
           font-size: 14px;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           cursor: pointer;
           width: 100%;
           text-align: left;
@@ -89,7 +89,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
         @media (max-width: 760px) {
           .qa-sidebar { transform: translateX(-100%); }
           .qa-sidebar.open { transform: translateX(0); }
-          .qa-nav-overlay { display: block; position: fixed; inset: 0; z-index: 45; border: 0; background: rgba(10,22,40,0.35); }
+          .qa-nav-overlay { display: block; position: fixed; inset: 0; z-index: 45; border: 0; background: color-mix(in srgb, var(--qa-void) 35%, transparent); }
         }
       `}</style>
 
@@ -98,7 +98,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, minWidth: 0 }}>
           <img src="/src/assets/logo.png" alt="QUANTUM Logo" style={{ width: 24, height: 24, borderRadius: 6, flexShrink: 0 }} />
           <div style={{
-            fontFamily: "'Space Grotesk', sans-serif",
+            fontFamily: "var(--qa-font-display)",
             fontSize: 15,
             fontWeight: 800,
             color: C.navy,
@@ -139,7 +139,7 @@ export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boole
             width: 38, height: 38, borderRadius: '50%',
             background: 'var(--c-gradient-brand)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 14, color: 'var(--c-text-inverse)',
+            fontFamily: "var(--qa-font-display)", fontWeight: 800, fontSize: 14, color: 'var(--c-text-inverse)',
             flexShrink: 0,
           }}>
             {initials}

@@ -6,7 +6,11 @@ The previous system used navy, electric blue, and violet. It is superseded by wa
 
 ## 2026-12-13 — Skill fallback recorded
 
-The requested `ui-ux-pro-max` `search.py` was not present in the repository or available user skill roots. No skill installation was performed. The hard constraints from the project brief are therefore the binding design input; the local Web Interface Guidelines skill is used for accessibility review.
+The requested `ui-ux-pro-max` `search.py` was not present in the repository or available user skill roots. The upstream [UI UX Pro Max repository](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) was reviewed directly as a guide. Its useful operating rules are now represented locally as semantic tokens, small-batch theme migration, a dev-only kit, and a pre-delivery UI check. No skill installation was performed; the project brief remains the binding product input, with the local Web Interface Guidelines skill used for accessibility review.
+
+## 2026-12-13 — Upstream process adapted, not copied
+
+The upstream guide recommends first inspecting framework/routes/tokens, reusing semantic roles, migrating hard-coded values incrementally, and verifying contrast, focus, responsive behavior, reduced motion, and theme variants. QUANTUM-ARES adopts those checks while keeping its own Architect's Terminal palette, font budget, graph evidence model, and no-purple constraint. The dev kit at `/dev/kit` is the local visual contract; `npm run ui:check` is the repeatable static guardrail.
 
 ## 2026-12-13 — Instrument Serif is static
 

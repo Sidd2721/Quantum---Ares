@@ -1,8 +1,8 @@
 # QUANTUM-ARES — Architect's Terminal Design System
 
-Status: U1 foundation  
-Source of truth: `src/styles/tokens.css`  
-Fallback note: the requested `ui-ux-pro-max` search skill was not present in the checkout, so this system follows the mission's hard constraints and the local Web Interface Guidelines review rules.
+Status: U1 foundation
+Source of truth: `src/styles/tokens.css`
+Reference: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) was reviewed as an external design-process guide. Its search engine is not vendored or run in this repository.
 
 ## Product character
 

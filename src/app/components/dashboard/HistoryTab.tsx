@@ -18,7 +18,7 @@ const C = {
 function getScoreColor(score: number) {
   if (score >= 80) return 'var(--c-success)';
   if (score >= 60) return 'var(--c-warning)';
-  if (score >= 40) return '#ca8a04';
+  if (score >= 40) return 'var(--qa-warning)';
   return 'var(--c-danger)';
 }
 
@@ -50,14 +50,14 @@ export function HistoryTab() {
   if (selectedSessionId) {
     const session = sessions.find((s: any) => s.id === selectedSessionId) as any;
     return (
-      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+      <div className="qa-page qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
         <button
           onClick={() => setSelectedSessionId(null)}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
             background: 'none', border: 'none', color: C.blue,
             cursor: 'pointer', fontSize: 14, fontWeight: 600,
-            marginBottom: 24, fontFamily: "'Manrope', sans-serif", padding: 0,
+            marginBottom: 24, fontFamily: "var(--qa-font-body)", padding: 0,
           }}
         >
           <ArrowLeft size={16} /> Back to History
@@ -68,33 +68,33 @@ export function HistoryTab() {
   }
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
       <style>{`
         .qa-table-row { transition: background 0.15s; }
         .qa-table-row:hover { background: ${C.blueLight} !important; }
         .qa-history-input {
-          background: #ffffff;
-          border: 1.5px solid rgba(10,22,40,0.15);
+          background: var(--qa-text);
+          border: 1.5px solid color-mix(in srgb, var(--qa-void) 15%, transparent);
           color: ${C.navy};
           padding: 9px 14px 9px 36px;
           border-radius: 8px;
           outline: none;
           font-size: 13px;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           transition: border-color 0.2s;
           width: 220px;
         }
-        .qa-history-input:focus { border-color: ${C.blue}; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+        .qa-history-input:focus { border-color: ${C.blue}; box-shadow: 0 0 0 3px color-mix(in srgb, var(--qa-primary) 8%, transparent); }
         .qa-history-input::placeholder { color: ${C.textSub}; }
         .qa-select-light {
-          background: #ffffff;
-          border: 1.5px solid rgba(10,22,40,0.15);
+          background: var(--qa-text);
+          border: 1.5px solid color-mix(in srgb, var(--qa-void) 15%, transparent);
           color: ${C.navy};
           padding: 9px 14px;
           border-radius: 8px;
           outline: none;
           font-size: 13px;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           cursor: pointer;
         }
         .qa-action-btn {
@@ -104,8 +104,8 @@ export function HistoryTab() {
           font-weight: 600;
           cursor: pointer;
           transition: all 0.15s;
-          font-family: 'Manrope', sans-serif;
-          border: 1px solid rgba(37,99,235,0.25);
+          font-family: var(--qa-font-body);
+          border: 1px solid color-mix(in srgb, var(--qa-primary) 25%, transparent);
           background: transparent;
           color: ${C.blue};
           display: inline-flex;
@@ -135,7 +135,7 @@ export function HistoryTab() {
       <div className="qa-table-shell" style={{ background: C.card }}>
         <div style={{ overflowX: 'auto' }}>
           {error ? (
-            <div role="alert" style={{ padding: 40, textAlign: 'center', color: '#b91c1c' }}>{error}</div>
+            <div role="alert" style={{ padding: 40, textAlign: 'center', color: 'var(--qa-danger)' }}>{error}</div>
           ) : isLoading ? (
             <div style={{ padding: 40, textAlign: 'center', color: C.textMuted }}>Loading historical sessions...</div>
           ) : (
@@ -151,7 +151,7 @@ export function HistoryTab() {
               </thead>
               <tbody>
                 {filtered.map((s: any, i: number) => (
-                  <tr key={s.id} className="qa-table-row" style={{ borderBottom: `1px solid rgba(10,22,40,0.06)` }}>
+                  <tr key={s.id} className="qa-table-row" style={{ borderBottom: `1px solid color-mix(in srgb, var(--qa-void) 6%, transparent)` }}>
                     <td style={{ padding: '13px 20px', color: C.textSub, fontSize: 13 }}>{String(i + 1).padStart(2, '0')}</td>
                     <td style={{ padding: '13px 20px', color: C.navy, fontSize: 14, fontWeight: 500 }}>{s.name}</td>
                     <td style={{ padding: '13px 20px', color: C.textSub, fontSize: 13, whiteSpace: 'nowrap' }}>{new Date(s.date).toLocaleDateString()}</td>
@@ -160,23 +160,23 @@ export function HistoryTab() {
                         display: 'inline-block', padding: '3px 10px', borderRadius: 12,
                         background: `${getScoreColor(s.score)}18`,
                         color: getScoreColor(s.score),
-                        fontSize: 13, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif",
+                        fontSize: 13, fontWeight: 700, fontFamily: "var(--qa-font-display)",
                       }}>
                         {Math.round(s.score)}
                       </span>
                     </td>
-                    <td style={{ padding: '13px 20px', color: (s.violations_count || 0) > 20 ? '#dc2626' : (s.violations_count || 0) > 10 ? '#d97706' : '#16a34a', fontSize: 13, fontWeight: 600 }}>
+                    <td style={{ padding: '13px 20px', color: (s.violations_count || 0) > 20 ? 'var(--qa-danger)' : (s.violations_count || 0) > 10 ? 'var(--qa-warning)' : 'var(--qa-success)', fontSize: 13, fontWeight: 600 }}>
                       {s.violations_count || 0}
                     </td>
                     <td style={{ padding: '13px 20px' }}>
                       <span style={{
                         display: 'inline-flex', alignItems: 'center', gap: 5,
                         padding: '3px 10px', borderRadius: 12,
-                        background: s.status === 'COMPLETE' ? 'rgba(22,163,74,0.1)' : 'rgba(217,119,6,0.1)',
-                        color: s.status === 'COMPLETE' ? '#16a34a' : '#d97706',
+                        background: s.status === 'COMPLETE' ? 'color-mix(in srgb, var(--qa-success) 10%, transparent)' : 'color-mix(in srgb, var(--qa-warning) 10%, transparent)',
+                        color: s.status === 'COMPLETE' ? 'var(--qa-success)' : 'var(--qa-warning)',
                         fontSize: 11, fontWeight: 600,
                       }}>
-                        <div style={{ width: 5, height: 5, borderRadius: '50%', background: s.status === 'COMPLETE' ? '#16a34a' : '#d97706' }} />
+                        <div style={{ width: 5, height: 5, borderRadius: '50%', background: s.status === 'COMPLETE' ? 'var(--qa-success)' : 'var(--qa-warning)' }} />
                         {s.status}
                       </span>
                     </td>

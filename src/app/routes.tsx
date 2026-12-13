@@ -15,6 +15,9 @@ const ReportVerifyPage = lazy(() => import('./pages/ReportVerifyPage').then((mod
 const TrustDocsPage = lazy(() => import('./pages/TrustDocsPage').then((module) => ({ default: module.TrustDocsPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+const DevKitPage = lazy(() => import('./pages/DesignKitPage').then((module) => ({ default: module.DesignKitPage })));
+
+const developmentRoutes = import.meta.env.DEV ? [{ path: '/dev/kit', Component: DevKitPage }] : [];
 
 /**
  * Protected layout — redirects to /login if no authenticated user found in localStorage.
@@ -32,6 +35,7 @@ function ProtectedLayout() {
 }
 
 export const router = createBrowserRouter([
+  ...developmentRoutes,
   {
     path: '/',
     Component: HomePage,

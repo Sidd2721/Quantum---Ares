@@ -48,7 +48,7 @@ export function ReportsTab() {
   };
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
       <div className="qa-panel">
         <div style={{ padding: 24, borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -57,8 +57,8 @@ export function ReportsTab() {
           </div>
           <button type="button" onClick={() => void load()} disabled={loading} style={{ padding: '8px 12px' }}>{loading ? <Loader2 size={14} /> : 'Refresh'}</button>
         </div>
-        {error && <p role="alert" style={{ padding: 24, color: '#b91c1c' }}>{error}</p>}
-        {verified && <p role="status" style={{ padding: '12px 24px', color: '#15803d' }}>{verified}</p>}
+        {error && <p role="alert" style={{ padding: 24, color: 'var(--qa-danger)' }}>{error}</p>}
+        {verified && <p role="status" style={{ padding: '12px 24px', color: 'var(--qa-success)' }}>{verified}</p>}
         {loading ? <p className="qa-empty">Loading reports…</p> : reports.length === 0 ? <p className="qa-empty">No reports yet. Generate one from a completed scan.</p> : (
           <div className="qa-table-scroll"><table className="qa-table">
             <thead><tr><th style={{ textAlign: 'left', padding: 16 }}>Name</th><th style={{ textAlign: 'left', padding: 16 }}>Created</th><th style={{ textAlign: 'left', padding: 16 }}>Anchor</th><th style={{ padding: 16 }}>Action</th></tr></thead>

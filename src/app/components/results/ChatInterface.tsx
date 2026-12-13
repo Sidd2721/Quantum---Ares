@@ -29,7 +29,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
   const SUGGESTIONS = ['What are the critical issues?', 'Explain quantum risk', 'Show compliance status', 'Top 3 remediation steps'];
 
   return (
-    <div className="qa-panel" style={{ display: 'flex', flexDirection: 'column', height: 540, fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-panel" style={{ display: 'flex', flexDirection: 'column', height: 540, fontFamily: "var(--qa-font-body)" }}>
       <style>{`
         .qa-chat-input {
           flex: 1;
@@ -38,7 +38,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
           color: ${C.navy};
           padding: 10px 14px;
           font-size: 14px;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           outline: none;
           border-radius: 8px 0 0 8px;
         }
@@ -55,12 +55,12 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
           <Zap size={18} color={C.blue} />
         </div>
         <div>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, fontSize: 14 }}>ARES AI Assistant</div>
+          <div style={{ fontFamily: "var(--qa-font-display)", fontWeight: 700, color: C.navy, fontSize: 14 }}>ARES AI Assistant</div>
           <div style={{ color: C.textSub, fontSize: 12 }}>{sessionId ? `Context: ${sessionId.slice(0, 8)}` : 'Rule Engine · RAG Search'}</div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#16a34a', boxShadow: '0 0 6px rgba(22,163,74,0.5)' }} />
-          <span style={{ color: '#16a34a', fontSize: 11, fontWeight: 600 }}>Online</span>
+          <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--qa-success)', boxShadow: '0 0 6px color-mix(in srgb, var(--qa-success) 50%, transparent)' }} />
+          <span style={{ color: 'var(--qa-success)', fontSize: 11, fontWeight: 600 }}>Online</span>
         </div>
       </div>
 
@@ -78,7 +78,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
               padding: '12px 16px',
               borderRadius: msg.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
               background: msg.role === 'user' ? C.blueLight : 'var(--c-bg-elevated)',
-              border: `1px solid ${msg.role === 'user' ? 'rgba(37,99,235,0.25)' : C.border}`,
+              border: `1px solid ${msg.role === 'user' ? 'color-mix(in srgb, var(--qa-primary) 25%, transparent)' : C.border}`,
               color: C.navy,
               fontSize: 14,
               lineHeight: 1.6,
@@ -130,10 +130,10 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
             style={{
               whiteSpace: 'nowrap',
               padding: '5px 12px', borderRadius: 14,
-              border: `1px solid rgba(37,99,235,0.2)`,
+              border: `1px solid color-mix(in srgb, var(--qa-primary) 20%, transparent)`,
               background: 'var(--c-accent-hover)',
               color: C.blue, fontSize: 12, fontWeight: 500,
-              cursor: 'pointer', fontFamily: "'Manrope', sans-serif",
+              cursor: 'pointer', fontFamily: "var(--qa-font-body)",
               transition: 'all 0.15s', flexShrink: 0,
             }}
             onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--c-accent-light)')}
@@ -158,11 +158,11 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
           disabled={isTyping || !input.trim()}
           style={{
             padding: '10px 18px',
-            background: isTyping || !input.trim() ? '#94a3b8' : C.navy,
+            background: isTyping || !input.trim() ? 'var(--qa-muted)' : C.navy,
             border: 'none', borderRadius: '0 8px 8px 0',
             cursor: isTyping || !input.trim() ? 'not-allowed' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            transition: 'background 0.2s', color: '#ffffff',
+            transition: 'background 0.2s', color: 'var(--qa-text)',
           }}
         >
           <Send size={16} />

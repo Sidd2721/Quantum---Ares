@@ -14,12 +14,12 @@ const C = {
 function getQviColor(qvi: number) {
   if (qvi >= 80) return 'var(--c-danger)';
   if (qvi >= 60) return 'var(--c-warning)';
-  return '#ca8a04';
+  return 'var(--qa-warning)';
 }
 
 function getPriorityColor(p: string) {
-  if (p?.includes('CRITICAL') || p?.includes('Critical')) return { bg: 'rgba(220,38,38,0.10)', color: '#dc2626' };
-  return { bg: 'rgba(217,119,6,0.10)', color: '#d97706' };
+  if (p?.includes('CRITICAL') || p?.includes('Critical')) return { bg: 'color-mix(in srgb, var(--qa-danger) 10%, transparent)', color: 'var(--qa-danger)' };
+  return { bg: 'color-mix(in srgb, var(--qa-warning) 10%, transparent)', color: 'var(--qa-warning)' };
 }
 
 export function QuantumPanel() {
@@ -43,9 +43,9 @@ export function QuantumPanel() {
   ], [baseRisk]);
 
   return (
-    <div className="qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
       <div style={{ marginBottom: 24 }}>
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 18, fontWeight: 800, color: C.navy, marginBottom: 6 }}>
+        <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 18, fontWeight: 800, color: C.navy, marginBottom: 6 }}>
           Harvest-Now-Decrypt-Later (HNDL) Risk Timeline
         </div>
         <p style={{ color: C.textSub, fontSize: 13 }}>
@@ -54,7 +54,7 @@ export function QuantumPanel() {
         <div className="qa-panel" style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', padding: 14 }}>
           <label htmlFor="hndl-years" style={{ color: C.navy, fontWeight: 700, fontSize: 13 }}>How many years must data stay confidential?</label>
           <input id="hndl-years" type="number" min={0} max={30} value={hndlYears} onChange={(event) => setHndlYears(Math.max(0, Math.min(30, Number(event.target.value) || 0)))} style={{ width: 76, padding: 8 }} />
-          <span style={{ color: hndlYears >= 5 ? '#b91c1c' : '#15803d', fontWeight: 700 }}>{hndlYears >= 5 ? 'HNDL exposure is actionable now.' : 'Short retention window; still inventory keys.'}</span>
+          <span style={{ color: hndlYears >= 5 ? 'var(--qa-danger)' : 'var(--qa-success)', fontWeight: 700 }}>{hndlYears >= 5 ? 'HNDL exposure is actionable now.' : 'Short retention window; still inventory keys.'}</span>
         </div>
       </div>
 
@@ -62,7 +62,7 @@ export function QuantumPanel() {
         <h3 style={{ margin: '0 0 8px', color: C.navy }}>Migration plan</h3>
         <p style={{ color: C.textSub, fontSize: 13, marginTop: 0 }}>Prioritize algorithms with a confidentiality horizon longer than {hndlYears} years. This is a planning aid, not a cryptographic certification.</p>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Phase', 'Action', 'Owner signal'].map((heading) => <th key={heading} style={{ textAlign: 'left', padding: 10, borderBottom: `1px solid ${C.border}`, color: C.textSub, fontSize: 12 }}>{heading}</th>)}</tr></thead><tbody>
-          {['Inventory RSA/ECDH and long-lived ciphertext', 'Pilot ML-KEM for key establishment', 'Pilot ML-DSA for signatures', 'Rotate and verify signed reports'].map((action, index) => <tr key={action}><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: C.navy, fontWeight: 700 }}>Q{index + 1}</td><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: C.textSub }}>{action}</td><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: index < 2 && hndlYears >= 5 ? '#b91c1c' : '#15803d' }}>{index < 2 && hndlYears >= 5 ? 'Start now' : 'Track'}</td></tr>)}
+          {['Inventory RSA/ECDH and long-lived ciphertext', 'Pilot ML-KEM for key establishment', 'Pilot ML-DSA for signatures', 'Rotate and verify signed reports'].map((action, index) => <tr key={action}><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: C.navy, fontWeight: 700 }}>Q{index + 1}</td><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: C.textSub }}>{action}</td><td style={{ padding: 10, borderBottom: `1px solid ${C.border}`, color: index < 2 && hndlYears >= 5 ? 'var(--qa-danger)' : 'var(--qa-success)' }}>{index < 2 && hndlYears >= 5 ? 'Start now' : 'Track'}</td></tr>)}
         </tbody></table>
       </div>
 
@@ -71,15 +71,15 @@ export function QuantumPanel() {
           <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="currentRisk" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#dc2626" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#dc2626" stopOpacity={0.03} />
+                <stop offset="5%" stopColor="var(--qa-danger)" stopOpacity={0.35} />
+                <stop offset="95%" stopColor="var(--qa-danger)" stopOpacity={0.03} />
               </linearGradient>
               <linearGradient id="migrationGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#16a34a" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#16a34a" stopOpacity={0.03} />
+                <stop offset="5%" stopColor="var(--qa-success)" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="var(--qa-success)" stopOpacity={0.03} />
               </linearGradient>
             </defs>
-            < CartesianGrid strokeDasharray="3 3" stroke="rgba(10,22,40,0.07)" />
+            < CartesianGrid strokeDasharray="3 3" stroke="color-mix(in srgb, var(--qa-void) 7%, transparent)" />
             <XAxis dataKey="year" tick={{ fill: C.textSub, fontSize: 12 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fill: C.textSub, fontSize: 12 }} axisLine={false} tickLine={false} domain={[0, 100]} />
               <Tooltip
@@ -90,17 +90,17 @@ export function QuantumPanel() {
               formatter={(val) => val === 'current' ? 'Current Cryptography Risk' : 'Post-Quantum Migration'}
               wrapperStyle={{ color: C.textMuted, fontSize: 12 }}
             />
-            <ReferenceLine y={60} stroke="#d97706" strokeDasharray="5 5" label={{ value: 'Harvest Window', fill: '#d97706', fontSize: 11, position: 'insideTopRight' }} />
-            <ReferenceLine x="2029" stroke="#dc2626" strokeDasharray="6 3" label={{ value: 'Quantum Threat Horizon', fill: '#dc2626', fontSize: 11, position: 'insideTopLeft' }} />
-            <Area type="monotone" dataKey="current" stroke="#dc2626" strokeWidth={2} fill="url(#currentRisk)" name="current" />
-            <Area type="monotone" dataKey="migration" stroke="#16a34a" strokeWidth={2} fill="url(#migrationGrad)" name="migration" />
+            <ReferenceLine y={60} stroke="var(--qa-warning)" strokeDasharray="5 5" label={{ value: 'Harvest Window', fill: 'var(--qa-warning)', fontSize: 11, position: 'insideTopRight' }} />
+            <ReferenceLine x="2029" stroke="var(--qa-danger)" strokeDasharray="6 3" label={{ value: 'Quantum Threat Horizon', fill: 'var(--qa-danger)', fontSize: 11, position: 'insideTopLeft' }} />
+            <Area type="monotone" dataKey="current" stroke="var(--qa-danger)" strokeWidth={2} fill="url(#currentRisk)" name="current" />
+            <Area type="monotone" dataKey="migration" stroke="var(--qa-success)" strokeWidth={2} fill="url(#migrationGrad)" name="migration" />
           </AreaChart>
         </ResponsiveContainer>
       </div>
 
       <div className="qa-table-shell" style={{ background: C.card }}>
         <div style={{ padding: '16px 20px', borderBottom: `1px solid ${C.border}`, background: 'var(--c-accent-light)' }}>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, fontSize: 15 }}>
+          <div style={{ fontFamily: "var(--qa-font-display)", fontWeight: 700, color: C.navy, fontSize: 15 }}>
             Quantum Vulnerability Index by Node
           </div>
         </div>
@@ -119,13 +119,13 @@ export function QuantumPanel() {
               {qviDetails.map((n: any, idx: number) => {
                 const pri = getPriorityColor(n.priority);
                 return (
-                  <tr key={idx} style={{ borderBottom: `1px solid rgba(10,22,40,0.06)` }}>
+                  <tr key={idx} style={{ borderBottom: `1px solid color-mix(in srgb, var(--qa-void) 6%, transparent)` }}>
                     <td style={{ padding: '12px 20px', color: C.navy, fontSize: 14, fontWeight: 600 }}>{n.node}</td>
                     <td style={{ padding: '12px 20px' }}>
-                      <span style={{ color: '#d97706', fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, fontWeight: 700 }}>{n.algo}</span>
+                      <span style={{ color: 'var(--qa-warning)', fontFamily: "var(--qa-font-display)", fontSize: 13, fontWeight: 700 }}>{n.algo}</span>
                     </td>
                     <td style={{ padding: '12px 20px' }}>
-                      <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 10, background: `${getQviColor(n.qvi)}18`, color: getQviColor(n.qvi), fontSize: 13, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
+                      <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 10, background: `${getQviColor(n.qvi)}18`, color: getQviColor(n.qvi), fontSize: 13, fontWeight: 700, fontFamily: "var(--qa-font-display)" }}>
                         {n.qvi}
                       </span>
                     </td>

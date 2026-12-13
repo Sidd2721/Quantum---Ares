@@ -34,12 +34,12 @@ export function Header({ onMenuToggle }: { onMenuToggle?: () => void }) {
       borderBottom: `1px solid ${C.border}`,
       padding: '0 28px', height: 68,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      fontFamily: "'Manrope', sans-serif",
+      fontFamily: "var(--qa-font-body)",
       boxShadow: '0 12px 32px var(--c-shadow)',
       backdropFilter: 'blur(18px)',
     }}>
       <h1 style={{
-        fontFamily: "'Space Grotesk', sans-serif",
+        fontFamily: "var(--qa-font-display)",
         fontSize: 20, fontWeight: 700,
         color: C.navy, margin: 0,
       }}>

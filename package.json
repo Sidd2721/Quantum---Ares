@@ -9,6 +9,7 @@
     "dev": "concurrently -n \"frontend,backend\" -c \"blue,green\" \"npm run dev:frontend\" \"npm run dev:backend\"",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
+    "ui:check": "node scripts/ui-check.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -1,24 +1,12 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
+import { X } from 'lucide-react';
 import { useGraphContext } from '../../hooks/useGraphContext';
+import { themeColor } from '../../../lib/theme-colors';
 
 /* ═══════════════════════════════════════════
    TYPES & STYLING
    ═══════════════════════════════════════════ */
-
-const NODE_COLORS = {
-    webserver: { main: '#1d6bff', glow: '#3b82f6', emissive: new THREE.Color(0x1d4ed8) },
-    appserver: { main: '#8b3dff', glow: '#a855f7', emissive: new THREE.Color(0x6d28d9) },
-    database: { main: '#00c97a', glow: '#10b981', emissive: new THREE.Color(0x059669) },
-} as const;
-
-const EVENT_STYLE: Record<string, { bg: string; dot: string; textColor: string }> = {
-    attack: { bg: 'rgba(239,68,68,0.12)', dot: '#f87171', textColor: '#f87171' },
-    patch: { bg: 'rgba(74,222,128,0.10)', dot: '#4ade80', textColor: '#4ade80' },
-    scan: { bg: 'rgba(96,165,250,0.10)', dot: '#60a5fa', textColor: '#60a5fa' },
-    alert: { bg: 'rgba(251,146,60,0.10)', dot: '#fb923c', textColor: '#fb923c' },
-    login: { bg: 'rgba(167,139,250,0.10)', dot: '#a78bfa', textColor: '#a78bfa' },
-};
 
 /* ═══════════════════════════════════════════
    CANVAS HELPERS
@@ -28,7 +16,7 @@ function makeTextSprite(text: string, color: string) {
     canvas.width = 384; canvas.height = 80;
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, 384, 80);
-    ctx.font = 'bold 26px Manrope, sans-serif';
+    ctx.font = 'bold 26px var(--qa-font-body)';
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -47,9 +35,9 @@ function makeGlowSprite(hex: string, size: number) {
     canvas.width = 128; canvas.height = 128;
     const ctx = canvas.getContext('2d')!;
     const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, hex + 'ff');
-    g.addColorStop(0.3, hex + '88');
-    g.addColorStop(1, hex + '00');
+    g.addColorStop(0, hex);
+    g.addColorStop(0.3, hex);
+    g.addColorStop(1, 'transparent');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
     const tex = new THREE.CanvasTexture(canvas);
@@ -82,26 +70,31 @@ export function ThreeDGraph() {
     // Scene Construction
     useEffect(() => {
         if (!mountRef.current || rawNodes.length === 0) return;
+        const nodeColors = {
+            webserver: { main: themeColor('--qa-ion'), glow: themeColor('--qa-ion'), emissive: new THREE.Color(themeColor('--qa-primary')) },
+            appserver: { main: themeColor('--qa-primary'), glow: themeColor('--qa-primary'), emissive: new THREE.Color(themeColor('--qa-primary-strong')) },
+            database: { main: themeColor('--qa-success'), glow: themeColor('--qa-success'), emissive: new THREE.Color(themeColor('--qa-success')) },
+        };
         const W = mountRef.current.clientWidth || 900;
         const H = 560;
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
         renderer.setSize(W, H);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setClearColor(0x040c1a, 1);
+        renderer.setClearColor(new THREE.Color(themeColor('--qa-void')), 1);
         mountRef.current.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x040c1a, 0.042);
+        scene.fog = new THREE.FogExp2(themeColor('--qa-void'), 0.042);
         const camera = new THREE.PerspectiveCamera(48, W / H, 0.1, 200);
         camera.position.set(0, 1.5, 14);
 
-        scene.add(new THREE.AmbientLight(0x1a2a4a, 1.4));
-        const pL1 = new THREE.PointLight(0x3b82f6, 3.5, 22); pL1.position.set(0, 5, 4); scene.add(pL1);
+        scene.add(new THREE.AmbientLight(themeColor('--qa-raised'), 1.4));
+        const pL1 = new THREE.PointLight(themeColor('--qa-primary'), 3.5, 22); pL1.position.set(0, 5, 4); scene.add(pL1);
 
         const gridMesh = new THREE.Mesh(
             new THREE.PlaneGeometry(30, 30, 30, 30),
-            new THREE.MeshBasicMaterial({ color: 0x1a4a8a, wireframe: true, transparent: true, opacity: 0.16 })
+            new THREE.MeshBasicMaterial({ color: themeColor('--qa-primary'), wireframe: true, transparent: true, opacity: 0.16 })
         );
         gridMesh.rotation.x = -Math.PI / 2;
         gridMesh.position.y = -5.8;
@@ -114,7 +107,7 @@ export function ThreeDGraph() {
         rawNodes.forEach((n, i) => {
             const typeLower = (n.type || 'appserver').toLowerCase();
             const type = (typeLower.includes('web') ? 'webserver' : typeLower.includes('database') ? 'database' : 'appserver') as 'webserver' | 'database' | 'appserver';
-            const col = NODE_COLORS[type];
+            const col = nodeColors[type];
             const mat = new THREE.MeshPhongMaterial({
                 color: new THREE.Color(col.main),
                 emissive: col.emissive.clone(),
@@ -165,7 +158,7 @@ export function ThreeDGraph() {
             if (!isAttack) {
                 const geo = new THREE.BufferGeometry().setFromPoints([fp, tp]);
                 const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
-                    color: 0x4a6a9a, transparent: true, opacity: 0.4,
+                    color: themeColor('--qa-muted'), transparent: true, opacity: 0.4,
                     blending: THREE.AdditiveBlending,
                 }));
                 scene.add(line);
@@ -173,7 +166,7 @@ export function ThreeDGraph() {
                 const mid = fp.clone().lerp(tp, 0.5).add(new THREE.Vector3(0.5, 0.2, 0.3));
                 const curve = new THREE.CatmullRomCurve3([fp, mid, tp]);
                 const tubMat = new THREE.MeshBasicMaterial({
-                    color: 0xff2244, transparent: true, opacity: 0.75,
+                    color: themeColor('--qa-danger'), transparent: true, opacity: 0.75,
                     blending: THREE.AdditiveBlending,
                 });
                 const tub = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.04, 6, false), tubMat) as unknown as AttackMesh;
@@ -265,40 +258,40 @@ export function ThreeDGraph() {
     const nodeViolations = violations.filter(v => v.node_id === selected);
 
     return (
-        <div style={{ display: 'flex', gap: 0, fontFamily: "'Manrope', sans-serif", background: '#040c1a', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(59,130,246,0.2)' }}>
+        <div style={{ display: 'flex', gap: 0, fontFamily: "var(--qa-font-body)", background: themeColor('--qa-void'), borderRadius: 12, overflow: 'hidden', border: `1px solid ${themeColor('--qa-line-strong')}` }}>
             <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
                 <div ref={mountRef} style={{ width: '100%', height: 560, display: 'block' }} />
 
-                <div style={{ position: 'absolute', top: 14, left: 14, background: 'rgba(4,12,26,0.85)', backdropFilter: 'blur(12px)', border: '1px solid rgba(59,130,246,0.28)', borderRadius: 10, padding: '12px 16px', minWidth: 185 }}>
-                    <div style={{ fontSize: 9, fontWeight: 700, color: '#4a8fe8', letterSpacing: '0.14em', marginBottom: 8 }}>SECURITY OVERVIEW</div>
-                    <Stat label="Security Score" value={`${Math.round(scores.zeroTrust || 0)} / 100`} color="#4ade80" />
-                    <Stat label="Attack Paths" value={`${rawEdges.filter(e => e.riskLevel === 'CRITICAL').length} Detected`} color="#f87171" />
-                    <Stat label="Total Violations" value={violations.length.toString()} color="#f97316" />
+                <div style={{ position: 'absolute', top: 14, left: 14, background: 'color-mix(in srgb, var(--qa-void) 85%, transparent)', backdropFilter: 'blur(12px)', border: '1px solid color-mix(in srgb, var(--qa-primary) 28%, transparent)', borderRadius: 10, padding: '12px 16px', minWidth: 185 }}>
+                    <div style={{ fontSize: 9, fontWeight: 700, color: themeColor('--qa-ion'), letterSpacing: '0.14em', marginBottom: 8 }}>SECURITY OVERVIEW</div>
+                    <Stat label="Security Score" value={`${Math.round(scores.zeroTrust || 0)} / 100`} color={themeColor('--qa-success')} />
+                    <Stat label="Attack Paths" value={`${rawEdges.filter(e => e.riskLevel === 'CRITICAL').length} Detected`} color={themeColor('--qa-danger')} />
+                    <Stat label="Total Violations" value={violations.length.toString()} color={themeColor('--qa-secondary')} />
                 </div>
 
                 {selected && selNode && (
-                    <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 300, background: 'rgba(6,15,32,0.95)', borderLeft: '1px solid rgba(59,130,246,0.2)', padding: 20, overflowY: 'auto' }}>
+                    <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 300, background: 'color-mix(in srgb, var(--qa-base) 95%, transparent)', borderLeft: '1px solid color-mix(in srgb, var(--qa-primary) 20%, transparent)', padding: 20, overflowY: 'auto' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
-                            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{selNode.label || selNode.id}</div>
-                            <button onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
+                            <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 16, fontWeight: 800, color: themeColor('--qa-text') }}>{selNode.label || selNode.id}</div>
+                            <button aria-label="Close node details" onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', color: themeColor('--qa-muted'), cursor: 'pointer' }}><X size={16} aria-hidden="true" /></button>
                         </div>
 
                         <div style={{ marginBottom: 24 }}>
-                            <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 4 }}>NODE TYPE</div>
-                            <div style={{ fontSize: 13, color: '#60a5fa', fontWeight: 600 }}>{selNode.type?.toUpperCase()}</div>
+                            <div style={{ fontSize: 11, color: themeColor('--qa-muted'), marginBottom: 4 }}>NODE TYPE</div>
+                            <div style={{ fontSize: 13, color: themeColor('--qa-ion'), fontWeight: 600 }}>{selNode.type?.toUpperCase()}</div>
                         </div>
 
-                        <div style={{ fontSize: 11, fontWeight: 700, color: '#4a8fe8', marginBottom: 12 }}>ACTIVE VIOLATIONS ({nodeViolations.length})</div>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: themeColor('--qa-ion'), marginBottom: 12 }}>ACTIVE VIOLATIONS ({nodeViolations.length})</div>
                         {nodeViolations.map((v, i) => (
-                            <div key={i} style={{ marginBottom: 12, padding: 10, background: 'rgba(255,255,255,0.03)', borderRadius: 8, border: '1px solid rgba(239,68,68,0.2)' }}>
+                            <div key={i} style={{ marginBottom: 12, padding: 10, background: 'color-mix(in srgb, var(--qa-text) 3%, transparent)', borderRadius: 8, border: '1px solid color-mix(in srgb, var(--qa-danger) 20%, transparent)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                                    <span style={{ fontSize: 11, fontWeight: 700, color: '#f87171' }}>{v.severity}</span>
-                                    <span style={{ fontSize: 9, color: '#94a3b8' }}>{v.rule_id}</span>
+                                    <span style={{ fontSize: 11, fontWeight: 700, color: themeColor('--qa-danger') }}>{v.severity}</span>
+                                    <span style={{ fontSize: 9, color: themeColor('--qa-muted') }}>{v.rule_id}</span>
                                 </div>
-                                <div style={{ fontSize: 11, color: '#e2e8f0' }}>{v.remediation}</div>
+                                <div style={{ fontSize: 11, color: themeColor('--qa-text') }}>{v.remediation}</div>
                             </div>
                         ))}
-                        {nodeViolations.length === 0 && <div style={{ fontSize: 11, color: '#94a3b8', textAlign: 'center', padding: 20 }}>No active violations found for this node.</div>}
+                        {nodeViolations.length === 0 && <div style={{ fontSize: 11, color: themeColor('--qa-muted'), textAlign: 'center', padding: 20 }}>No active violations found for this node.</div>}
                     </div>
                 )}
             </div>
@@ -309,7 +302,7 @@ export function ThreeDGraph() {
 function Stat({ label, value, color }: { label: string; value: string; color: string }) {
     return (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 5 }}>
-            <span style={{ fontSize: 10, color: '#64748b' }}>{label}</span>
+            <span style={{ fontSize: 10, color: themeColor('--qa-muted') }}>{label}</span>
             <span style={{ fontSize: 10, fontWeight: 700, color }}>{value}</span>
         </div>
     );

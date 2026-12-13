@@ -17,7 +17,7 @@ const C = {
 function getScoreColor(score: number) {
   if (score >= 80) return 'var(--c-success)';
   if (score >= 60) return 'var(--c-warning)';
-  if (score >= 40) return '#ca8a04';
+  if (score >= 40) return 'var(--qa-warning)';
   return 'var(--c-danger)';
 }
 
@@ -38,10 +38,10 @@ export function OverviewTab() {
   const latest: any = sessions[0] || { score: 0, violations_count: 0, status: 'N/A', date: 'N/A' };
 
   const STAT_CARDS = [
-    { label: 'Current Score', value: Math.round(latest.score || 0).toString(), unit: '/100', color: getScoreColor(latest.score || 0), glow: 'rgba(22,163,74,0.12)', icon: TrendingUp, sub: 'Security Index' },
-    { label: 'Needs Attention', value: (latest.violations_count || 0).toString(), unit: '', color: '#d97706', glow: 'rgba(217,119,6,0.12)', icon: AlertTriangle, sub: 'Active Violations' },
-    { label: 'Immediate Action', value: '0', unit: '', color: '#dc2626', glow: 'rgba(220,38,38,0.12)', icon: AlertOctagon, sub: 'Critical Issues' }, // Backend would provide breakdown
-    { label: 'Time Since Scan', value: latest.date !== 'N/A' ? 'Recently' : 'Never', unit: '', color: C.blue, glow: 'rgba(37,99,235,0.10)', icon: Clock, sub: 'Last Validated' },
+    { label: 'Current Score', value: Math.round(latest.score || 0).toString(), unit: '/100', color: getScoreColor(latest.score || 0), glow: 'color-mix(in srgb, var(--qa-success) 12%, transparent)', icon: TrendingUp, sub: 'Security Index' },
+    { label: 'Needs Attention', value: (latest.violations_count || 0).toString(), unit: '', color: 'var(--qa-warning)', glow: 'color-mix(in srgb, var(--qa-warning) 12%, transparent)', icon: AlertTriangle, sub: 'Active Violations' },
+    { label: 'Immediate Action', value: '0', unit: '', color: 'var(--qa-danger)', glow: 'color-mix(in srgb, var(--qa-danger) 12%, transparent)', icon: AlertOctagon, sub: 'Critical Issues' }, // Backend would provide breakdown
+    { label: 'Time Since Scan', value: latest.date !== 'N/A' ? 'Recently' : 'Never', unit: '', color: C.blue, glow: 'color-mix(in srgb, var(--qa-primary) 10%, transparent)', icon: Clock, sub: 'Last Validated' },
   ];
 
   const handleViewSession = async (id: string) => {
@@ -50,7 +50,7 @@ export function OverviewTab() {
   };
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-page qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
       <style>{`
         @keyframes stat-fade {
           from { opacity: 0; transform: translateY(16px); }
@@ -68,7 +68,7 @@ export function OverviewTab() {
           font-weight: 600;
           cursor: pointer;
           transition: all 0.15s;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           border: 1px solid var(--c-border-accent);
           background: var(--c-accent-light);
           color: ${C.blue};
@@ -103,7 +103,7 @@ export function OverviewTab() {
                 <card.icon size={16} color={card.color} />
               </div>
             </div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 42, fontWeight: 800, color: card.color, lineHeight: 1 }}>
+            <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 42, fontWeight: 800, color: card.color, lineHeight: 1 }}>
               {card.value}<span style={{ fontSize: 18, fontWeight: 400, color: C.textSub }}>{card.unit}</span>
             </div>
             <div style={{ color: C.textMuted, fontSize: 13, marginTop: 6 }}>{card.label}</div>
@@ -114,11 +114,11 @@ export function OverviewTab() {
       {/* Recent Sessions */}
       <div className="qa-surface" style={{ background: C.card, borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
         <div style={{ padding: '20px 24px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, fontSize: 16 }}>Recent Sessions</div>
+          <div style={{ fontFamily: "var(--qa-font-display)", fontWeight: 700, color: C.navy, fontSize: 16 }}>Recent Sessions</div>
         </div>
         <div style={{ overflowX: 'auto' }}>
           {error ? (
-            <div role="alert" style={{ padding: 40, textAlign: 'center', color: '#b91c1c' }}>{error}</div>
+            <div role="alert" style={{ padding: 40, textAlign: 'center', color: 'var(--qa-danger)' }}>{error}</div>
           ) : isLoading ? (
             <div style={{ padding: 40, textAlign: 'center', color: C.textMuted }}>Loading sessions...</div>
           ) : (
@@ -142,7 +142,7 @@ export function OverviewTab() {
                         display: 'inline-block', padding: '3px 10px', borderRadius: 12,
                         background: `${getScoreColor(s.score)}18`,
                         color: getScoreColor(s.score),
-                        fontSize: 13, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif",
+                        fontSize: 13, fontWeight: 700, fontFamily: "var(--qa-font-display)",
                       }}>
                         {Math.round(s.score)}
                       </span>
@@ -151,11 +151,11 @@ export function OverviewTab() {
                       <span style={{
                         display: 'inline-flex', alignItems: 'center', gap: 6,
                         padding: '3px 10px', borderRadius: 12,
-                        background: s.status === 'COMPLETE' ? 'rgba(22,163,74,0.1)' : 'rgba(217,119,6,0.1)',
-                        color: s.status === 'COMPLETE' ? '#16a34a' : '#d97706',
+                        background: s.status === 'COMPLETE' ? 'color-mix(in srgb, var(--qa-success) 10%, transparent)' : 'color-mix(in srgb, var(--qa-warning) 10%, transparent)',
+                        color: s.status === 'COMPLETE' ? 'var(--qa-success)' : 'var(--qa-warning)',
                         fontSize: 12, fontWeight: 600,
                       }}>
-                        <div style={{ width: 6, height: 6, borderRadius: '50%', background: s.status === 'COMPLETE' ? '#16a34a' : '#d97706' }} />
+                        <div style={{ width: 6, height: 6, borderRadius: '50%', background: s.status === 'COMPLETE' ? 'var(--qa-success)' : 'var(--qa-warning)' }} />
                         {s.status}
                       </span>
                     </td>
@@ -182,12 +182,12 @@ export function OverviewTab() {
           onClick={() => navigate('/dashboard/upload')}
           style={{
             padding: '12px 24px', borderRadius: 8, background: C.navy,
-            color: '#ffffff', border: 'none', fontWeight: 700,
-            fontFamily: "'Space Grotesk', sans-serif", fontSize: 14,
+            color: 'var(--qa-text)', border: 'none', fontWeight: 700,
+            fontFamily: "var(--qa-font-display)", fontSize: 14,
             cursor: 'pointer', transition: 'all 0.2s',
-            boxShadow: '0 4px 12px rgba(10,22,40,0.2)',
+            boxShadow: '0 4px 12px color-mix(in srgb, var(--qa-void) 20%, transparent)',
           }}
-          onMouseEnter={e => (e.currentTarget.style.background = '#1a3560')}
+          onMouseEnter={e => (e.currentTarget.style.background = 'var(--qa-text)')}
           onMouseLeave={e => (e.currentTarget.style.background = C.navy)}
         >
           Upload New File →
@@ -197,7 +197,7 @@ export function OverviewTab() {
           style={{
             padding: '12px 24px', borderRadius: 8, background: 'transparent',
             color: C.blue, border: `1.5px solid ${C.blue}`, fontWeight: 600,
-            fontFamily: "'Manrope', sans-serif", fontSize: 14,
+            fontFamily: "var(--qa-font-body)", fontSize: 14,
             cursor: 'pointer', transition: 'all 0.2s',
           }}
           onMouseEnter={e => (e.currentTarget.style.background = C.blueLight)}

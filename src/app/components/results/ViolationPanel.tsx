@@ -15,7 +15,7 @@ const C = {
 const SEVERITY_CONFIG: Record<string, { bg: string; color: string }> = {
   CRITICAL: { bg: 'var(--c-danger-bg)', color: 'var(--c-danger)' },
   HIGH: { bg: 'var(--c-warning-bg)', color: 'var(--c-warning)' },
-  MEDIUM: { bg: 'rgba(202,138,4,0.12)', color: '#ca8a04' },
+  MEDIUM: { bg: 'color-mix(in srgb, var(--qa-warning) 12%, transparent)', color: 'var(--qa-warning)' },
   LOW: { bg: 'var(--c-accent-hover)', color: 'var(--c-accent)' },
   REMEDIATED: { bg: 'var(--c-success-bg)', color: 'var(--c-success)' },
 };
@@ -51,35 +51,35 @@ export function ViolationPanel() {
   };
 
   return (
-    <div className="qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
       <style>{`
         .qa-viol-row { transition: background 0.15s; cursor: pointer; }
         .qa-viol-row:hover { background: ${C.blueLight} !important; }
-        .qa-viol-row.highlighted { background: ${C.blueLight} !important; outline: 1px solid rgba(37,99,235,0.2); }
+        .qa-viol-row.highlighted { background: ${C.blueLight} !important; outline: 1px solid color-mix(in srgb, var(--qa-primary) 20%, transparent); }
         .qa-filter-select {
           background: var(--c-bg-elevated);
-          border: 1.5px solid rgba(10,22,40,0.15);
+          border: 1.5px solid color-mix(in srgb, var(--qa-void) 15%, transparent);
           color: ${C.navy};
           padding: 8px 12px;
           border-radius: 7px;
           outline: none;
           font-size: 13px;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           cursor: pointer;
         }
         .qa-filter-input {
           background: var(--c-bg-elevated);
-          border: 1.5px solid rgba(10,22,40,0.15);
+          border: 1.5px solid color-mix(in srgb, var(--qa-void) 15%, transparent);
           color: ${C.navy};
           padding: 8px 12px;
           border-radius: 7px;
           outline: none;
           font-size: 13px;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           width: 180px;
         }
         .qa-filter-input::placeholder { color: ${C.textSub}; }
-        .qa-filter-input:focus, .qa-filter-select:focus { border-color: ${C.blue}; box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+        .qa-filter-input:focus, .qa-filter-select:focus { border-color: ${C.blue}; box-shadow: 0 0 0 3px color-mix(in srgb, var(--qa-primary) 8%, transparent); }
       `}</style>
 
       {/* Filters */}
@@ -99,7 +99,7 @@ export function ViolationPanel() {
       </div>
 
       {/* Table */}
-      <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 2px 8px rgba(10,22,40,0.05)' }}>
+      <div style={{ background: C.card, borderRadius: 12, border: `1px solid ${C.border}`, overflow: 'hidden', boxShadow: '0 2px 8px color-mix(in srgb, var(--qa-void) 5%, transparent)' }}>
         <div style={{ overflowX: 'auto' }}>
           <table className="qa-table" style={{ borderCollapse: 'collapse' }}>
             <thead>
@@ -118,11 +118,11 @@ export function ViolationPanel() {
                   <tr
                     key={v.id}
                     className={`qa-viol-row${highlighted === v.id ? ' highlighted' : ''}`}
-                    style={{ borderBottom: `1px solid rgba(10,22,40,0.06)` }}
+                    style={{ borderBottom: `1px solid color-mix(in srgb, var(--qa-void) 6%, transparent)` }}
                     onClick={() => handleRowClick(v.id, v.node)}
                   >
                     <td style={{ padding: '12px 20px' }}>
-                      <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.blue, fontSize: 13 }}>{v.id}</span>
+                      <span style={{ fontFamily: "var(--qa-font-display)", fontWeight: 700, color: C.blue, fontSize: 13 }}>{v.id}</span>
                     </td>
                     <td style={{ padding: '12px 20px' }}>
                       <span style={{ padding: '3px 9px', borderRadius: 10, background: sev.bg, color: sev.color, fontSize: 11, fontWeight: 700, letterSpacing: '0.05em' }}>
@@ -138,7 +138,7 @@ export function ViolationPanel() {
                     </td>
                     <td style={{ padding: '12px 20px', color: C.navy, fontSize: 13, fontWeight: 500 }}>{v.node}</td>
                     <td style={{ padding: '12px 20px' }}>
-                      <span style={{ color: C.textSub, fontSize: 12, background: '#f0f4fa', padding: '2px 8px', borderRadius: 6 }}>
+                      <span style={{ color: C.textSub, fontSize: 12, background: 'var(--qa-panel)', padding: '2px 8px', borderRadius: 6 }}>
                         {v.engine}
                       </span>
                     </td>

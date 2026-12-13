@@ -76,7 +76,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="qa-login-shell" style={{ minHeight: '100vh', display: 'flex', background: C.bg, fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-login-shell" style={{ minHeight: '100vh', display: 'flex', background: C.bg, fontFamily: "var(--qa-font-body)" }}>
       <style>{`
         @keyframes float-particle {
           0%   { transform: translateY(0) rotate(0deg);   opacity: 0.35; }
@@ -108,7 +108,7 @@ export function LoginPage() {
           width: 100%;
           outline: none;
           transition: border-color 0.2s, box-shadow 0.2s;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           font-size: 15px;
         }
         .qa-input-light:focus {
@@ -122,18 +122,18 @@ export function LoginPage() {
           gap: 6px;
           padding: 6px 14px;
           border-radius: 20px;
-          border: 1px solid rgba(255,255,255,0.2);
-          background: rgba(255,255,255,0.12);
+          border: 1px solid color-mix(in srgb, var(--qa-text) 20%, transparent);
+          background: color-mix(in srgb, var(--qa-text) 12%, transparent);
           color: ${C.navy};
           font-size: 13px;
           backdrop-filter: blur(6px);
         }
         .grid-dots-login {
-          background-image: radial-gradient(circle, rgba(37,99,235,0.09) 1px, transparent 1px);
+          background-image: radial-gradient(circle, color-mix(in srgb, var(--qa-primary) 9%, transparent) 1px, transparent 1px);
           background-size: 28px 28px;
         }
         .qa-feature-pill { transition: transform .2s ease, background .2s ease, border-color .2s ease; }
-        .qa-feature-pill:hover { transform: translateX(4px); background: rgba(255,255,255,0.18); border-color: rgba(125,211,252,.55); }
+        .qa-feature-pill:hover { transform: translateX(4px); background: color-mix(in srgb, var(--qa-text) 18%, transparent); border-color: color-mix(in srgb, var(--qa-ion) 55%, transparent); }
         @media (max-width: 760px) {
           .qa-login-shell { flex-direction: column !important; }
           .qa-login-brand { min-height: 330px; padding: 48px 24px 36px !important; }
@@ -168,7 +168,7 @@ export function LoginPage() {
             style={{
               width: i % 3 === 0 ? 6 : i % 3 === 1 ? 3 : 4,
               height: i % 3 === 0 ? 6 : i % 3 === 1 ? 3 : 4,
-              background: i % 2 === 0 ? 'rgba(255,255,255,0.6)' : 'rgba(147,197,253,0.7)',
+              background: i % 2 === 0 ? 'color-mix(in srgb, var(--qa-text) 60%, transparent)' : 'color-mix(in srgb, var(--qa-ion) 70%, transparent)',
               left: `${(i * 8.3) % 100}%`,
               bottom: '-10px',
               animationDuration: `${8 + i * 1.5}s`,
@@ -180,7 +180,7 @@ export function LoginPage() {
         {/* Scan line */}
         <div style={{
           position: 'absolute', left: 0, right: 0, height: 2,
-          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)',
+          background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--qa-text) 15%, transparent), transparent)',
           animation: 'scan-line 6s linear infinite',
           pointerEvents: 'none',
         }} />
@@ -188,23 +188,23 @@ export function LoginPage() {
         {/* Circuit SVG */}
         <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.08 }}
           viewBox="0 0 500 700" preserveAspectRatio="xMidYMid slice">
-          <g stroke="#ffffff" strokeWidth="1" fill="none">
+          <g stroke="var(--qa-text)" strokeWidth="1" fill="none">
             <path d="M50 100 L200 100 L200 200 L350 200 L350 350" strokeDasharray="4 4" />
             <path d="M100 300 L100 450 L300 450 L300 600" strokeDasharray="6 3" />
             <path d="M400 50 L400 250 L250 250 L250 400 L450 400" strokeDasharray="3 6" />
-            <circle cx="200" cy="100" r="4" fill="#ffffff" />
-            <circle cx="350" cy="200" r="4" fill="#ffffff" />
-            <circle cx="300" cy="450" r="4" fill="#93c5fd" />
-            <circle cx="400" cy="250" r="4" fill="#ffffff" />
+            <circle cx="200" cy="100" r="4" fill="var(--qa-text)" />
+            <circle cx="350" cy="200" r="4" fill="var(--qa-text)" />
+            <circle cx="300" cy="450" r="4" fill="var(--qa-ion)" />
+            <circle cx="400" cy="250" r="4" fill="var(--qa-text)" />
           </g>
         </svg>
 
         {/* Content */}
         <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', maxWidth: 480 }}>
-          <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 36, fontWeight: 800, color: '#ffffff', letterSpacing: '0.12em', marginBottom: 16 }}>
+          <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 36, fontWeight: 800, color: 'var(--qa-text)', letterSpacing: '0.12em', marginBottom: 16 }}>
             QUANTUM·ARES
           </div>
-          <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 18, marginBottom: 40, fontStyle: 'italic' }}>
+          <p style={{ color: 'color-mix(in srgb, var(--qa-text) 65%, transparent)', fontSize: 18, marginBottom: 40, fontStyle: 'italic' }}>
             "Architecture is the new perimeter."
           </p>
 
@@ -233,11 +233,11 @@ export function LoginPage() {
             borderRadius: 16,
             padding: '40px',
             border: `1px solid ${C.border}`,
-            boxShadow: '0 8px 40px rgba(10,22,40,0.1)',
+            boxShadow: '0 8px 40px color-mix(in srgb, var(--qa-void) 10%, transparent)',
           }}
         >
           <div style={{ marginBottom: 32 }}>
-            <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 28, fontWeight: 700, color: C.navy, margin: 0, marginBottom: 8 }}>
+            <h1 style={{ fontFamily: "var(--qa-font-display)", fontSize: 28, fontWeight: 700, color: C.navy, margin: 0, marginBottom: 8 }}>
               {isSignUp ? 'Create an Account' : 'Welcome Back'}
             </h1>
             <p style={{ color: C.textSub, fontSize: 14, margin: 0 }}>
@@ -308,8 +308,8 @@ export function LoginPage() {
 
             {error && (
               <div style={{
-                color: '#b91c1c', fontSize: 13, padding: '10px 14px',
-                background: 'rgba(185,28,28,0.06)', borderRadius: 6, border: '1px solid rgba(185,28,28,0.2)',
+                color: 'var(--qa-danger)', fontSize: 13, padding: '10px 14px',
+                background: 'color-mix(in srgb, var(--qa-danger) 6%, transparent)', borderRadius: 6, border: '1px solid color-mix(in srgb, var(--qa-danger) 20%, transparent)',
               }}>
                 {error}
               </div>
@@ -321,11 +321,11 @@ export function LoginPage() {
               className="qa-btn-login"
               style={{
                 width: '100%', padding: '12px',
-                background: loading ? '#94a3b8' : 'var(--c-gradient-brand)',
-                color: '#ffffff', border: 'none', borderRadius: 8,
+                background: loading ? 'var(--qa-muted)' : 'var(--c-gradient-brand)',
+                color: 'var(--qa-text)', border: 'none', borderRadius: 8,
                 fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
-                fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '0.05em', transition: 'all 0.2s',
-                boxShadow: loading ? 'none' : '0 4px 16px rgba(10,22,40,0.25)',
+                fontFamily: "var(--qa-font-display)", letterSpacing: '0.05em', transition: 'all 0.2s',
+                boxShadow: loading ? 'none' : '0 4px 16px color-mix(in srgb, var(--qa-void) 25%, transparent)',
               }}
             >
               {loading ? (isSignUp ? 'Creating Account…' : 'Authenticating…') : (isSignUp ? 'Sign Up →' : 'Sign In →')}
@@ -346,7 +346,7 @@ export function LoginPage() {
                   color: C.navy, border: `1px solid ${C.blue}`,
                   borderRadius: 8, fontSize: 14, fontWeight: 700,
                   cursor: loading ? 'not-allowed' : 'pointer',
-                  fontFamily: "'Manrope', sans-serif", transition: 'all 0.2s',
+                  fontFamily: "var(--qa-font-body)", transition: 'all 0.2s',
                 }}
               >
                 Continue as guest
