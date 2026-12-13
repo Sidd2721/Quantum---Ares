@@ -23,6 +23,9 @@ export function Header({ onMenuToggle }: { onMenuToggle?: () => void }) {
   const { theme, toggleTheme } = useTheme();
   const health = useBackendHealth();
   const healthColor = health.state === 'online' ? 'var(--c-success)' : health.state === 'checking' ? 'var(--c-warning)' : 'var(--c-danger)';
+  const healthTooltip = import.meta.env.DEV
+    ? `${health.message}\nAPI base: ${health.apiBaseUrl}\nLast error: ${health.lastErrorClass}${health.lastErrorMessage ? `\nDetails: ${health.lastErrorMessage}` : ''}`
+    : health.message;
 
   return (
     <header style={{
@@ -45,7 +48,7 @@ export function Header({ onMenuToggle }: { onMenuToggle?: () => void }) {
       </h1>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <div style={{
+        <div aria-label={healthTooltip} title={healthTooltip} style={{
           display: 'flex', alignItems: 'center', gap: 8,
           padding: '5px 14px',
           background: 'var(--c-accent-light)',
@@ -53,7 +56,7 @@ export function Header({ onMenuToggle }: { onMenuToggle?: () => void }) {
           borderRadius: 999,
           boxShadow: 'inset 0 0 0 1px var(--c-border)',
         }}>
-          <div title={health.message} style={{ width: 7, height: 7, borderRadius: '50%', background: healthColor, boxShadow: `0 0 6px ${healthColor}` }} />
+          <div aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: healthColor, boxShadow: `0 0 6px ${healthColor}` }} />
           <span style={{ color: healthColor, fontSize: 12, fontWeight: 600 }}>{health.state === 'online' ? 'Backend online' : health.state}</span>
         </div>
 
