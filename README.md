@@ -105,7 +105,8 @@ flowchart LR
 The `quantum_ares_core` package contains parsers, graph construction,
 deterministic engines, scoring, confidence, AutoFix, advisory templates,
 compliance checks, and report support. Tier-2 ML retrieval is optional and is
-disabled by default in the core install.
+disabled by default in the core install. The measured release catalog contains
+20 Zero-Trust rules and 10 Tier-1 advisory templates.
 
 ## Repository structure
 
@@ -225,6 +226,8 @@ tokens, report bodies, or connection strings.
   private traversal are rejected.
 - Reports are SHA-256 hashed and RSA-signed. Development may use ephemeral
   keys; production requires a durable signing key for restart-safe verification.
+- Reports that are not anchored are explicitly labeled `not_anchored`; the
+  release does not imply blockchain anchoring where it is not configured.
 - Guest access creates a disposable normal account; it is not an anonymous
   security boundary and must not receive confidential infrastructure.
 - Browser token storage carries an XSS trade-off; CSP and dependency checks
