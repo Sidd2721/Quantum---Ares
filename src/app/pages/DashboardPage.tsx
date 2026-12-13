@@ -21,7 +21,7 @@ export function DashboardPage() {
       {/* Main content */}
       <div
         className="grid-dots-dash qa-dashboard-main"
-        style={{ flex: 1, marginLeft: 240, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+        style={{ flex: 1, marginLeft: 248, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
       >
         <Header onMenuToggle={() => setMobileNavOpen((open) => !open)} />
         <main style={{ flex: 1, overflowY: 'auto' }}>

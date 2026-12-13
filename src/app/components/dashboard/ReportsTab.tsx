@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Download, FileText, Loader2 } from 'lucide-react';
+import { Download, FileCheck2, FileText, RefreshCw } from 'lucide-react';
+import { Button, EmptyState, ErrorState, MonoLabel, PageHeader, Panel, SignedSeal, Skeleton } from '../../../design';
 import { normalizeApiError } from '../../../services/api';
 import { scanService } from '../../../services/scan.service';
 
@@ -13,64 +14,27 @@ export function ReportsTab() {
 
   const load = async () => {
     setLoading(true);
-    try {
-      const response = await scanService.reports();
-      setReports(response.reports || []);
-      setError('');
-    } catch (loadError) {
-      setError(normalizeApiError(loadError).message);
-    } finally {
-      setLoading(false);
-    }
+    try { const response = await scanService.reports(); setReports(response.reports || []); setError(''); } catch (loadError) { setError(normalizeApiError(loadError).message); } finally { setLoading(false); }
   };
 
   useEffect(() => { void load(); }, []);
 
   const download = async (report: Report) => {
-    try {
-      const blob = await scanService.downloadReport(report.id);
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `quantum-ares-${report.id}.pdf`;
-      anchor.click();
-      URL.revokeObjectURL(url);
-    } catch (downloadError) {
-      setError(normalizeApiError(downloadError).message);
-    }
+    try { const blob = await scanService.downloadReport(report.id); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `quantum-ares-${report.id}.pdf`; anchor.click(); URL.revokeObjectURL(url); } catch (downloadError) { setError(normalizeApiError(downloadError).message); }
   };
 
   const verify = async (report: Report) => {
-    try {
-      const result = await scanService.verifyReport(report.id);
-      setVerified(result.valid ? `${report.id}: signature and hash valid` : `${report.id}: verification failed`);
-    } catch (verifyError) { setError(normalizeApiError(verifyError).message); }
+    try { const result = await scanService.verifyReport(report.id); setVerified(result.valid ? `${report.id}: signature and hash valid` : `${report.id}: verification failed`); } catch (verifyError) { setError(normalizeApiError(verifyError).message); }
   };
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "var(--qa-font-body)" }}>
-      <div className="qa-panel">
-        <div style={{ padding: 24, borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-            <FileText size={20} color="var(--c-accent)" />
-            <div><h1 style={{ margin: 0, fontSize: 18, color: 'var(--c-primary)' }}>Signed reports</h1><p style={{ margin: '4px 0 0', color: 'var(--c-text-sub)', fontSize: 13 }}>RSA-signed PDF evidence with hash verification.</p></div>
-          </div>
-          <button type="button" onClick={() => void load()} disabled={loading} style={{ padding: '8px 12px' }}>{loading ? <Loader2 size={14} /> : 'Refresh'}</button>
-        </div>
-        {error && <p role="alert" style={{ padding: 24, color: 'var(--qa-danger)' }}>{error}</p>}
-        {verified && <p role="status" style={{ padding: '12px 24px', color: 'var(--qa-success)' }}>{verified}</p>}
-        {loading ? <p className="qa-empty">Loading reports…</p> : reports.length === 0 ? <p className="qa-empty">No reports yet. Generate one from a completed scan.</p> : (
-          <div className="qa-table-scroll"><table className="qa-table">
-            <thead><tr><th style={{ textAlign: 'left', padding: 16 }}>Name</th><th style={{ textAlign: 'left', padding: 16 }}>Created</th><th style={{ textAlign: 'left', padding: 16 }}>Anchor</th><th style={{ padding: 16 }}>Action</th></tr></thead>
-            <tbody>{reports.map((report) => <tr key={report.id} style={{ borderTop: '1px solid var(--c-border)' }}>
-              <td style={{ padding: 16 }}>{report.name}</td>
-              <td style={{ padding: 16 }}>{report.created_at ? new Date(report.created_at).toLocaleString() : '—'}</td>
-              <td style={{ padding: 16 }}>{report.anchor_status || 'not_anchored'}</td>
-              <td style={{ padding: 16, textAlign: 'right', display: 'flex', gap: 8, justifyContent: 'end' }}><button type="button" onClick={() => void verify(report)}>Verify</button><button type="button" onClick={() => void download(report)}><Download size={14} /> Download PDF</button></td>
-            </tr>)}</tbody>
-          </table></div>
-        )}
-      </div>
+    <div className="qa-page qa-reports-page">
+      <PageHeader eyebrow="Workspace / evidence" title="Signed reports" description="Download RSA-signed PDF evidence, inspect its hash, and verify the report before sharing it with auditors or regulators." actions={<Button type="button" variant="secondary" loading={loading} onClick={() => void load()}><RefreshCw size={15} aria-hidden="true" />Refresh archive</Button>} />
+      {error && <ErrorState description={error} />}
+      {verified && <div className="qa-report-verification" role="status"><FileCheck2 size={17} aria-hidden="true" /><span>{verified}</span></div>}
+      <Panel title="Evidence archive" eyebrow={`${reports.length} reports`} description="Reports are generated from completed validation sessions and retain their verification metadata." className="qa-reports-panel">
+        {loading ? <div className="qa-report-loading" role="status"><Skeleton height={20} /><Skeleton height={20} /><Skeleton height={20} /></div> : reports.length === 0 ? <EmptyState title="No reports yet" description="Generate a report from a completed scan to create a signed evidence artifact." icon={<FileText size={26} aria-hidden="true" />} /> : <div className="qa-data-table-scroll"><table className="qa-data-table qa-reports-table"><thead><tr><th scope="col">Name</th><th scope="col">Created</th><th scope="col">Anchor</th><th scope="col">Verification</th><th scope="col">Action</th></tr></thead><tbody>{reports.map((report) => <tr key={report.id}><td><strong className="qa-data-primary">{report.name}</strong><span className="qa-data-secondary">{report.id}</span></td><td>{report.created_at ? new Date(report.created_at).toLocaleString() : '—'}</td><td><MonoLabel tone={report.anchor_status === 'anchored' ? 'primary' : 'muted'}>{report.anchor_status || 'not_anchored'}</MonoLabel></td><td><SignedSeal label="Hash on record" /></td><td><div className="qa-data-actions"><Button type="button" variant="secondary" onClick={() => void verify(report)}><FileCheck2 size={14} aria-hidden="true" />Verify</Button><Button type="button" onClick={() => void download(report)}><Download size={14} aria-hidden="true" />Download PDF</Button></div></td></tr>)}</tbody></table></div>}
+      </Panel>
     </div>
   );
 }
