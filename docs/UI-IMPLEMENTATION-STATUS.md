@@ -1,8 +1,8 @@
 # QUANTUM-ARES UI implementation status
 
-Snapshot: 2026-12-13  
-Branch: `feat/premium-ui`  
-Design language: Architect's Terminal  
+Snapshot: 2026-12-13
+Branch: `feat/premium-ui`
+Design language: Architect's Terminal
 Deployment scope: Vercel/local verification only; Render was intentionally not used.
 
 ## Executive status
