@@ -1,13 +1,17 @@
-import { lazy, Suspense, useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { Shield, Zap, Package, FileCheck, Upload, GitBranch, BarChart3, FileText, Moon, Sun } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router';
+import { Shield, Zap, Package, FileCheck, Upload, GitBranch, BarChart3, FileText } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import { scanService } from '../../services/scan.service';
 import { JudgeTour } from '../components/home/JudgeTour';
-
-const NAV_LINKS = ['Features', 'How It Works', 'Why India'];
-const ThreeJSHero = lazy(() => import('../components/home/ThreeJSHero').then((module) => ({ default: module.ThreeJSHero })));
+import { DemoTopology } from '../components/home/DemoTopology';
+import { ProjectSyncPanel } from '../components/home/ProjectSyncPanel';
+import { ArchitectureField } from '../components/home/ArchitectureField';
+import { GlassFeatureCard } from '../components/home/GlassFeatureCard';
+import { HomeGlassNav } from '../components/home/HomeGlassNav';
+import { SignalCore3D } from '../components/home/SignalCore3D';
+import { SignalFieldBackdrop } from '../components/home/SignalFieldBackdrop';
 
 const FEATURES = [
   {
@@ -21,12 +25,22 @@ const FEATURES = [
     desc: 'Detects cryptography broken by 2030. Migrate before harvest-now-decrypt-later attacks hit.',
   },
   {
+    icon: GitBranch,
+    title: 'Attack Path Intelligence',
+    desc: 'Trace exposed routes through your topology so teams can close the path that matters first.',
+  },
+  {
     icon: Package,
     title: 'Supply Chain Security',
     desc: 'SBOM generation + CVE scanning for every dependency in your stack.',
   },
   {
     icon: FileCheck,
+    title: 'Compliance Mapping',
+    desc: 'Translate findings into control evidence for audits, governance reviews, and release decisions.',
+  },
+  {
+    icon: FileText,
     title: 'Signed Reports',
     desc: 'RSA-signed, hash-verifiable evidence for auditors and regulators; optional anchoring is explicit.',
   },
@@ -81,6 +95,20 @@ export function HomePage() {
   }, []);
 
   useEffect(() => {
+    const alignHashTarget = () => {
+      const targetId = window.location.hash.slice(1);
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      window.requestAnimationFrame(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }));
+    };
+
+    alignHashTarget();
+    window.addEventListener('hashchange', alignHashTarget);
+    return () => window.removeEventListener('hashchange', alignHashTarget);
+  }, [backendState]);
+
+  useEffect(() => {
     let active = true;
     const timer = window.setTimeout(() => { if (active && backendState === 'checking') setBackendState('offline'); }, 3_000);
     void scanService.health().then(() => { if (active) setBackendState('ready'); }).catch(() => { if (active) setBackendState('offline'); });
@@ -108,14 +136,14 @@ export function HomePage() {
   };
 
   return (
-    <div className="qa-home-shell" style={{ background: C.bg, color: C.textMain, fontFamily: "'Manrope', sans-serif", minHeight: '100vh' }}>
+    <div className="qa-home-shell" style={{ background: C.bg, color: C.textMain, fontFamily: "var(--qa-font-body)", minHeight: '100vh' }}>
       <style>{`
         .grid-dots-home {
-          background-image: radial-gradient(circle, rgba(37,99,235,0.08) 1px, transparent 1px);
+          background-image: radial-gradient(circle, color-mix(in srgb, var(--qa-primary) 8%, transparent) 1px, transparent 1px);
           background-size: 28px 28px;
         }
         .qa-nav-link {
-          color: ${C.textSub};
+          color: var(--qa-hero-text);
           text-decoration: none;
           font-size: 14px;
           font-weight: 500;
@@ -128,15 +156,15 @@ export function HomePage() {
         .qa-nav-link:hover { color: ${C.blue}; transform: translateY(-1px); }
         .qa-btn-navy {
           background: linear-gradient(135deg, ${C.navy} 0%, ${C.navyMid} 58%, ${C.blue} 140%);
-          color: #ffffff;
-          border: 1px solid rgba(255,255,255,0.08);
+          color: var(--qa-on-primary);
+          border: 1px solid color-mix(in srgb, var(--qa-text) 8%, transparent);
           padding: 12px 28px;
           border-radius: 8px;
           font-size: 15px;
           font-weight: 700;
-          font-family: 'Space Grotesk', sans-serif;
+          font-family: var(--qa-font-display);
           cursor: pointer;
-          transition: all 0.2s;
+          transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
           box-shadow: 0 12px 30px var(--c-glow);
           letter-spacing: 0.02em;
           position: relative;
@@ -152,30 +180,62 @@ export function HomePage() {
           border-radius: 8px;
           font-size: 15px;
           font-weight: 600;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           cursor: pointer;
-          transition: all 0.2s;
+          transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
           position: relative;
           z-index: 2;
         }
         .qa-btn-outline-navy:hover { background: ${C.blueLight}; border-color: ${C.blue}; color: ${C.blue}; transform: translateY(-2px); box-shadow: 0 10px 24px var(--c-glow); }
         .qa-btn-outline-navy:active { transform: scale(0.97); }
         .feature-card {
+          position: relative;
+          overflow: hidden;
+          isolation: isolate;
           background: ${C.bgCard};
           border: 1px solid ${C.border};
           border-top: 2px solid ${C.blue};
           border-radius: 16px;
           padding: 28px;
-          transition: all 0.3s;
+          transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
           cursor: default;
           box-shadow: 0 12px 28px var(--c-shadow);
           backdrop-filter: blur(16px);
         }
+        .feature-card::before {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          pointer-events: none;
+          content: '';
+          background: radial-gradient(260px circle at var(--glass-x, 50%) var(--glass-y, 20%), color-mix(in srgb, var(--qa-primary) 16%, transparent), transparent 70%);
+          opacity: 0;
+          transition: opacity 260ms ease;
+        }
+        .feature-card::after { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--qa-primary) 20%, transparent); border-radius: 50%; content: ''; opacity: .7; transform: translateZ(0); }
+        .feature-card > * { position: relative; z-index: 1; }
+        .feature-card:hover::before { opacity: 1; }
         .feature-card:hover {
           transform: translateY(-4px);
           box-shadow: 0 22px 46px var(--c-shadow-hover);
           border-color: var(--c-border-accent);
         }
+        .feature-card-icon {
+          color: var(--qa-primary);
+          background: var(--qa-primary-soft);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-primary) 18%, transparent), 0 10px 24px color-mix(in srgb, var(--qa-primary) 12%, transparent);
+        }
+        .feature-card-2 { border-top-color: var(--qa-secondary); }
+        .feature-card-2 .feature-card-icon { color: var(--qa-secondary); background: var(--qa-secondary-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-secondary) 18%, transparent), 0 10px 24px color-mix(in srgb, var(--qa-secondary) 12%, transparent); }
+        .feature-card-3 { border-top-color: var(--qa-ion); }
+        .feature-card-3 .feature-card-icon { color: var(--qa-ion); background: var(--qa-ion-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-ion) 18%, transparent), 0 10px 24px color-mix(in srgb, var(--qa-ion) 12%, transparent); }
+        .feature-card-4 { border-top-color: var(--qa-warning); }
+        .feature-card-4 .feature-card-icon { color: var(--qa-warning); background: var(--qa-warning-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-warning) 18%, transparent), 0 10px 24px color-mix(in srgb, var(--qa-warning) 12%, transparent); }
+        .feature-card-5 { border-top-color: var(--qa-success); }
+        .feature-card-5 .feature-card-icon { color: var(--qa-success); background: var(--qa-success-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-success) 18%, transparent), 0 10px 24px color-mix(in srgb, var(--qa-success) 12%, transparent); }
+        .feature-card-6 { border-top-color: var(--qa-danger); }
+        .feature-card-6 .feature-card-icon { color: var(--qa-danger); background: var(--qa-danger-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-danger) 18%, transparent), 0 10px 24px color-mix(in srgb, var(--qa-danger) 12%, transparent); }
+        .feature-card-index { position: absolute !important; right: 30px; top: 34px; color: color-mix(in srgb, var(--qa-text) 34%, transparent); font-family: var(--qa-font-mono); font-size: 10px; letter-spacing: .08em; }
         .stat-pill {
           display: inline-flex;
           align-items: center;
@@ -188,6 +248,8 @@ export function HomePage() {
           font-size: 13px;
           font-weight: 500;
         }
+        .qa-signal-metric-rail { display: flex; gap: 12px; flex-wrap: wrap; }
+        .qa-signal-metric-rail .stat-pill span { color: var(--qa-primary); font-size: 16px; line-height: 1; }
         .pulsing-dot {
           width: 8px;
           height: 8px;
@@ -200,7 +262,7 @@ export function HomePage() {
           50% { box-shadow: 0 0 0 6px transparent; }
         }
         @keyframes qa-fade-in {
-          from { opacity: 0; transform: translateY(16px); }
+          from { opacity: 1; transform: translateY(16px); }
           to { opacity: 1; transform: translateY(0); }
         }
         .qa-animate-in { animation: qa-fade-in 0.7s ease forwards; }
@@ -259,7 +321,7 @@ export function HomePage() {
         .hero-ring {
           position: absolute;
           border-radius: 50%;
-          border: 1.5px solid rgba(37,99,235,0.18);
+          border: 1.5px solid color-mix(in srgb, var(--qa-primary) 18%, transparent);
           pointer-events: none;
         }
         .hero-particle {
@@ -274,28 +336,58 @@ export function HomePage() {
           left: 0;
           right: 0;
           height: 220px;
-          background: linear-gradient(90deg, rgba(37,99,235,0.08), rgba(139,92,246,0.07), rgba(37,99,235,0.06), rgba(96,165,250,0.09), rgba(37,99,235,0.07));
+          background: linear-gradient(90deg, color-mix(in srgb, var(--qa-primary) 8%, transparent), color-mix(in srgb, var(--qa-secondary) 7%, transparent), color-mix(in srgb, var(--qa-primary) 6%, transparent), color-mix(in srgb, var(--qa-ion) 9%, transparent), color-mix(in srgb, var(--qa-primary) 7%, transparent));
           background-size: 400% 400%;
           animation: aurora-shift 8s ease-in-out infinite;
-          mask-image: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 100%);
-          -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 100%);
+          mask-image: linear-gradient(to top, color-mix(in srgb, var(--qa-void) 40%, transparent) 0%, transparent 100%);
+          -webkit-mask-image: linear-gradient(to top, color-mix(in srgb, var(--qa-void) 40%, transparent) 0%, transparent 100%);
           pointer-events: none;
         }
         .qa-home-shell { overflow-x: hidden; }
-        .qa-home-nav-links { display: flex; gap: 32px; align-items: center; }
+        .qa-home-section { scroll-margin-top: 104px; }
+        .qa-home-nav {
+          position: fixed;
+          top: 16px;
+          left: 50%;
+          z-index: 100;
+          display: block;
+          width: min(1400px, calc(100% - 32px));
+          height: 64px;
+          padding: 0 18px;
+          border: 1px solid color-mix(in srgb, var(--qa-text) 16%, transparent);
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--qa-void) 78%, transparent);
+          box-shadow: 0 16px 44px color-mix(in srgb, var(--qa-void) 28%, transparent), inset 0 1px color-mix(in srgb, var(--qa-text) 14%, transparent);
+          backdrop-filter: blur(22px) saturate(150%);
+          transform: translateX(-50%);
+          transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+        }
+        .qa-home-nav.is-scrolled { background: color-mix(in srgb, var(--qa-void) 92%, transparent); box-shadow: 0 18px 46px color-mix(in srgb, var(--qa-void) 36%, transparent), inset 0 1px color-mix(in srgb, var(--qa-text) 16%, transparent); }
+        .qa-home-nav.is-light.is-scrolled { background: color-mix(in srgb, var(--qa-raised) 94%, transparent); box-shadow: 0 18px 46px color-mix(in srgb, var(--qa-text) 14%, transparent), inset 0 1px color-mix(in srgb, var(--qa-text) 22%, transparent); }
+        .qa-home-nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; width: 100%; height: 100%; min-width: 0; }
+        .qa-home-brand-link { display: inline-flex; align-items: center; gap: 9px; min-width: 0; justify-self: start; color: inherit; text-decoration: none; }
+        .qa-home-brand-mark { flex: 0 0 auto; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--qa-primary) 28%, transparent)); }
+        .qa-home-brand { display: block; overflow: hidden; color: var(--qa-hero-text); font-family: var(--qa-font-display); font-size: 20px; font-weight: 800; letter-spacing: .1em; text-overflow: ellipsis; white-space: nowrap; }
+        .qa-home-nav-links { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.2vw, 32px); min-width: 0; }
         .qa-home-hero-content { flex: 1; max-width: 600px; min-width: 0; }
-        .qa-home-hero-model { position: absolute; right: 5%; top: 50%; transform: translateY(-50.5%); z-index: 1; pointer-events: none; }
-        .qa-home-feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .qa-home-hero-model { position: absolute; right: 5%; top: 100px; transform: translateY(0); z-index: 1; pointer-events: auto; }
+        .qa-home-nav-actions { display: flex; align-items: center; justify-self: end; gap: 10px; min-width: 0; }
+        .qa-home-theme-toggle, .qa-home-menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 auto; border: 1px solid transparent; border-radius: 50%; color: var(--qa-hero-text); background: transparent; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+        .qa-home-theme-toggle:hover, .qa-home-menu-toggle:hover { border-color: color-mix(in srgb, var(--qa-primary) 38%, transparent); background: var(--qa-primary-soft); box-shadow: 0 0 0 4px color-mix(in srgb, var(--qa-primary) 10%, transparent); }
+        .qa-home-dashboard-button { padding: 8px 20px; font-size: 14px; white-space: nowrap; }
+        .qa-home-menu-toggle { display: none; }
+        .qa-home-mobile-menu { display: none; }
+        .qa-home-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
         .qa-index-cards { display: flex; gap: 24px; align-items: center; }
         @media (max-width: 760px) {
-          .qa-home-nav { padding: 0 16px !important; }
+          .qa-home-nav { width: calc(100% - 24px) !important; }
           .qa-home-brand { font-size: 16px !important; letter-spacing: 0.04em !important; }
           .qa-home-nav-links { display: none; }
           .qa-home-nav-actions { gap: 6px !important; }
           .qa-home-nav-actions .qa-btn-navy { padding: 8px 12px !important; font-size: 12px !important; }
           .qa-home-hero { min-height: auto !important; flex-direction: column !important; align-items: stretch !important; padding: 96px 20px 56px !important; gap: 20px !important; overflow: hidden !important; }
-          .qa-home-hero-model { position: relative; right: auto; top: auto; transform: none; width: 100%; height: 160px; order: 0; }
-          .qa-home-hero-content { order: 1; max-width: none; }
+          .qa-home-hero-model { position: relative; right: auto; top: auto; transform: none; width: 100%; height: auto; order: 1; }
+          .qa-home-hero-content { order: 0; max-width: none; }
           .qa-hero-heading { font-size: clamp(34px, 10.5vw, 52px) !important; letter-spacing: -0.035em !important; max-width: 100%; overflow-wrap: anywhere; }
           .qa-home-section { padding: 64px 20px !important; }
           .qa-home-section > div, .qa-home-section > div > div { min-width: 0 !important; width: 100%; }
@@ -303,63 +395,55 @@ export function HomePage() {
           .qa-index-cards > div { min-width: 0 !important; }
           .qa-home-feature-grid { grid-template-columns: 1fr; }
         }
+        @media (max-width: 900px) {
+          .qa-home-hero { min-height: auto !important; flex-direction: column !important; align-items: stretch !important; padding: 112px 32px 56px !important; gap: 28px !important; overflow: hidden !important; }
+          .qa-home-hero-model { position: relative; right: auto; top: auto; width: 100%; height: auto; order: 1; transform: none; }
+          .qa-home-hero-content { order: 0; max-width: none; }
+          .qa-home-nav-links { display: none; }
+          .qa-home-nav-inner { grid-template-columns: minmax(0, 1fr) auto; }
+          .qa-home-menu-toggle { display: inline-flex; }
+          .qa-home-mobile-menu { display: none; position: absolute; top: calc(100% + 10px); right: 0; left: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--qa-text) 16%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--qa-void) 94%, transparent); box-shadow: 0 18px 46px color-mix(in srgb, var(--qa-void) 36%, transparent); backdrop-filter: blur(22px) saturate(150%); }
+          .qa-home-mobile-menu.is-open { display: grid; gap: 4px; }
+          .qa-home-mobile-link { padding: 12px 14px; border-radius: 10px; color: var(--qa-hero-text); font-size: 14px; text-decoration: none; }
+          .qa-home-mobile-link:hover { color: var(--qa-primary); background: var(--qa-primary-soft); }
+        }
+        @media (max-width: 1100px) and (min-width: 761px) {
+          .qa-home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 1100px) and (min-width: 901px) {
+          .qa-home-hero-content { max-width: 470px !important; }
+          .qa-home-hero-model { width: min(440px, 38vw); }
+        }
+        @media (max-width: 1360px) and (min-width: 901px) {
+          .qa-home-hero { min-height: max(100vh, 1160px) !important; }
+          .qa-home-hero-content { max-width: 520px; }
+          .qa-home-hero-model { top: 140px; right: 3%; width: min(500px, 39vw); }
+          .qa-hero-heading { font-size: clamp(40px, 4.45vw, 60px) !important; }
+        }
+        @media (max-height: 820px) and (min-width: 761px) {
+          .qa-home-hero-model { top: 140px; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .qa-home-nav, .qa-home-theme-toggle, .qa-home-menu-toggle { transition: none; }
+        }
       `}</style>
 
-      {/* NAVBAR */}
-      <nav className="qa-home-nav" style={{
-        position: 'fixed',
-        top: 0, left: 0, right: 0,
-        zIndex: 100,
-        padding: '0 40px',
-        height: 64,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        transition: 'all 0.3s',
-        background: scrolled
-          ? theme === 'dark' ? 'rgba(6,14,28,0.95)' : 'rgba(255,255,255,0.95)'
-          : 'transparent',
-        backdropFilter: scrolled ? 'blur(16px)' : 'none',
-        borderBottom: scrolled ? `1px solid ${C.border}` : 'none',
-      }}>
-        <Link to="/" style={{ textDecoration: 'none' }}>
-          <span className="qa-home-brand" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em' }}>
-            QUANTUM·ARES
-          </span>
-        </Link>
-
-        <div className="qa-home-nav-links">
-          {NAV_LINKS.map((link) => (
-            <a key={link} href={`#${link.toLowerCase().replace(/ /g, '-')}`} className="qa-nav-link">{link}</a>
-          ))}
-        </div>
-
-        <div className="qa-home-nav-actions" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <button
-            onClick={toggleTheme}
-            style={{
-              background: 'transparent', border: 'none', cursor: 'pointer',
-              color: C.navy, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: 40, height: 40, borderRadius: '50%',
-              transition: 'background 0.2s', padding: 0
-            }}
-            onMouseEnter={e => e.currentTarget.style.background = C.blueLight}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-
-          <button className="qa-btn-navy" style={{ padding: '8px 20px', fontSize: 14 }} onClick={handleCTA}>
-            {isAuthenticated ? 'Dashboard' : 'Sign In'}
-          </button>
-        </div>
-      </nav>
+      <HomeGlassNav
+        theme={theme}
+        scrolled={scrolled}
+        isAuthenticated={isAuthenticated}
+        menuOpen={menuOpen}
+        onToggleTheme={toggleTheme}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
+        onNavigate={() => setMenuOpen(false)}
+        onDashboard={handleCTA}
+      />
 
       {/* HERO */}
       <section
         className="grid-dots-home qa-home-hero"
         style={{
-          minHeight: '100vh',
+          minHeight: 'max(100vh, 1040px)',
           display: 'flex',
           alignItems: 'center',
           padding: '100px 80px 60px',
@@ -367,27 +451,28 @@ export function HomePage() {
           position: 'relative',
           overflow: 'visible',
           background: theme === 'dark'
-            ? 'linear-gradient(160deg, #060e1c 0%, #091525 50%, #0d1f3c 100%)'
-            : 'linear-gradient(160deg, #ffffff 0%, #f0f6ff 50%, #e8f0fe 100%)',
+            ? 'linear-gradient(160deg, var(--qa-void) 0%, var(--qa-base) 50%, var(--qa-panel) 100%)'
+            : 'linear-gradient(160deg, var(--qa-text) 0%, var(--qa-panel) 50%, var(--qa-raised) 100%)',
         }}
       >
+        <ArchitectureField />
         {/* ── LARGE DRIFTING ORBS ── */}
         <div className="hero-orb" style={{
           width: 700, height: 700,
           top: '-15%', right: '-5%',
-          background: 'radial-gradient(circle at 40% 40%, rgba(37,99,235,0.13), rgba(139,92,246,0.07) 50%, transparent 70%)',
+          background: 'radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--qa-primary) 13%, transparent), color-mix(in srgb, var(--qa-secondary) 7%, transparent) 50%, transparent 70%)',
           animation: 'orb-drift-1 18s ease-in-out infinite',
         }} />
         <div className="hero-orb" style={{
           width: 500, height: 500,
           bottom: '-10%', left: '-8%',
-          background: 'radial-gradient(circle at 60% 60%, rgba(96,165,250,0.12), rgba(37,99,235,0.06) 50%, transparent 70%)',
+          background: 'radial-gradient(circle at 60% 60%, color-mix(in srgb, var(--qa-ion) 12%, transparent), color-mix(in srgb, var(--qa-primary) 6%, transparent) 50%, transparent 70%)',
           animation: 'orb-drift-2 22s ease-in-out infinite',
         }} />
         <div className="hero-orb" style={{
           width: 350, height: 350,
           top: '50%', left: '40%',
-          background: 'radial-gradient(circle, rgba(167,139,250,0.08), transparent 70%)',
+          background: 'radial-gradient(circle, color-mix(in srgb, var(--qa-secondary) 8%, transparent), transparent 70%)',
           animation: 'orb-drift-3 28s ease-in-out infinite',
         }} />
 
@@ -402,19 +487,19 @@ export function HomePage() {
           width: 320, height: 320,
           top: '50%', right: '12%',
           marginTop: -160,
-          border: '1px solid rgba(139,92,246,0.12)',
+          border: '1px solid color-mix(in srgb, var(--qa-secondary) 12%, transparent)',
           animation: 'float-ring-slow 16s ease-in-out infinite',
         }} />
         <div className="hero-ring" style={{
           width: 160, height: 160,
           top: '15%', left: '20%',
-          border: '1.5px solid rgba(37,99,235,0.10)',
+          border: '1.5px solid color-mix(in srgb, var(--qa-primary) 10%, transparent)',
           animation: 'float-ring 20s ease-in-out infinite reverse',
         }} />
         <div className="hero-ring" style={{
           width: 90, height: 90,
           bottom: '20%', left: '35%',
-          border: '1px solid rgba(96,165,250,0.15)',
+          border: '1px solid color-mix(in srgb, var(--qa-ion) 15%, transparent)',
           animation: 'float-ring-slow 14s ease-in-out infinite 2s',
         }} />
 
@@ -425,7 +510,7 @@ export function HomePage() {
           top: '50%', right: '-20%',
           marginTop: -400,
           borderRadius: '50%',
-          border: '1px solid rgba(37,99,235,0.05)',
+          border: '1px solid color-mix(in srgb, var(--qa-primary) 5%, transparent)',
           animation: 'spin-slow 60s linear infinite',
           pointerEvents: 'none',
         }}>
@@ -433,7 +518,7 @@ export function HomePage() {
           <div style={{
             position: 'absolute', top: 8, left: '50%',
             width: 8, height: 8, borderRadius: '50%',
-            background: 'rgba(37,99,235,0.3)',
+            background: 'color-mix(in srgb, var(--qa-primary) 30%, transparent)',
             transform: 'translateX(-50%)',
           }} />
         </div>
@@ -445,8 +530,8 @@ export function HomePage() {
         }} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="gridGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.04" />
+              <stop offset="0%" stopColor="var(--qa-primary)" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="var(--qa-secondary)" stopOpacity="0.04" />
             </linearGradient>
           </defs>
           <g stroke="url(#gridGrad)" strokeWidth="1" fill="none" style={{ animation: 'grid-line-glow 4s ease-in-out infinite' }}>
@@ -465,7 +550,7 @@ export function HomePage() {
           {/* Glowing intersection dots */}
           {[[240, 150], [480, 300], [720, 450], [960, 150], [1200, 300], [480, 600], [960, 600]].map(([cx, cy], i) => (
             <circle key={i} cx={cx} cy={cy} r="2.5"
-              fill="rgba(37,99,235,0.18)"
+              fill="color-mix(in srgb, var(--qa-primary) 18%, transparent)"
               style={{ animation: `grid-line-glow ${3 + i * 0.4}s ease-in-out infinite ${i * 0.3}s` }}
             />
           ))}
@@ -473,13 +558,13 @@ export function HomePage() {
 
         {/* ── FLOATING PARTICLES ── */}
         {[
-          { left: '8%', delay: 0, dur: 12, size: 4, color: 'rgba(37,99,235,0.4)' },
-          { left: '15%', delay: 2, dur: 15, size: 3, color: 'rgba(139,92,246,0.35)' },
-          { left: '25%', delay: 4, dur: 10, size: 5, color: 'rgba(96,165,250,0.5)' },
-          { left: '55%', delay: 1, dur: 14, size: 3, color: 'rgba(37,99,235,0.3)' },
-          { left: '70%', delay: 6, dur: 11, size: 4, color: 'rgba(167,139,250,0.4)' },
-          { left: '80%', delay: 3, dur: 16, size: 3, color: 'rgba(96,165,250,0.45)' },
-          { left: '90%', delay: 7, dur: 13, size: 5, color: 'rgba(37,99,235,0.35)' },
+          { left: '8%', delay: 0, dur: 12, size: 4, color: 'color-mix(in srgb, var(--qa-primary) 40%, transparent)' },
+          { left: '15%', delay: 2, dur: 15, size: 3, color: 'color-mix(in srgb, var(--qa-secondary) 35%, transparent)' },
+          { left: '25%', delay: 4, dur: 10, size: 5, color: 'color-mix(in srgb, var(--qa-ion) 50%, transparent)' },
+          { left: '55%', delay: 1, dur: 14, size: 3, color: 'color-mix(in srgb, var(--qa-primary) 30%, transparent)' },
+          { left: '70%', delay: 6, dur: 11, size: 4, color: 'color-mix(in srgb, var(--qa-secondary) 40%, transparent)' },
+          { left: '80%', delay: 3, dur: 16, size: 3, color: 'color-mix(in srgb, var(--qa-ion) 45%, transparent)' },
+          { left: '90%', delay: 7, dur: 13, size: 5, color: 'color-mix(in srgb, var(--qa-primary) 35%, transparent)' },
         ].map((p, i) => (
           <div key={i} className="hero-particle" style={{
             width: p.size, height: p.size,
@@ -495,25 +580,26 @@ export function HomePage() {
 
         {/* ── 3D HERO MODEL (RIGHT) ── */}
         <div className="qa-home-hero-model">
-          <Suspense fallback={<div aria-label="Loading visualization" style={{ height: 260 }} />}><ThreeJSHero /></Suspense>
+          <DemoTopology />
+          <ProjectSyncPanel backendState={backendState} demoBusy={demoBusy} />
         </div>
 
         {/* LEFT */}
         <div className="qa-home-hero-content qa-animate-in">
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 24,
-            padding: '6px 14px', borderRadius: 20, background: 'rgba(22,163,74,0.1)', border: '1px solid rgba(22,163,74,0.35)'
+            padding: '6px 14px', borderRadius: 20, background: 'color-mix(in srgb, var(--qa-success) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--qa-success) 35%, transparent)'
           }}>
             <div className="pulsing-dot" />
-            <span style={{ color: '#16a34a', fontSize: 13, fontWeight: 600 }}>v7.45 Ship-Ready</span>
+            <span style={{ color: 'var(--qa-success)', fontSize: 13, fontWeight: 600 }}>v7.45 Ship-Ready</span>
           </div>
 
-          <h1 className="qa-hero-heading" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 8, color: C.navy }}>
+          <h1 className="qa-hero-heading" style={{ fontFamily: "var(--qa-font-display)", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 8, color: C.navy }}>
             Architecture is the
           </h1>
-          <h1 className="qa-hero-heading" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 28, color: C.navy }}>
+          <h1 className="qa-hero-heading" style={{ fontFamily: "var(--qa-font-display)", fontSize: 'clamp(42px,5vw,68px)', fontWeight: 800, lineHeight: 1.1, margin: 0, marginBottom: 28, color: C.navy }}>
             new{' '}
-            <span style={{ color: C.blue, textShadow: '0 0 30px rgba(37,99,235,0.25)' }}>perimeter.</span>
+            <span style={{ color: C.blue, textShadow: '0 0 30px color-mix(in srgb, var(--qa-primary) 25%, transparent)' }}>perimeter.</span>
           </h1>
 
           <p style={{ fontSize: 18, color: C.textMuted, lineHeight: 1.7, maxWidth: 520, marginBottom: 36 }}>
@@ -525,12 +611,9 @@ export function HomePage() {
             <button className="qa-btn-outline-navy" onClick={() => setTourOpen(true)}>Take the 90-second tour</button>
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div className="qa-signal-metric-rail" aria-label="Platform capability highlights">
             {['20 Zero-Trust Rules', '5 Validation Engines', 'RSA-Signed Reports'].map((s) => (
-              <div key={s} className="stat-pill">
-                <span style={{ color: C.blue, fontSize: 16 }}>●</span>
-                {s}
-              </div>
+              <div key={s} className="stat-pill"><span aria-hidden="true">●</span>{s}</div>
             ))}
           </div>
         </div>
@@ -541,13 +624,13 @@ export function HomePage() {
       {backendState === 'offline' && <section aria-label="Offline sample" style={{ padding: '16px 80px', background: C.bgAlt, borderTop: `1px solid ${C.border}` }}><div style={{ maxWidth: 900, margin: '0 auto', padding: 16, borderRadius: 10, border: `1px solid ${C.border}`, background: C.bgCard, color: C.textSub }}><strong style={{ color: C.navy }}>Offline sample</strong> — the live backend did not answer within 3 seconds. This illustrative 0–100 flow is not a user scan; retry the Bank demo when the backend is ready.</div></section>}
 
       {/* SECTION 2 — CIBIL ANALOGY */}
-      <section id="features" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>
+      <section id="security-index" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>
         <div style={{ display: 'flex', gap: 80, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 300 }}>
             <div style={{ color: C.blue, fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', marginBottom: 12 }}>
               THE SECURITY INDEX
             </div>
-            <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0, marginBottom: 20, lineHeight: 1.2 }}>
+            <h2 style={{ fontFamily: "var(--qa-font-display)", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0, marginBottom: 20, lineHeight: 1.2 }}>
               Your infrastructure gets a score. Just like your credit.
             </h2>
             <p style={{ color: C.textMuted, fontSize: 16, lineHeight: 1.8 }}>
@@ -557,11 +640,11 @@ export function HomePage() {
 
           <div className="qa-index-cards" style={{ flex: 1, minWidth: 300, display: 'flex', gap: 24, alignItems: 'center', justifyContent: 'center' }}>
             {/* CIBIL Card */}
-            <div style={{ background: C.bgCard, borderRadius: 12, padding: 24, border: `1px solid ${C.border}`, textAlign: 'center', flex: 1, boxShadow: '0 4px 16px rgba(10,22,40,0.08)' }}>
+            <div style={{ background: C.bgCard, borderRadius: 12, padding: 24, border: `1px solid ${C.border}`, textAlign: 'center', flex: 1, boxShadow: '0 4px 16px color-mix(in srgb, var(--qa-void) 8%, transparent)' }}>
               <div style={{ color: C.textSub, fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', marginBottom: 12 }}>CIBIL SCORE</div>
-              <div style={{ fontSize: 48, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, color: '#16a34a', lineHeight: 1 }}>742</div>
+              <div style={{ fontSize: 48, fontFamily: "var(--qa-font-display)", fontWeight: 800, color: 'var(--qa-success)', lineHeight: 1 }}>742</div>
               <div style={{ color: C.textSub, fontSize: 12 }}>/900</div>
-              <div style={{ marginTop: 12, padding: '6px 12px', background: 'rgba(22,163,74,0.1)', borderRadius: 20, color: '#16a34a', fontSize: 12, fontWeight: 600 }}>
+              <div style={{ marginTop: 12, padding: '6px 12px', background: 'color-mix(in srgb, var(--qa-success) 10%, transparent)', borderRadius: 20, color: 'var(--qa-success)', fontSize: 12, fontWeight: 600 }}>
                 Financial Trustworthiness
               </div>
             </div>
@@ -569,14 +652,14 @@ export function HomePage() {
             <div style={{ color: C.navy, fontSize: 24, fontWeight: 800 }}>→</div>
 
             {/* QA Index Card */}
-            <div style={{ background: C.bgCard, borderRadius: 12, padding: 24, border: `1px solid ${C.border}`, textAlign: 'center', flex: 1, boxShadow: '0 4px 16px rgba(10,22,40,0.08)' }}>
+            <div style={{ background: C.bgCard, borderRadius: 12, padding: 24, border: `1px solid ${C.border}`, textAlign: 'center', flex: 1, boxShadow: '0 4px 16px color-mix(in srgb, var(--qa-void) 8%, transparent)' }}>
               <div style={{ color: C.textSub, fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', marginBottom: 12 }}>QUANTUM-ARES INDEX</div>
               <div style={{ position: 'relative', width: 80, height: 80, margin: '0 auto 12px' }}>
                 <svg viewBox="0 0 80 80" style={{ transform: 'rotate(-90deg)', position: 'absolute', inset: 0 }}>
-                  <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(37,99,235,0.15)" strokeWidth="8" />
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="color-mix(in srgb, var(--qa-primary) 15%, transparent)" strokeWidth="8" />
                   <circle cx="40" cy="40" r="32" fill="none" stroke={C.blue} strokeWidth="8" strokeDasharray={`${(84 / 100) * 201} 201`} strokeLinecap="round" />
                 </svg>
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif", fontSize: 22, fontWeight: 800, color: C.blue }}>
+                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "var(--qa-font-display)", fontSize: 22, fontWeight: 800, color: C.blue }}>
                   84
                 </div>
               </div>
@@ -590,31 +673,25 @@ export function HomePage() {
       </section>
 
       {/* SECTION 3 — FEATURES */}
-      <section id="how-it-works" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bg }}>
-        <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
-            Four Pillars of Infrastructure Assurance
-          </h2>
+      <section id="features" className="grid-dots-home qa-home-section qa-feature-section" style={{ padding: '100px 80px', background: C.bg }}>
+        <SignalFieldBackdrop />
+        <div className="qa-feature-intro">
+          <div>
+            <span className="qa-feature-intro-kicker">DIMENSIONAL ASSURANCE / LIVE CORE</span>
+            <h2>Six Signals of Infrastructure Assurance</h2>
+            <p>Five engines and one evidence chain converge into a single readable control surface.</p>
+          </div>
+          <SignalCore3D />
         </div>
         <div className="qa-home-feature-grid">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="feature-card">
-              <div style={{ marginBottom: 16, width: 44, height: 44, background: C.blueLight, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <f.icon size={22} color={C.blue} />
-              </div>
-              <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: C.navy, margin: 0, marginBottom: 10, fontSize: 18 }}>
-                {f.title}
-              </h3>
-              <p style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.7, margin: 0 }}>{f.desc}</p>
-            </div>
-          ))}
+          {FEATURES.map((f, index) => <GlassFeatureCard key={f.title} index={index + 1} icon={f.icon} title={f.title} description={f.desc} />)}
         </div>
       </section>
 
       {/* SECTION 4 — HOW IT WORKS */}
-      <section className="qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>
+      <section id="how-it-works" className="qa-home-section" style={{ padding: '100px 80px', background: C.bgAlt }}>
         <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
+          <h2 style={{ fontFamily: "var(--qa-font-display)", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
             How It Works
           </h2>
         </div>
@@ -624,22 +701,22 @@ export function HomePage() {
               {i < STEPS.length - 1 && (
                 <div style={{
                   position: 'absolute', top: 28, left: '60%', right: '-40%', height: 2,
-                  borderTop: `2px dashed rgba(37,99,235,0.3)`, zIndex: 0,
+                  borderTop: `2px dashed color-mix(in srgb, var(--qa-primary) 30%, transparent)`, zIndex: 0,
                 }} />
               )}
               <div style={{
                 width: 56, height: 56, borderRadius: '50%', border: `2px solid ${C.blue}`,
                 background: C.bgCard, display: 'flex', alignItems: 'center', justifyContent: 'center',
                 marginBottom: 16, position: 'relative', zIndex: 1,
-                fontFamily: "'Space Grotesk', sans-serif", fontSize: 18, fontWeight: 800, color: C.blue,
-                boxShadow: '0 4px 12px rgba(37,99,235,0.15)',
+                fontFamily: "var(--qa-font-display)", fontSize: 18, fontWeight: 800, color: C.blue,
+                boxShadow: '0 4px 12px color-mix(in srgb, var(--qa-primary) 15%, transparent)',
               }}>
                 {step.num}
               </div>
               <div style={{ width: 36, height: 36, background: C.blueLight, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                 <step.icon size={18} color={C.blue} />
               </div>
-              <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", color: C.navy, fontWeight: 700, fontSize: 18, margin: 0, marginBottom: 8 }}>{step.title}</h3>
+              <h3 style={{ fontFamily: "var(--qa-font-display)", color: C.navy, fontWeight: 700, fontSize: 18, margin: 0, marginBottom: 8 }}>{step.title}</h3>
               <p style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.7, margin: 0 }}>{step.desc}</p>
             </div>
           ))}
@@ -654,8 +731,8 @@ export function HomePage() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 32, marginBottom: 48 }}>
             {INDIA_STATS.map((s) => (
-              <div key={s.value} style={{ padding: '28px', background: C.bgCard, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: '0 4px 16px rgba(10,22,40,0.06)' }}>
-                <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 36, fontWeight: 800, color: '#dc2626', marginBottom: 8 }}>{s.value}</div>
+              <div key={s.value} style={{ padding: '28px', background: C.bgCard, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: '0 4px 16px color-mix(in srgb, var(--qa-void) 6%, transparent)' }}>
+                <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 36, fontWeight: 800, color: 'var(--qa-danger)', marginBottom: 8 }}>{s.value}</div>
                 <div style={{ color: C.textSub, fontSize: 14 }}>{s.label}</div>
               </div>
             ))}
@@ -673,7 +750,7 @@ export function HomePage() {
       <footer style={{ background: C.bgAlt, padding: '60px 80px 30px', borderTop: `1px solid ${C.border}` }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 40, marginBottom: 40 }}>
           <div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em', marginBottom: 12 }}>
+            <div style={{ fontFamily: "var(--qa-font-display)", fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '0.1em', marginBottom: 12 }}>
               QUANTUM·ARES
             </div>
             <p style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.7 }}>Architecture is the new perimeter.</p>

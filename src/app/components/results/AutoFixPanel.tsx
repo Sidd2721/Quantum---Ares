@@ -54,9 +54,9 @@ export function AutoFixPanel() {
         </button>
       </div>
       {selected && <p style={{ color: 'var(--c-text-sub)', fontSize: 13 }}>Impact preview: this patch targets <strong>{fixes.find((fix) => (fix.id || fix.fix_id) === selected)?.target_rule_id || 'the selected rule'}</strong>. The stored scan is unchanged until an explicit apply action exists.</p>}
-      {delta !== null && <div data-testid="autofix-delta" style={{ padding: 14, borderRadius: 10, background: delta >= 0 ? 'rgba(22,163,74,0.08)' : 'rgba(185,28,28,0.08)', color: delta >= 0 ? '#15803d' : '#b91c1c' }}><strong>Projected Security Index change: {delta > 0 ? '+' : ''}{delta}</strong>{projectedScore !== null && <div style={{ marginTop: 6 }}>Projected band: <strong>{scoreBand(projectedScore).name}</strong> ({Math.round(projectedScore)}/100)</div>}{remaining !== null && <div style={{ marginTop: 4, fontSize: 12 }}>Remaining findings after projection: {remaining}</div>}</div>}
+      {delta !== null && <div data-testid="autofix-delta" style={{ padding: 14, borderRadius: 10, background: delta >= 0 ? 'color-mix(in srgb, var(--qa-success) 8%, transparent)' : 'color-mix(in srgb, var(--qa-danger) 8%, transparent)', color: delta >= 0 ? 'var(--qa-success)' : 'var(--qa-danger)' }}><strong>Projected Security Index change: {delta > 0 ? '+' : ''}{delta}</strong>{projectedScore !== null && <div style={{ marginTop: 6 }}>Projected band: <strong>{scoreBand(projectedScore).name}</strong> ({Math.round(projectedScore)}/100)</div>}{remaining !== null && <div style={{ marginTop: 4, fontSize: 12 }}>Remaining findings after projection: {remaining}</div>}</div>}
       {delta !== null && <button type="button" onClick={() => { setDelta(null); setProjectedScore(null); setRemaining(null); }} style={{ marginTop: 10, padding: '8px 12px' }}>Reset projection</button>}
-      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--qa-danger)' }}>{error}</p>}
     </section>
   );
 }

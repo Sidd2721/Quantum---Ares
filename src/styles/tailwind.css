@@ -3,112 +3,28 @@
 
 @import 'tw-animate-css';
 
-:root {
-    /* LIGHT THEME — calm ink, electric blue, and a restrained mint signal. */
-    --c-bg: #f5f8fc;
-    --c-bg-alt: #edf3fa;
-    --c-bg-card: rgba(255, 255, 255, 0.86);
-    --c-bg-elevated: #ffffff;
-
-    --c-primary: #0b1628;
-    --c-primary-mid: #203b63;
-    --c-primary-light: #dceafe;
-
-    --c-accent: #2563eb;
-    --c-accent-strong: #0ea5a4;
-    --c-accent-light: #e5efff;
-    --c-accent-hover: #d7e7ff;
-    --c-violet: #7c5cff;
-
-    --c-text-main: #0b1628;
-    --c-text-muted: #43546b;
-    --c-text-sub: #667892;
-    --c-text-inverse: #ffffff;
-
-    --c-border: rgba(18, 46, 79, 0.13);
-    --c-border-nav: rgba(18, 46, 79, 0.1);
-    --c-border-accent: rgba(37, 99, 235, 0.28);
-
-    --c-shadow: rgba(11, 22, 40, 0.08);
-    --c-shadow-hover: rgba(37, 99, 235, 0.18);
-    --c-glow: rgba(37, 99, 235, 0.14);
-    --c-gradient-brand: linear-gradient(135deg, #0b1628 0%, #203b63 54%, #2563eb 100%);
-    --c-gradient-surface: linear-gradient(145deg, rgba(255,255,255,.96), rgba(239,246,255,.76));
-    --c-radius-sm: 10px;
-    --c-radius-md: 16px;
-    --c-radius-lg: 24px;
-    --c-focus: #2563eb;
-
-    /* Status Colors (Light) */
-    --c-danger: #dc2626;
-    --c-danger-bg: #fee2e2;
-    --c-danger-border: rgba(220, 38, 38, 0.2);
-    --c-danger-text: #991b1b;
-
-    --c-warning: #d97706;
-    --c-warning-bg: #fef3c7;
-    --c-warning-border: rgba(217, 119, 6, 0.2);
-    --c-warning-text: #92400e;
-
-    --c-success: #16a34a;
-    --c-success-bg: #dcfce7;
-    --c-success-border: rgba(22, 163, 74, 0.2);
-    --c-success-text: #14532d;
-}
-
-html.dark-theme,
-body.dark-theme {
-    /* DARK THEME — deep navy with cyan/violet signal colors. */
-    --c-bg: #07111f;
-    --c-bg-alt: #0b1a30;
-    --c-bg-card: rgba(15, 33, 58, 0.88);
-    --c-bg-elevated: #132944;
-
-    --c-primary: #f4f8ff;
-    --c-primary-mid: #c9d9ee;
-    --c-primary-light: rgba(125, 211, 252, 0.12);
-
-    --c-accent: #65b8ff;
-    --c-accent-strong: #2dd4bf;
-    --c-accent-light: rgba(101, 184, 255, 0.13);
-    --c-accent-hover: rgba(101, 184, 255, 0.2);
-    --c-violet: #a78bfa;
-
-    --c-text-main: #f4f8ff;
-    --c-text-muted: #b5c7df;
-    --c-text-sub: #8fa7c5;
-    --c-text-inverse: #07111f;
-
-    --c-border: rgba(149, 190, 232, 0.17);
-    --c-border-nav: rgba(149, 190, 232, 0.12);
-    --c-border-accent: rgba(101, 184, 255, 0.34);
-
-    --c-shadow: rgba(0, 0, 0, 0.24);
-    --c-shadow-hover: rgba(45, 212, 191, 0.2);
-    --c-glow: rgba(101, 184, 255, 0.18);
-    --c-gradient-brand: linear-gradient(135deg, #081426 0%, #12345c 54%, #1f8dd6 100%);
-    --c-gradient-surface: linear-gradient(145deg, rgba(20, 45, 76, .96), rgba(11, 28, 51, .92));
-    --c-focus: #7dd3fc;
-
-    /* Status Colors (Dark) */
-    --c-danger: #b03a2e;
-    --c-danger-bg: rgba(176, 58, 46, 0.1);
-    --c-danger-border: rgba(176, 58, 46, 0.25);
-    --c-danger-text: #e8edf7;
-
-    --c-warning: #c97a2a;
-    --c-warning-bg: rgba(201, 122, 42, 0.1);
-    --c-warning-border: rgba(201, 122, 42, 0.25);
-    --c-warning-text: #e8edf7;
-
-    --c-success: #2a7a2a;
-    --c-success-bg: rgba(42, 122, 42, 0.1);
-    --c-success-border: rgba(42, 122, 42, 0.25);
-    --c-success-text: #e8edf7;
-}
-
-body {
-    background-color: var(--c-bg);
-    color: var(--c-text-main);
-    transition: background-color 0.3s ease, color 0.3s ease;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }

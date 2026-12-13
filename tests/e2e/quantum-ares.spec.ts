@@ -13,6 +13,18 @@ test('bank demo renders graph, score, AutoFix delta and signed PDF download', as
   await page.getByRole('button', { name: 'Load Bank Demo' }).click();
   await expect(page.getByText(/Entities:/)).toBeVisible({ timeout: 15_000 });
 
+  await page.getByRole('button', { name: '3D Graph', exact: true }).click();
+  await expect(page.locator('.qa-three-d-graph canvas')).toBeVisible();
+  await expect(page.locator('.qa-three-d-graph-flow-legend')).toContainText('DATA FLOW');
+  await expect(page.getByRole('heading', { name: 'Follow the flow. Find the break.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+  await page.getByRole('button', { name: 'Labels' }).click();
+  await expect(page.getByRole('button', { name: 'Labels' })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Orbiting' }).click();
+  await expect(page.getByRole('button', { name: 'Paused' })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+
   await page.getByRole('button', { name: 'Graph', exact: true }).click();
   await expect(page.getByTestId('graph-canvas')).toBeVisible();
   await page.getByRole('button', { name: 'Score', exact: true }).click();

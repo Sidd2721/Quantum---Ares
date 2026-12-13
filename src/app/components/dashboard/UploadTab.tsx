@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import { UploadCloud, CheckCircle, Loader } from 'lucide-react';
+import { ArrowLeft, UploadCloud, CheckCircle, Loader, Landmark, Hospital, Building2, Check } from 'lucide-react';
 import { ValidationResults } from '../results/ValidationResults';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { useSessions } from '../../hooks/useSessions';
 import { useScanPolling } from '../../hooks/useScanPolling';
 import { normalizeApiError } from '../../../services/api';
+import { Button, ErrorState, PageHeader } from '../../../design';
 
 const C = {
   navy: 'var(--c-primary)',
@@ -26,9 +27,9 @@ const ENGINES = [
 ];
 
 const DEMO_SCENARIOS = [
-  { emoji: '🏦', label: 'Load Bank Demo', name: 'bank.json' },
-  { emoji: '🏥', label: 'Load Hospital Demo', name: 'hospital.json' },
-  { emoji: '🏛️', label: 'Load Government Demo', name: 'government.json' },
+  { icon: Landmark, label: 'Load Bank Demo', name: 'bank.json' },
+  { icon: Hospital, label: 'Load Hospital Demo', name: 'hospital.json' },
+  { icon: Building2, label: 'Load Government Demo', name: 'government.json' },
 ];
 
 type Stage = 'idle' | 'processing' | 'done';
@@ -101,55 +102,46 @@ export function UploadTab() {
 
   if (stage === 'done') {
     return (
-      <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
-        <button
-          onClick={() => { setStage('idle'); setActiveSessionId(null); }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 8,
-            background: 'none', border: 'none', color: C.blue,
-            cursor: 'pointer', fontSize: 14, fontWeight: 600,
-            marginBottom: 24, fontFamily: "'Manrope', sans-serif", padding: 0,
-          }}
-        >
-          ← New Validation
-        </button>
+      <div className="qa-page qa-upload-page">
+        <Button type="button" variant="ghost" onClick={() => { setStage('idle'); setActiveSessionId(null); }}><ArrowLeft size={15} aria-hidden="true" />New validation</Button>
         <ValidationResults sessionName={sessionName} />
       </div>
     );
   }
 
   return (
-    <div className="qa-page qa-liquid-page" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="qa-page qa-upload-page">
+      <PageHeader eyebrow="Workspace / validation" title="Validate your infrastructure" description="Upload a topology or start with a demo scenario. QUANTUM·ARES will trace the graph, score five security dimensions, and produce verifiable evidence." />
       <style>{`
         .upload-zone {
-          border: 2px dashed rgba(37,99,235,0.3);
+          border: 2px dashed color-mix(in srgb, var(--qa-primary) 30%, transparent);
           border-radius: 16px;
           padding: 60px 40px;
           text-align: center;
           cursor: pointer;
-          transition: all 0.3s;
+          transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
           background: var(--c-gradient-surface);
         }
         .upload-zone:hover, .upload-zone.drag-over {
           border-color: ${C.blue};
           background: ${C.blueLight};
-          box-shadow: 0 0 30px rgba(37,99,235,0.08);
+          box-shadow: 0 0 30px color-mix(in srgb, var(--qa-primary) 8%, transparent);
         }
         .qa-demo-btn {
           padding: 12px 20px;
           border-radius: 8px;
-          border: 1.5px solid rgba(10,22,40,0.15);
+          border: 1.5px solid color-mix(in srgb, var(--qa-void) 15%, transparent);
           background: var(--c-bg-elevated);
           color: ${C.navy};
           font-size: 14px;
-          font-family: 'Manrope', sans-serif;
+          font-family: var(--qa-font-body);
           font-weight: 500;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
           display: flex;
           align-items: center;
           gap: 8px;
-          box-shadow: 0 1px 4px rgba(10,22,40,0.06);
+          box-shadow: 0 1px 4px color-mix(in srgb, var(--qa-void) 6%, transparent);
         }
         .qa-demo-btn:hover { border-color: ${C.blue}; background: ${C.blueLight}; }
         .qa-demo-btn:active { transform: scale(0.97); }
@@ -157,17 +149,17 @@ export function UploadTab() {
       `}</style>
 
       {/* Drop Zone */}
-      {uploadError && <div role="alert" style={{ maxWidth: 600, margin: '0 auto 20px', padding: '12px 16px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{uploadError}</div>}
-      <div
-        className={`upload-zone${dragOver ? ' drag-over' : ''}`}
+      {uploadError && <ErrorState description={uploadError} />}
+      <label
+        htmlFor="infrastructure-file"
+        className={`qa-upload-zone${dragOver ? ' drag-over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
-        onClick={() => fileRef.current?.click()}
-        style={{ maxWidth: 600, margin: '0 auto 40px' }}
       >
         <input
           ref={fileRef}
+          id="infrastructure-file"
           type="file"
           accept=".json,.yaml,.yml,.tf"
           style={{ display: 'none' }}
@@ -176,31 +168,31 @@ export function UploadTab() {
             if (file) startValidation(file.name.replace(/\.(json|yaml|yml|tf)$/, ''), file, null);
           }}
         />
-        <div style={{ width: 64, height: 64, background: C.blueLight, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-          <UploadCloud size={32} color={C.blue} />
+        <div className="qa-upload-mark">
+          <UploadCloud size={30} aria-hidden="true" />
         </div>
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 700, color: C.navy, marginBottom: 8 }}>
+        <div className="qa-upload-zone-title">
           Drop your infrastructure file here
         </div>
-        <div style={{ color: C.textSub, fontSize: 14, marginBottom: 8 }}>
+        <div className="qa-upload-zone-copy">
           Supports JSON, YAML, Terraform (.tf)
         </div>
-        <span style={{ color: C.blue, fontSize: 14, textDecoration: 'underline', cursor: 'pointer' }}>
+        <span className="qa-upload-browse">
           or click to browse
         </span>
-      </div>
+      </label>
 
       {/* Demo scenarios */}
       {stage === 'idle' && (
-        <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <div style={{ color: C.textSub, fontSize: 14, textAlign: 'center', marginBottom: 16 }}>
+        <div className="qa-upload-demos">
+          <div className="qa-upload-demos-label">
             Or try a demo scenario:
           </div>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="qa-upload-demo-grid">
             {DEMO_SCENARIOS.map((s) => (
-              <button key={s.label} className="qa-demo-btn" onClick={() => startValidation(s.label.split('Load ')[1], null, s.name)}>
-                <span style={{ fontSize: 18 }}>{s.emoji}</span>
-                {s.label}
+              <button type="button" key={s.label} className="qa-demo-card" onClick={() => startValidation(s.label.split('Load ')[1], null, s.name)}>
+                <s.icon size={18} aria-hidden="true" />
+                <span><strong>{s.label}</strong><small>{s.name} · deterministic fixture</small></span>
               </button>
             ))}
           </div>
@@ -215,7 +207,7 @@ export function UploadTab() {
               <span style={{ color: C.textSub, fontSize: 12 }}>Session ID: <span style={{ color: C.blue }}>{activeSessionId || 'Connecting...'}</span></span>
               <span style={{ color: C.blue, fontSize: 13, fontWeight: 700 }}>{progress}%</span>
             </div>
-            <div style={{ height: 6, background: 'rgba(37,99,235,0.12)', borderRadius: 3, overflow: 'hidden' }}>
+            <div style={{ height: 6, background: 'color-mix(in srgb, var(--qa-primary) 12%, transparent)', borderRadius: 3, overflow: 'hidden' }}>
               <div style={{
                 height: '100%',
                 background: `linear-gradient(90deg, ${C.navy}, ${C.blue})`,
@@ -228,7 +220,7 @@ export function UploadTab() {
             {scanStages.map((item) => (
               <div key={item.name} style={{ border: `1px solid ${item.state === 'running' ? C.blue : C.border}`, borderRadius: 8, padding: '8px 10px', background: item.state === 'running' ? C.blueLight : C.card }}>
                 <div style={{ fontSize: 11, color: C.textSub, textTransform: 'capitalize' }}>{item.name.replace('-', ' ')}</div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: item.state === 'failed' ? '#b91c1c' : item.state === 'complete' ? '#15803d' : item.state === 'running' ? C.blue : C.textMuted }}>{item.state}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: item.state === 'failed' ? 'var(--qa-danger)' : item.state === 'complete' ? 'var(--qa-success)' : item.state === 'running' ? C.blue : C.textMuted }}>{item.state}</div>
               </div>
             ))}
           </div>
@@ -237,7 +229,7 @@ export function UploadTab() {
             <span>{elapsedLabel}</span>
           </div>
 
-          {(pollingError || timedOut || status === 'failed') && <div role="alert" style={{ marginBottom: 20, padding: '12px 14px', borderRadius: 8, color: '#b91c1c', background: 'rgba(185,28,28,0.06)', border: '1px solid rgba(185,28,28,0.2)' }}>{pollingError || 'The scan failed.'}</div>}
+          {(pollingError || timedOut || status === 'failed') && <div role="alert" style={{ marginBottom: 20, padding: '12px 14px', borderRadius: 8, color: 'var(--qa-danger)', background: 'color-mix(in srgb, var(--qa-danger) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--qa-danger) 20%, transparent)' }}>{pollingError || 'The scan failed.'}</div>}
 
           {(pollingError || timedOut || status === 'failed') && <button type="button" onClick={() => { setStage('idle'); setActiveSessionId(null); }} style={{ marginBottom: 16, padding: '9px 14px', borderRadius: 8, border: `1px solid ${C.blue}`, background: C.card, color: C.blue, cursor: 'pointer' }}>Start a new scan</button>}
 
@@ -249,15 +241,15 @@ export function UploadTab() {
               return (
                 <div key={eng.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    {done ? <CheckCircle size={20} color="#16a34a" /> :
+                    {done ? <CheckCircle size={20} color="var(--qa-success)" /> :
                       running ? <Loader size={18} color={C.blue} style={{ animation: 'spin 1s linear infinite' }} /> :
-                        <div style={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid rgba(10,22,40,0.2)` }} />}
+                        <div style={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid color-mix(in srgb, var(--qa-void) 20%, transparent)` }} />}
                   </div>
                   <div style={{ flex: 1 }}>
                     <span style={{ color: done ? C.navy : running ? C.textMuted : C.textSub, fontSize: 14, fontWeight: done ? 500 : 400 }}>
                       {eng.name}
                     </span>
-                    {done && <span style={{ color: '#16a34a', fontSize: 12, marginLeft: 8 }}>✓ Analysis Complete</span>}
+                    {done && <span style={{ color: 'var(--qa-success)', fontSize: 12, marginLeft: 8 }}><Check size={13} aria-hidden="true" /> Analysis Complete</span>}
                     {running && <span style={{ color: C.blue, fontSize: 12, marginLeft: 8 }}>Analyzing...</span>}
                   </div>
                 </div>

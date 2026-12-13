@@ -99,3 +99,7 @@ Real backend-dependent scan rendering and production deployment verification
 remain separate from this UI pass. They require live credentials and service
 availability and are intentionally not simulated by the visual review.
 
+# Superseded by Architect's Terminal
+
+This strategy was the previous navy/blue/violet revamp plan. The active design source of truth is [`DESIGN.md`](../DESIGN.md) and [`design-system/quantum-ares/MASTER.md`](../design-system/quantum-ares/MASTER.md). Keep this file for historical context and verification lineage.
+

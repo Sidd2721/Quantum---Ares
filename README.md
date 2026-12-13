@@ -105,7 +105,8 @@ flowchart LR
 The `quantum_ares_core` package contains parsers, graph construction,
 deterministic engines, scoring, confidence, AutoFix, advisory templates,
 compliance checks, and report support. Tier-2 ML retrieval is optional and is
-disabled by default in the core install.
+disabled by default in the core install. The measured release catalog contains
+20 rules and 10 templates: the Zero-Trust rule set and Tier-1 advisory catalog.
 
 ## Repository structure
 
@@ -147,7 +148,10 @@ npm ci
 Run the backend and frontend in separate terminals:
 
 ```powershell
-.\.venv311\Scripts\python.exe -m uvicorn saas_platform.backend.main:app --port 8000
+$env:CORS_ORIGINS='http://127.0.0.1:5173'
+.\.venv311\Scripts\python.exe -m uvicorn saas_platform.backend.main:app --host 127.0.0.1 --port 8000
+
+$env:VITE_API_URL='http://127.0.0.1:8000'
 npm run dev:frontend -- --host 127.0.0.1 --port 5173
 ```
 
@@ -222,6 +226,8 @@ tokens, report bodies, or connection strings.
   private traversal are rejected.
 - Reports are SHA-256 hashed and RSA-signed. Development may use ephemeral
   keys; production requires a durable signing key for restart-safe verification.
+- Reports that are not anchored are explicitly labeled `not_anchored`; the
+  release does not imply blockchain anchoring where it is not configured.
 - Guest access creates a disposable normal account; it is not an anonymous
   security boundary and must not receive confidential infrastructure.
 - Browser token storage carries an XSS trade-off; CSP and dependency checks
@@ -236,6 +242,7 @@ risk register.
 
 - [`DESIGN.md`](DESIGN.md) — interface direction, tokens, typography, interaction rules, and responsive review notes.
 - [`docs/UI-REVAMP-STRATEGY.md`](docs/UI-REVAMP-STRATEGY.md) — the revamp thesis, workstreams, implementation rules, and verification matrix.
+- [`docs/CODEMAP.md`](docs/CODEMAP.md) — the frontend tree, route/component map, U0 baseline metrics, import evidence, and refactor seams.
 - [`docs/PROJECT-COMPLETE-STATE.md`](docs/PROJECT-COMPLETE-STATE.md) — the detailed component map, runtime conditions, verification evidence, Git state, and remaining limitations.
 - [`docs/PROJECT_STATUS_AND_COMPARISON.md`](docs/PROJECT_STATUS_AND_COMPARISON.md) — workspace audit and group comparison.
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) — goal-by-goal delivery evidence and risks.

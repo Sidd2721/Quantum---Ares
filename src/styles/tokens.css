@@ -1,0 +1,182 @@
+/* Architect's Terminal — canonical design tokens.
+ * Legacy --c-* aliases below keep existing screens stable during migration.
+ */
+:root {
+  color-scheme: dark;
+
+  --qa-void: #070b0d;
+  --qa-base: #0b1215;
+  --qa-panel: #101a1e;
+  --qa-raised: #162329;
+  --qa-line: rgba(239, 233, 220, 0.1);
+  --qa-line-strong: rgba(239, 233, 220, 0.18);
+  --qa-text: #efe9dc;
+  --qa-on-primary: #06100e;
+  --qa-hero-text: #efe9dc;
+  --qa-muted: #9aa7a5;
+  --qa-primary: #3fd1b5;
+  --qa-primary-strong: #1ca68c;
+  --qa-primary-soft: rgba(63, 209, 181, 0.14);
+  --qa-secondary: #e08a4f;
+  --qa-secondary-strong: #b9652f;
+  --qa-secondary-soft: rgba(224, 138, 79, 0.14);
+  --qa-ion: #8fd3ff;
+  --qa-ion-soft: rgba(143, 211, 255, 0.14);
+  --qa-danger: #ff5c4d;
+  --qa-danger-soft: rgba(255, 92, 77, 0.14);
+  --qa-warning: #f2b84b;
+  --qa-warning-soft: rgba(242, 184, 75, 0.14);
+  --qa-success: #7fd18c;
+  --qa-success-soft: rgba(127, 209, 140, 0.14);
+
+  /* Stable high-contrast visualization tokens. The 3D canvas stays dark in both UI themes. */
+  --qa-graph-background: #071317;
+  --qa-graph-text: #efe9dc;
+  --qa-graph-muted: #9aa7a5;
+  --qa-graph-primary: #3fd1b5;
+  --qa-graph-ion: #8fd3ff;
+  --qa-graph-success: #7fd18c;
+  --qa-graph-danger: #ff5c4d;
+  --qa-graph-secondary: #e08a4f;
+  --qa-graph-web-emissive: #176b99;
+  --qa-graph-app-emissive: #087c6b;
+  --qa-graph-db-emissive: #26733d;
+  --qa-graph-raised: #162329;
+
+  --qa-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --qa-font-body: 'Instrument Sans', system-ui, sans-serif;
+  --qa-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --qa-font-accent: 'Instrument Serif', Georgia, serif;
+
+  --qa-radius-xs: 6px;
+  --qa-radius-sm: 10px;
+  --qa-radius-md: 16px;
+  --qa-radius-lg: 24px;
+  --qa-radius-pill: 999px;
+  --qa-space-1: 4px;
+  --qa-space-2: 8px;
+  --qa-space-3: 12px;
+  --qa-space-4: 16px;
+  --qa-space-5: 20px;
+  --qa-space-6: 24px;
+  --qa-space-8: 32px;
+  --qa-space-10: 40px;
+  --qa-space-12: 48px;
+  --qa-space-16: 64px;
+  --qa-motion-fast: 160ms;
+  --qa-motion-base: 220ms;
+  --qa-motion-slow: 480ms;
+  --qa-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --qa-shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.24);
+  --qa-shadow-hover: 0 18px 50px rgba(63, 209, 181, 0.14);
+  --qa-focus: #8fd3ff;
+  --qa-z-base: 0;
+  --qa-z-sticky: 40;
+  --qa-z-overlay: 100;
+  --qa-z-modal: 200;
+
+  /* Tailwind/shadcn-compatible aliases. */
+  --background: var(--qa-base);
+  --foreground: var(--qa-text);
+  --card: var(--qa-panel);
+  --card-foreground: var(--qa-text);
+  --popover: var(--qa-raised);
+  --popover-foreground: var(--qa-text);
+  --primary: var(--qa-primary);
+  --primary-foreground: var(--qa-on-primary);
+  --secondary: var(--qa-raised);
+  --secondary-foreground: var(--qa-text);
+  --muted: var(--qa-panel);
+  --muted-foreground: var(--qa-muted);
+  --accent: var(--qa-primary-soft);
+  --accent-foreground: var(--qa-text);
+  --destructive: var(--qa-danger);
+  --destructive-foreground: var(--qa-text);
+  --border: var(--qa-line);
+  --input: var(--qa-raised);
+  --input-background: var(--qa-raised);
+  --switch-background: var(--qa-muted);
+  --ring: var(--qa-focus);
+  --radius: var(--qa-radius-sm);
+  --sidebar: var(--qa-panel);
+  --sidebar-foreground: var(--qa-text);
+  --sidebar-primary: var(--qa-primary);
+  --sidebar-primary-foreground: var(--qa-on-primary);
+  --sidebar-accent: var(--qa-primary-soft);
+  --sidebar-accent-foreground: var(--qa-text);
+  --sidebar-border: var(--qa-line);
+  --sidebar-ring: var(--qa-focus);
+
+  /* Existing application aliases. */
+  --c-bg: var(--qa-base);
+  --c-bg-alt: var(--qa-void);
+  --c-bg-card: color-mix(in srgb, var(--qa-panel) 92%, transparent);
+  --c-bg-elevated: var(--qa-raised);
+  --c-primary: var(--qa-text);
+  --c-primary-mid: var(--qa-muted);
+  --c-primary-light: var(--qa-primary-soft);
+  --c-accent: var(--qa-primary);
+  --c-accent-strong: var(--qa-ion);
+  --c-accent-light: var(--qa-primary-soft);
+  --c-accent-hover: color-mix(in srgb, var(--qa-primary) 22%, transparent);
+  --c-text-main: var(--qa-text);
+  --c-text-muted: color-mix(in srgb, var(--qa-text) 76%, var(--qa-muted));
+  --c-text-sub: var(--qa-muted);
+  --c-text-inverse: var(--qa-void);
+  --c-border: var(--qa-line);
+  --c-border-nav: var(--qa-line);
+  --c-border-accent: color-mix(in srgb, var(--qa-primary) 56%, transparent);
+  --c-shadow: rgba(0, 0, 0, 0.24);
+  --c-shadow-hover: var(--qa-shadow-hover);
+  --c-glow: var(--qa-primary-soft);
+  --c-gradient-brand: linear-gradient(135deg, var(--qa-void), var(--qa-base) 58%, color-mix(in srgb, var(--qa-primary) 58%, var(--qa-base)));
+  --c-gradient-surface: linear-gradient(145deg, color-mix(in srgb, var(--qa-panel) 98%, transparent), color-mix(in srgb, var(--qa-raised) 90%, transparent));
+  --c-radius-sm: var(--qa-radius-sm);
+  --c-radius-md: var(--qa-radius-md);
+  --c-radius-lg: var(--qa-radius-lg);
+  --c-focus: var(--qa-focus);
+  --c-danger: var(--qa-danger);
+  --c-danger-bg: var(--qa-danger-soft);
+  --c-danger-border: color-mix(in srgb, var(--qa-danger) 42%, transparent);
+  --c-danger-text: var(--qa-text);
+  --c-warning: var(--qa-warning);
+  --c-warning-bg: var(--qa-warning-soft);
+  --c-warning-border: color-mix(in srgb, var(--qa-warning) 42%, transparent);
+  --c-warning-text: var(--qa-text);
+  --c-success: var(--qa-success);
+  --c-success-bg: var(--qa-success-soft);
+  --c-success-border: color-mix(in srgb, var(--qa-success) 42%, transparent);
+  --c-success-text: var(--qa-text);
+}
+
+html.light-theme,
+body.light-theme {
+  color-scheme: light;
+  --qa-void: #d9d2c4;
+  --qa-base: #efe9dc;
+  --qa-panel: #f7f3ea;
+  --qa-raised: #fffdf7;
+  --qa-line: rgba(18, 32, 31, 0.14);
+  --qa-line-strong: rgba(18, 32, 31, 0.24);
+  --qa-text: #12201f;
+  --qa-on-primary: #fffdf7;
+  --qa-hero-text: #fffdf7;
+  --qa-muted: #52615e;
+  --qa-primary: #087c6b;
+  --qa-primary-strong: #045b50;
+  --qa-primary-soft: rgba(8, 124, 107, 0.12);
+  --qa-secondary: #a85724;
+  --qa-secondary-strong: #7f3d17;
+  --qa-secondary-soft: rgba(168, 87, 36, 0.12);
+  --qa-ion: #176b99;
+  --qa-ion-soft: rgba(23, 107, 153, 0.12);
+  --qa-danger: #bd2f26;
+  --qa-danger-soft: rgba(189, 47, 38, 0.12);
+  --qa-warning: #956300;
+  --qa-warning-soft: rgba(149, 99, 0, 0.12);
+  --qa-success: #26733d;
+  --qa-success-soft: rgba(38, 115, 61, 0.12);
+  --qa-focus: #075d86;
+  --qa-shadow-panel: 0 18px 50px rgba(18, 32, 31, 0.12);
+  --qa-shadow-hover: 0 18px 50px rgba(8, 124, 107, 0.16);
+}

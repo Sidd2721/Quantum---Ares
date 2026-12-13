@@ -1,9 +1,9 @@
 export const SCORE_BANDS = [
-  { name: 'Critical', min: 0, max: 39, color: '#b91c1c' },
-  { name: 'Poor', min: 40, max: 59, color: '#dc2626' },
-  { name: 'Fair', min: 60, max: 69, color: '#d97706' },
-  { name: 'Good', min: 70, max: 84, color: '#2563eb' },
-  { name: 'Excellent', min: 85, max: 100, color: '#15803d' },
+  { name: 'Critical', min: 0, max: 39, color: 'var(--qa-danger)' },
+  { name: 'Poor', min: 40, max: 59, color: 'var(--qa-danger)' },
+  { name: 'Fair', min: 60, max: 69, color: 'var(--qa-warning)' },
+  { name: 'Good', min: 70, max: 84, color: 'var(--qa-primary)' },
+  { name: 'Excellent', min: 85, max: 100, color: 'var(--qa-success)' },
 ] as const;
 
 export function scoreBand(score: number) {
