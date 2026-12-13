@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Menu, Moon, Sun, X } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 
 const NAV_LINKS = ['Features', 'How It Works', 'Why India'];
 
@@ -36,6 +37,7 @@ export function HomeGlassNav({
     >
       <div className="qa-home-nav-inner">
         <Link to="/" className="qa-home-brand-link" onClick={onNavigate}>
+          <BrandMark size={30} className="qa-home-brand-mark" />
           <span className="qa-home-brand" translate="no">QUANTUM·ARES</span>
         </Link>
 

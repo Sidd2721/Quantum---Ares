@@ -1,11 +1,11 @@
 import { NavLink, useNavigate } from 'react-router';
-import { Clock, FileText, LayoutDashboard, LogOut, Settings, Upload } from 'lucide-react';
+import { Clock, FileText, Home, LogOut, Settings, Upload } from 'lucide-react';
 import { MonoLabel } from '../../../design';
 import { useAuth } from '../../hooks/useAuth';
 import logo from '../../../assets/logo.png';
 
 const NAV_ITEMS = [
-  { icon: LayoutDashboard, label: 'Overview', detail: 'Posture', to: '/dashboard', end: true },
+  { icon: Home, label: 'Overview', detail: 'Posture', to: '/dashboard', end: true },
   { icon: Clock, label: 'History', detail: 'Evidence trail', to: '/dashboard/history' },
   { icon: Upload, label: 'Upload', detail: 'New validation', to: '/dashboard/upload' },
   { icon: FileText, label: 'Reports', detail: 'Signed evidence', to: '/dashboard/reports' },

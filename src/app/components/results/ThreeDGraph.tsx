@@ -4,6 +4,19 @@ import { X } from 'lucide-react';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { themeColor } from '../../../lib/theme-colors';
 
+const GRAPH_BACKGROUND = '--qa-graph-background';
+const GRAPH_TEXT = '--qa-graph-text';
+const GRAPH_MUTED = '--qa-graph-muted';
+const GRAPH_PRIMARY = '--qa-graph-primary';
+const GRAPH_ION = '--qa-graph-ion';
+const GRAPH_SUCCESS = '--qa-graph-success';
+const GRAPH_DANGER = '--qa-graph-danger';
+const GRAPH_SECONDARY = '--qa-graph-secondary';
+const GRAPH_WEB_EMISSIVE = '--qa-graph-web-emissive';
+const GRAPH_APP_EMISSIVE = '--qa-graph-app-emissive';
+const GRAPH_DB_EMISSIVE = '--qa-graph-db-emissive';
+const GRAPH_RAISED = '--qa-graph-raised';
+
 /* ═══════════════════════════════════════════
    TYPES & STYLING
    ═══════════════════════════════════════════ */
@@ -13,20 +26,28 @@ import { themeColor } from '../../../lib/theme-colors';
    ═══════════════════════════════════════════ */
 function makeTextSprite(text: string, color: string) {
     const canvas = document.createElement('canvas');
-    canvas.width = 384; canvas.height = 80;
+    canvas.width = 512; canvas.height = 104;
     const ctx = canvas.getContext('2d')!;
-    ctx.clearRect(0, 0, 384, 80);
-    ctx.font = 'bold 26px var(--qa-font-body)';
+    ctx.clearRect(0, 0, 512, 104);
+    const label = text.length > 24 ? `${text.slice(0, 23)}…` : text;
+    ctx.font = '600 22px "Instrument Sans", Arial, sans-serif';
+    ctx.fillStyle = 'rgba(7, 19, 23, 0.88)';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(8, 10, 496, 84, 18);
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 20;
-    ctx.fillText(text, 192, 40);
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.fillText(label, 256, 52);
     const tex = new THREE.CanvasTexture(canvas);
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
     const sprite = new THREE.Sprite(mat);
-    sprite.scale.set(3.0, 0.65, 1);
+    sprite.scale.set(3.25, 0.68, 1);
     return sprite;
 }
 
@@ -41,7 +62,7 @@ function makeGlowSprite(hex: string, size: number) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
     const tex = new THREE.CanvasTexture(canvas);
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false });
     const s = new THREE.Sprite(mat);
     s.scale.setScalar(size);
     return s;
@@ -71,9 +92,9 @@ export function ThreeDGraph() {
     useEffect(() => {
         if (!mountRef.current || rawNodes.length === 0) return;
         const nodeColors = {
-            webserver: { main: themeColor('--qa-ion'), glow: themeColor('--qa-ion'), emissive: new THREE.Color(themeColor('--qa-primary')) },
-            appserver: { main: themeColor('--qa-primary'), glow: themeColor('--qa-primary'), emissive: new THREE.Color(themeColor('--qa-primary-strong')) },
-            database: { main: themeColor('--qa-success'), glow: themeColor('--qa-success'), emissive: new THREE.Color(themeColor('--qa-success')) },
+            webserver: { main: themeColor(GRAPH_ION), glow: themeColor(GRAPH_ION), emissive: new THREE.Color(themeColor(GRAPH_WEB_EMISSIVE)) },
+            appserver: { main: themeColor(GRAPH_PRIMARY), glow: themeColor(GRAPH_PRIMARY), emissive: new THREE.Color(themeColor(GRAPH_APP_EMISSIVE)) },
+            database: { main: themeColor(GRAPH_SUCCESS), glow: themeColor(GRAPH_SUCCESS), emissive: new THREE.Color(themeColor(GRAPH_DB_EMISSIVE)) },
         };
         const getSize = () => ({ width: mountRef.current?.clientWidth || 900, height: mountRef.current?.clientHeight || 560 });
         const initialSize = getSize();
@@ -83,20 +104,20 @@ export function ThreeDGraph() {
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
         renderer.setSize(W, H);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setClearColor(new THREE.Color(themeColor('--qa-void')), 1);
+        renderer.setClearColor(new THREE.Color(themeColor(GRAPH_BACKGROUND)), 1);
         mountRef.current.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(themeColor('--qa-void'), 0.042);
+        scene.fog = new THREE.FogExp2(themeColor(GRAPH_BACKGROUND), 0.042);
         const camera = new THREE.PerspectiveCamera(48, W / H, 0.1, 200);
         camera.position.set(0, 1.5, 14);
 
-        scene.add(new THREE.AmbientLight(themeColor('--qa-raised'), 1.4));
-        const pL1 = new THREE.PointLight(themeColor('--qa-primary'), 3.5, 22); pL1.position.set(0, 5, 4); scene.add(pL1);
+        scene.add(new THREE.AmbientLight(themeColor(GRAPH_RAISED), 1.6));
+        const pL1 = new THREE.PointLight(themeColor(GRAPH_PRIMARY), 4.2, 22); pL1.position.set(0, 5, 4); scene.add(pL1);
 
         const gridMesh = new THREE.Mesh(
             new THREE.PlaneGeometry(30, 30, 30, 30),
-            new THREE.MeshBasicMaterial({ color: themeColor('--qa-primary'), wireframe: true, transparent: true, opacity: 0.16 })
+            new THREE.MeshBasicMaterial({ color: themeColor(GRAPH_PRIMARY), wireframe: true, transparent: true, opacity: 0.22 })
         );
         gridMesh.rotation.x = -Math.PI / 2;
         gridMesh.position.y = -5.8;
@@ -147,8 +168,16 @@ export function ThreeDGraph() {
         // Process Edges
         type AttackMesh = THREE.Mesh & { userData: { mat: THREE.MeshBasicMaterial; phase: number } };
         const attackMeshes: AttackMesh[] = [];
+        const flowParticles: Array<{ mesh: THREE.Mesh; curve: THREE.LineCurve3 | THREE.CatmullRomCurve3; phase: number }> = [];
 
-        rawEdges.forEach((e) => {
+        const addFlowParticle = (curve: THREE.LineCurve3 | THREE.CatmullRomCurve3, color: string, phase: number) => {
+            const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 });
+            const particle = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), material);
+            scene.add(particle);
+            flowParticles.push({ mesh: particle, curve, phase });
+        };
+
+        rawEdges.forEach((e, edgeIndex) => {
             const sn = meshMap[e.source];
             const tn = meshMap[e.target];
             if (!sn || !tn) return;
@@ -160,15 +189,18 @@ export function ThreeDGraph() {
             if (!isAttack) {
                 const geo = new THREE.BufferGeometry().setFromPoints([fp, tp]);
                 const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
-                    color: themeColor('--qa-muted'), transparent: true, opacity: 0.4,
+                    color: themeColor(GRAPH_MUTED), transparent: true, opacity: 0.52,
                     blending: THREE.AdditiveBlending,
                 }));
                 scene.add(line);
+                const curve = new THREE.LineCurve3(fp, tp);
+                addFlowParticle(curve, themeColor(GRAPH_PRIMARY), edgeIndex * 0.19);
+                addFlowParticle(curve, themeColor(GRAPH_ION), edgeIndex * 0.19 + 0.48);
             } else {
                 const mid = fp.clone().lerp(tp, 0.5).add(new THREE.Vector3(0.5, 0.2, 0.3));
                 const curve = new THREE.CatmullRomCurve3([fp, mid, tp]);
                 const tubMat = new THREE.MeshBasicMaterial({
-                    color: themeColor('--qa-danger'), transparent: true, opacity: 0.75,
+                    color: themeColor(GRAPH_DANGER), transparent: true, opacity: 0.88,
                     blending: THREE.AdditiveBlending,
                 });
                 const tub = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.04, 6, false), tubMat) as unknown as AttackMesh;
@@ -176,6 +208,7 @@ export function ThreeDGraph() {
                 tub.userData.phase = Math.random() * Math.PI * 2;
                 scene.add(tub);
                 attackMeshes.push(tub);
+                addFlowParticle(curve, themeColor(GRAPH_DANGER), edgeIndex * 0.19);
             }
         });
 
@@ -245,6 +278,13 @@ export function ThreeDGraph() {
                 m.userData.mat.opacity = Math.max(0.1, Math.min(1, pulse));
             });
 
+            flowParticles.forEach((particle) => {
+                const progress = reducedMotion ? 0.5 : (t * 0.13 + particle.phase) % 1;
+                particle.mesh.position.copy(particle.curve.getPointAt(progress));
+                const pulse = reducedMotion ? 1 : 0.82 + Math.sin(t * 8 + particle.phase) * 0.18;
+                particle.mesh.scale.setScalar(pulse);
+            });
+
             renderer.render(scene, camera);
         };
         animate();
@@ -270,15 +310,19 @@ export function ThreeDGraph() {
     const nodeViolations = violations.filter(v => v.node_id === selected);
 
     return (
-        <div className="qa-three-d-graph" style={{ display: 'flex', gap: 0, fontFamily: "var(--qa-font-body)", background: themeColor('--qa-void'), borderRadius: 12, overflow: 'hidden', border: `1px solid ${themeColor('--qa-line-strong')}` }}>
+        <div className="qa-three-d-graph" style={{ display: 'flex', gap: 0, fontFamily: "var(--qa-font-body)", background: themeColor(GRAPH_BACKGROUND), borderRadius: 12, overflow: 'hidden', border: `1px solid color-mix(in srgb, ${themeColor(GRAPH_ION)} 24%, transparent)` }}>
             <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
                 <div ref={mountRef} className="qa-three-d-graph-canvas" style={{ width: '100%', height: 560, display: 'block' }} />
 
-                <div style={{ position: 'absolute', top: 14, left: 14, background: 'color-mix(in srgb, var(--qa-void) 85%, transparent)', backdropFilter: 'blur(12px)', border: '1px solid color-mix(in srgb, var(--qa-primary) 28%, transparent)', borderRadius: 10, padding: '12px 16px', minWidth: 185 }}>
-                    <div style={{ fontSize: 9, fontWeight: 700, color: themeColor('--qa-ion'), letterSpacing: '0.14em', marginBottom: 8 }}>SECURITY OVERVIEW</div>
-                    <Stat label="Security Score" value={`${Math.round(scores.zeroTrust || 0)} / 100`} color={themeColor('--qa-success')} />
-                    <Stat label="Attack Paths" value={`${rawEdges.filter(e => e.riskLevel === 'CRITICAL').length} Detected`} color={themeColor('--qa-danger')} />
-                    <Stat label="Total Violations" value={violations.length.toString()} color={themeColor('--qa-secondary')} />
+                <div style={{ position: 'absolute', top: 14, left: 14, background: `color-mix(in srgb, ${themeColor(GRAPH_BACKGROUND)} 88%, transparent)`, backdropFilter: 'blur(12px)', border: `1px solid color-mix(in srgb, ${themeColor(GRAPH_PRIMARY)} 38%, transparent)`, borderRadius: 10, padding: '12px 16px', minWidth: 185 }}>
+                    <div style={{ fontSize: 9, fontWeight: 700, color: themeColor(GRAPH_ION), letterSpacing: '0.14em', marginBottom: 8 }}>SECURITY OVERVIEW</div>
+                    <Stat label="Security Score" value={`${Math.round(scores.zeroTrust || 0)} / 100`} color={themeColor(GRAPH_SUCCESS)} />
+                    <Stat label="Attack Paths" value={`${rawEdges.filter(e => e.riskLevel === 'CRITICAL').length} Detected`} color={themeColor(GRAPH_DANGER)} />
+                    <Stat label="Total Violations" value={violations.length.toString()} color={themeColor(GRAPH_SECONDARY)} />
+                </div>
+                <div className="qa-three-d-graph-flow-legend" aria-label="3D graph data flow legend">
+                    <span><i className="is-data" /> DATA FLOW</span>
+                    <span><i className="is-risk" /> RISK PATH</span>
                 </div>
 
                 {selected && selNode && (

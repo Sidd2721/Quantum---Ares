@@ -11,6 +11,7 @@ import { SignalCursor } from '../components/home/SignalCursor';
 import { ArchitectureField } from '../components/home/ArchitectureField';
 import { GlassFeatureCard } from '../components/home/GlassFeatureCard';
 import { HomeGlassNav } from '../components/home/HomeGlassNav';
+import { SignalCore3D } from '../components/home/SignalCore3D';
 
 const FEATURES = [
   {
@@ -350,7 +351,8 @@ export function HomePage() {
         .qa-home-nav.is-scrolled { background: color-mix(in srgb, var(--qa-void) 92%, transparent); box-shadow: 0 18px 46px color-mix(in srgb, var(--qa-void) 36%, transparent), inset 0 1px color-mix(in srgb, var(--qa-text) 16%, transparent); }
         .qa-home-nav.is-light.is-scrolled { background: color-mix(in srgb, var(--qa-raised) 94%, transparent); box-shadow: 0 18px 46px color-mix(in srgb, var(--qa-text) 14%, transparent), inset 0 1px color-mix(in srgb, var(--qa-text) 22%, transparent); }
         .qa-home-nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; width: 100%; height: 100%; min-width: 0; }
-        .qa-home-brand-link { min-width: 0; justify-self: start; color: inherit; text-decoration: none; }
+        .qa-home-brand-link { display: inline-flex; align-items: center; gap: 9px; min-width: 0; justify-self: start; color: inherit; text-decoration: none; }
+        .qa-home-brand-mark { flex: 0 0 auto; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--qa-primary) 28%, transparent)); }
         .qa-home-brand { display: block; overflow: hidden; color: var(--qa-hero-text); font-family: var(--qa-font-display); font-size: 20px; font-weight: 800; letter-spacing: .1em; text-overflow: ellipsis; white-space: nowrap; }
         .qa-home-nav-links { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.2vw, 32px); min-width: 0; }
         .qa-home-hero-content { flex: 1; max-width: 600px; min-width: 0; }
@@ -361,7 +363,7 @@ export function HomePage() {
         .qa-home-dashboard-button { padding: 8px 20px; font-size: 14px; white-space: nowrap; }
         .qa-home-menu-toggle { display: none; }
         .qa-home-mobile-menu { display: none; }
-        .qa-home-feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .qa-home-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
         .qa-index-cards { display: flex; gap: 24px; align-items: center; }
         @media (max-width: 760px) {
           .qa-home-nav { width: calc(100% - 24px) !important; }
@@ -390,6 +392,9 @@ export function HomePage() {
           .qa-home-mobile-menu.is-open { display: grid; gap: 4px; }
           .qa-home-mobile-link { padding: 12px 14px; border-radius: 10px; color: var(--qa-hero-text); font-size: 14px; text-decoration: none; }
           .qa-home-mobile-link:hover { color: var(--qa-primary); background: var(--qa-primary-soft); }
+        }
+        @media (max-width: 1100px) and (min-width: 761px) {
+          .qa-home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 1100px) and (min-width: 901px) {
           .qa-home-hero-content { max-width: 470px !important; }
@@ -654,10 +659,13 @@ export function HomePage() {
 
       {/* SECTION 3 — FEATURES */}
       <section id="features" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bg }}>
-        <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontFamily: "var(--qa-font-display)", fontSize: 'clamp(28px,3vw,42px)', fontWeight: 800, color: C.navy, margin: 0 }}>
-            Six Signals of Infrastructure Assurance
-          </h2>
+        <div className="qa-feature-intro">
+          <div>
+            <span className="qa-feature-intro-kicker">DIMENSIONAL ASSURANCE / LIVE CORE</span>
+            <h2>Six Signals of Infrastructure Assurance</h2>
+            <p>Five engines and one evidence chain converge into a single readable control surface.</p>
+          </div>
+          <SignalCore3D />
         </div>
         <div className="qa-home-feature-grid">
           {FEATURES.map((f, index) => <GlassFeatureCard key={f.title} index={index + 1} icon={f.icon} title={f.title} description={f.desc} />)}

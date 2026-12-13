@@ -1,5 +1,5 @@
-import { Bell, Menu, Moon, Sun } from 'lucide-react';
-import { useLocation } from 'react-router';
+import { Bell, Home, Menu, Moon, Sun } from 'lucide-react';
+import { Link, useLocation } from 'react-router';
 import { IconButton, MonoLabel } from '../../../design';
 import { useTheme } from '../../hooks/useTheme';
 import { useBackendHealth } from '../../hooks/useBackendHealth';
@@ -26,6 +26,9 @@ export function Header({ onMenuToggle }: { onMenuToggle?: () => void }) {
           <button type="button" aria-label="Open navigation" className="qa-mobile-menu" onClick={onMenuToggle}>
             <Menu size={20} aria-hidden="true" />
           </button>
+          <Link to="/dashboard" className="qa-header-home-control" aria-label="Back to dashboard" title="Back to dashboard">
+            <Home size={17} aria-hidden="true" />
+          </Link>
           <div>
             <MonoLabel tone="primary">QUANTUM·ARES / workspace</MonoLabel>
             <h1>{title}</h1>

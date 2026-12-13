@@ -29,6 +29,20 @@
   --qa-success: #7fd18c;
   --qa-success-soft: rgba(127, 209, 140, 0.14);
 
+  /* Stable high-contrast visualization tokens. The 3D canvas stays dark in both UI themes. */
+  --qa-graph-background: #071317;
+  --qa-graph-text: #efe9dc;
+  --qa-graph-muted: #9aa7a5;
+  --qa-graph-primary: #3fd1b5;
+  --qa-graph-ion: #8fd3ff;
+  --qa-graph-success: #7fd18c;
+  --qa-graph-danger: #ff5c4d;
+  --qa-graph-secondary: #e08a4f;
+  --qa-graph-web-emissive: #176b99;
+  --qa-graph-app-emissive: #087c6b;
+  --qa-graph-db-emissive: #26733d;
+  --qa-graph-raised: #162329;
+
   --qa-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --qa-font-body: 'Instrument Sans', system-ui, sans-serif;
   --qa-font-mono: 'JetBrains Mono', ui-monospace, monospace;
