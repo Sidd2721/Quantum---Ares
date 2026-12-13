@@ -10,12 +10,14 @@ export function SignalCursor() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!finePointer.matches || reducedMotion.matches) return undefined;
 
+    document.documentElement.classList.add('qa-custom-cursor-active');
+
     const commit = () => {
       frame.current = null;
       setPoint(nextPoint.current);
     };
     const onMove = (event: PointerEvent) => {
-      const target = event.target instanceof Element ? event.target.closest('a, button, input, select, textarea, [role="button"], [data-cursor="interactive"]') : null;
+      const target = event.target instanceof Element ? event.target.closest('a, button, [role="button"], canvas, [data-cursor="interactive"]') : null;
       nextPoint.current = { x: event.clientX, y: event.clientY, visible: true, interactive: Boolean(target) };
       if (frame.current === null) frame.current = window.requestAnimationFrame(commit);
     };
@@ -29,6 +31,7 @@ export function SignalCursor() {
     return () => {
       window.removeEventListener('pointermove', onMove);
       document.documentElement.removeEventListener('mouseleave', onLeave);
+      document.documentElement.classList.remove('qa-custom-cursor-active');
       if (frame.current !== null) window.cancelAnimationFrame(frame.current);
     };
   }, []);

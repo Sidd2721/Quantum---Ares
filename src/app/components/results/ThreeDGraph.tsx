@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { X } from 'lucide-react';
 import { useGraphContext } from '../../hooks/useGraphContext';
 import { themeColor } from '../../../lib/theme-colors';
+import { GraphControlRail } from './GraphControlRail';
+import { GraphReadingGuide } from './GraphReadingGuide';
 
 const GRAPH_BACKGROUND = '--qa-graph-background';
 const GRAPH_TEXT = '--qa-graph-text';
@@ -16,6 +18,12 @@ const GRAPH_WEB_EMISSIVE = '--qa-graph-web-emissive';
 const GRAPH_APP_EMISSIVE = '--qa-graph-app-emissive';
 const GRAPH_DB_EMISSIVE = '--qa-graph-db-emissive';
 const GRAPH_RAISED = '--qa-graph-raised';
+
+type GraphControlApi = {
+    reset: () => void;
+    zoom: (delta: number) => void;
+    setLabelsVisible: (visible: boolean) => void;
+};
 
 /* ═══════════════════════════════════════════
    TYPES & STYLING
@@ -74,15 +82,21 @@ function makeGlowSprite(hex: string, size: number) {
 export function ThreeDGraph() {
     const { nodes: rawNodes, edges: rawEdges, scores, violations } = useGraphContext();
     const mountRef = useRef<HTMLDivElement>(null);
+    const controlsRef = useRef<GraphControlApi | null>(null);
+    const autoRotateRef = useRef(true);
     const selectedRef = useRef<string | null>(null);
     const hoveredRef = useRef<string | null>(null);
 
     const [hovered, setHovered] = useState<string | null>(null);
     const [selected, setSelected] = useState<string | null>(null);
+    const [autoRotate, setAutoRotate] = useState(true);
+    const [labelsVisible, setLabelsVisible] = useState(true);
     const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
     useEffect(() => { selectedRef.current = selected; }, [selected]);
     useEffect(() => { hoveredRef.current = hovered; }, [hovered]);
+    useEffect(() => { autoRotateRef.current = autoRotate; }, [autoRotate]);
+    useEffect(() => { controlsRef.current?.setLabelsVisible(labelsVisible); }, [labelsVisible]);
 
     const handleNodeClick = useCallback((id: string) => {
         setSelected(prev => prev === id ? null : id);
@@ -126,6 +140,7 @@ export function ThreeDGraph() {
         // Process Nodes
         const meshMap: Record<string, THREE.Mesh> = {};
         const glowMap: Record<string, THREE.Sprite> = {};
+        const labelSprites: THREE.Sprite[] = [];
 
         rawNodes.forEach((n, i) => {
             const typeLower = (n.type || 'appserver').toLowerCase();
@@ -163,6 +178,7 @@ export function ThreeDGraph() {
             const label = makeTextSprite(n.label || n.id, col.glow);
             label.position.set(x, y + 1.35, z);
             scene.add(label);
+            labelSprites.push(label);
         });
 
         // Process Edges
@@ -225,7 +241,7 @@ export function ThreeDGraph() {
             const hit = raycaster.intersectObjects(allMeshes)[0];
             const newH = hit ? (hit.object.userData.id as string) : null;
             setHovered(newH);
-            renderer.domElement.style.cursor = newH ? 'pointer' : 'default';
+            renderer.domElement.style.cursor = 'none';
         };
         const onClick = () => { if (hoveredRef.current) handleNodeClick(hoveredRef.current); };
 
@@ -247,7 +263,7 @@ export function ThreeDGraph() {
         const animate = () => {
             if (!reducedMotion) animId = requestAnimationFrame(animate);
             t += reducedMotion ? 0 : 0.016;
-            if (!reducedMotion && !isDrag) azimuth += 0.0018;
+            if (!reducedMotion && !isDrag && autoRotateRef.current) azimuth += 0.0018;
             const dist = camera.position.length();
             camera.position.x = dist * Math.sin(azimuth) * Math.cos(elevation);
             camera.position.y = dist * Math.sin(elevation) + 1.5;
@@ -296,7 +312,24 @@ export function ThreeDGraph() {
         });
         resizeObserver.observe(mountRef.current);
 
+        controlsRef.current = {
+            reset: () => {
+                azimuth = 0;
+                elevation = 0.12;
+                camera.zoom = 1;
+                camera.updateProjectionMatrix();
+            },
+            zoom: (delta: number) => {
+                camera.zoom = Math.max(0.72, Math.min(1.7, camera.zoom + delta));
+                camera.updateProjectionMatrix();
+            },
+            setLabelsVisible: (visible: boolean) => {
+                labelSprites.forEach((sprite) => { sprite.visible = visible; });
+            },
+        };
+
         return () => {
+            controlsRef.current = null;
             if (animId) cancelAnimationFrame(animId);
             resizeObserver.disconnect();
             renderer.domElement.removeEventListener('mousemove', onMouseMove);
@@ -308,9 +341,19 @@ export function ThreeDGraph() {
 
     const selNode = selected ? rawNodes.find(n => n.id === selected) : null;
     const nodeViolations = violations.filter(v => v.node_id === selected);
+    const riskCount = rawEdges.filter((edge) => edge.riskLevel === 'CRITICAL' || edge.riskLevel === 'HIGH').length;
 
     return (
-        <div className="qa-three-d-graph" style={{ display: 'flex', gap: 0, fontFamily: "var(--qa-font-body)", background: themeColor(GRAPH_BACKGROUND), borderRadius: 12, overflow: 'hidden', border: `1px solid color-mix(in srgb, ${themeColor(GRAPH_ION)} 24%, transparent)` }}>
+        <div className="qa-three-d-graph-shell">
+            <GraphControlRail
+                autoRotate={autoRotate}
+                labelsVisible={labelsVisible}
+                onAutoRotateChange={setAutoRotate}
+                onLabelsChange={setLabelsVisible}
+                onReset={() => controlsRef.current?.reset()}
+                onZoom={(delta) => controlsRef.current?.zoom(delta)}
+            />
+            <div className="qa-three-d-graph" style={{ display: 'block', fontFamily: "var(--qa-font-body)", background: themeColor(GRAPH_BACKGROUND), borderRadius: 12, overflow: 'hidden', border: `1px solid color-mix(in srgb, ${themeColor(GRAPH_ION)} 24%, transparent)` }}>
             <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
                 <div ref={mountRef} className="qa-three-d-graph-canvas" style={{ width: '100%', height: 560, display: 'block' }} />
 
@@ -351,6 +394,8 @@ export function ThreeDGraph() {
                     </div>
                 )}
             </div>
+            </div>
+            <GraphReadingGuide nodeCount={rawNodes.length} edgeCount={rawEdges.length} riskCount={riskCount} />
         </div>
     );
 }

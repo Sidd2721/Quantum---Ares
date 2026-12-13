@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 
-const NAV_LINKS = ['Features', 'How It Works', 'Why India'];
+const NAV_LINKS = ['Home', 'Features', 'How It Works', 'Why India'];
 
 type HomeGlassNavProps = {
   theme: 'dark' | 'light';
@@ -16,6 +16,7 @@ type HomeGlassNavProps = {
 };
 
 function anchorFor(label: string) {
+  if (label === 'Home') return '/';
   return `#${label.toLowerCase().replace(/ /g, '-')}`;
 }
 

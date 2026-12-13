@@ -6,6 +6,7 @@ import { ThemeProvider } from './hooks/useTheme';
 import { GraphProvider } from './hooks/useGraphContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NetworkStatus } from './components/NetworkStatus';
+import { SignalCursor } from './components/home/SignalCursor';
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <GraphProvider>
         <ErrorBoundary>
           <NetworkStatus />
+          <SignalCursor />
           <Suspense fallback={<div aria-live="polite" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--c-primary)' }}><div><div className="qa-skeleton" style={{ width: 220, height: 18, margin: '0 auto 12px' }} /><span>Loading QUANTUM-ARES…</span></div></div>}>
             <RouterProvider router={router} />
           </Suspense>

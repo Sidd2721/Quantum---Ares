@@ -7,11 +7,11 @@ import { scanService } from '../../services/scan.service';
 import { JudgeTour } from '../components/home/JudgeTour';
 import { DemoTopology } from '../components/home/DemoTopology';
 import { ProjectSyncPanel } from '../components/home/ProjectSyncPanel';
-import { SignalCursor } from '../components/home/SignalCursor';
 import { ArchitectureField } from '../components/home/ArchitectureField';
 import { GlassFeatureCard } from '../components/home/GlassFeatureCard';
 import { HomeGlassNav } from '../components/home/HomeGlassNav';
 import { SignalCore3D } from '../components/home/SignalCore3D';
+import { SignalFieldBackdrop } from '../components/home/SignalFieldBackdrop';
 
 const FEATURES = [
   {
@@ -95,6 +95,20 @@ export function HomePage() {
   }, []);
 
   useEffect(() => {
+    const alignHashTarget = () => {
+      const targetId = window.location.hash.slice(1);
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      window.requestAnimationFrame(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }));
+    };
+
+    alignHashTarget();
+    window.addEventListener('hashchange', alignHashTarget);
+    return () => window.removeEventListener('hashchange', alignHashTarget);
+  }, [backendState]);
+
+  useEffect(() => {
     let active = true;
     const timer = window.setTimeout(() => { if (active && backendState === 'checking') setBackendState('offline'); }, 3_000);
     void scanService.health().then(() => { if (active) setBackendState('ready'); }).catch(() => { if (active) setBackendState('offline'); });
@@ -122,8 +136,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="qa-home-shell" data-cursor-surface="true" style={{ background: C.bg, color: C.textMain, fontFamily: "var(--qa-font-body)", minHeight: '100vh' }}>
-      <SignalCursor />
+    <div className="qa-home-shell" style={{ background: C.bg, color: C.textMain, fontFamily: "var(--qa-font-body)", minHeight: '100vh' }}>
       <style>{`
         .grid-dots-home {
           background-image: radial-gradient(circle, color-mix(in srgb, var(--qa-primary) 8%, transparent) 1px, transparent 1px);
@@ -331,6 +344,7 @@ export function HomePage() {
           pointer-events: none;
         }
         .qa-home-shell { overflow-x: hidden; }
+        .qa-home-section { scroll-margin-top: 104px; }
         .qa-home-nav {
           position: fixed;
           top: 16px;
@@ -356,7 +370,7 @@ export function HomePage() {
         .qa-home-brand { display: block; overflow: hidden; color: var(--qa-hero-text); font-family: var(--qa-font-display); font-size: 20px; font-weight: 800; letter-spacing: .1em; text-overflow: ellipsis; white-space: nowrap; }
         .qa-home-nav-links { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.2vw, 32px); min-width: 0; }
         .qa-home-hero-content { flex: 1; max-width: 600px; min-width: 0; }
-        .qa-home-hero-model { position: absolute; right: 5%; top: calc(54% + 32px); transform: translateY(-48%); z-index: 1; pointer-events: auto; }
+        .qa-home-hero-model { position: absolute; right: 5%; top: 100px; transform: translateY(0); z-index: 1; pointer-events: auto; }
         .qa-home-nav-actions { display: flex; align-items: center; justify-self: end; gap: 10px; min-width: 0; }
         .qa-home-theme-toggle, .qa-home-menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 auto; border: 1px solid transparent; border-radius: 50%; color: var(--qa-hero-text); background: transparent; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
         .qa-home-theme-toggle:hover, .qa-home-menu-toggle:hover { border-color: color-mix(in srgb, var(--qa-primary) 38%, transparent); background: var(--qa-primary-soft); box-shadow: 0 0 0 4px color-mix(in srgb, var(--qa-primary) 10%, transparent); }
@@ -401,12 +415,13 @@ export function HomePage() {
           .qa-home-hero-model { width: min(440px, 38vw); }
         }
         @media (max-width: 1360px) and (min-width: 901px) {
+          .qa-home-hero { min-height: max(100vh, 1160px) !important; }
           .qa-home-hero-content { max-width: 520px; }
-          .qa-home-hero-model { right: 3%; width: min(500px, 39vw); }
+          .qa-home-hero-model { top: 140px; right: 3%; width: min(500px, 39vw); }
           .qa-hero-heading { font-size: clamp(40px, 4.45vw, 60px) !important; }
         }
         @media (max-height: 820px) and (min-width: 761px) {
-          .qa-home-hero-model { top: 60%; transform: translateY(-28%); }
+          .qa-home-hero-model { top: 140px; transform: translateY(0); }
         }
         @media (prefers-reduced-motion: reduce) {
           .qa-home-nav, .qa-home-theme-toggle, .qa-home-menu-toggle { transition: none; }
@@ -428,7 +443,7 @@ export function HomePage() {
       <section
         className="grid-dots-home qa-home-hero"
         style={{
-          minHeight: '100vh',
+          minHeight: 'max(100vh, 1040px)',
           display: 'flex',
           alignItems: 'center',
           padding: '100px 80px 60px',
@@ -658,7 +673,8 @@ export function HomePage() {
       </section>
 
       {/* SECTION 3 — FEATURES */}
-      <section id="features" className="grid-dots-home qa-home-section" style={{ padding: '100px 80px', background: C.bg }}>
+      <section id="features" className="grid-dots-home qa-home-section qa-feature-section" style={{ padding: '100px 80px', background: C.bg }}>
+        <SignalFieldBackdrop />
         <div className="qa-feature-intro">
           <div>
             <span className="qa-feature-intro-kicker">DIMENSIONAL ASSURANCE / LIVE CORE</span>
