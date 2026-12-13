@@ -1,4 +1,6 @@
+import { BookOpenCheck } from 'lucide-react';
 import { useLocation } from 'react-router';
+import { MonoLabel, PageHeader, Panel } from '../../design';
 
 const CONTENT: Record<string, { title: string; intro: string; sections: Array<[string, string]> }> = {
   methodology: { title: 'Methodology', intro: 'How QUANTUM-ARES turns infrastructure evidence into a reproducible Security Index.', sections: [['Deterministic engines', 'Five engines inspect zero-trust boundaries, quantum exposure, attack paths, supply chain, and compliance mappings. The same fixture produces the same result.'], ['Scoring', 'The Security Index is a weighted 0–100 score. QVI is inverted because higher quantum vulnerability means more risk. Bands are guidance, not a certification.'], ['Evidence', 'Each finding carries evidence, affected nodes, mappings, a recommended fix, and a confidence value. Signed reports include a hash and RSA signature.']] },
@@ -9,5 +11,5 @@ const CONTENT: Record<string, { title: string; intro: string; sections: Array<[s
 export function TrustDocsPage() {
   const key = useLocation().pathname.split('/')[1] || 'methodology';
   const content = CONTENT[key] || CONTENT.methodology;
-  return <main className="qa-page qa-liquid-page"><div className="qa-page-kicker">Trust center / evidence notes</div><h1 className="qa-page-title">{content.title}</h1><p className="qa-page-subtitle" style={{ fontSize: 18 }}>{content.intro}</p><div style={{ display: 'grid', gap: 14, marginTop: 28 }}>{content.sections.map(([heading, body]) => <article key={heading} className="qa-panel" style={{ padding: 20 }}><h2 style={{ color: 'var(--c-primary)', fontSize: 18, marginTop: 0 }}>{heading}</h2><p style={{ color: 'var(--c-text-sub)', lineHeight: 1.7, marginBottom: 0 }}>{body}</p></article>)}</div></main>;
+  return <main className="qa-page qa-trust-page"><PageHeader eyebrow="Trust center / evidence notes" title={content.title} description={content.intro} /><div className="qa-trust-grid">{content.sections.map(([heading, body]) => <Panel key={heading} title={heading} className="qa-trust-card"><div className="qa-trust-card-mark"><BookOpenCheck size={18} aria-hidden="true" /><MonoLabel tone="primary">Evidence note</MonoLabel></div><p>{body}</p></Panel>)}</div></main>;
 }
