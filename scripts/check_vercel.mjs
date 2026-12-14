@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 
 const source = readFileSync(new URL('../vercel.ts', import.meta.url), 'utf8')
-function generate(environment, key) {
+function generate(environment, key, demo = false) {
   return spawnSync(process.execPath, ['--input-type=module'], {
     input: source + '\nconsole.log(JSON.stringify(config))',
     encoding: 'utf8',
-    env: { ...process.env, VERCEL_ENV: environment, VITE_CLERK_PUBLISHABLE_KEY: key },
+    env: { ...process.env, VERCEL_ENV: environment, VITE_CLERK_PUBLISHABLE_KEY: key, CLERK_DEMO_MODE: String(demo) },
   })
 }
 
@@ -36,4 +36,12 @@ for (const [environment, mode] of [['production', 'live'], ['preview', 'test'], 
   assert.equal(scripts.includes('https://' + host), Boolean(mode))
   assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval|clerk\.accounts\.dev/)
 }
-console.log('Six Clerk configuration cases, SPA rewrite and six security headers verified')
+const demoHost = 'demo.clerk.accounts.dev'
+const demoBuild = generate('production', fixture('test', demoHost), true)
+assert.equal(demoBuild.status, 0, demoBuild.stderr)
+const policy = JSON.parse(demoBuild.stdout).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value
+assert.ok(policy.split('; ').includes("script-src 'self' https://" + demoHost + " https://challenges.cloudflare.com https://*.protect.clerk.com"))
+assert.equal(generate('production', fixture('test', demoHost)).status, 1)
+assert.equal(generate('production', fixture('test', 'other.example.org'), true).status, 1)
+assert.equal(generate('production', '', true).status, 1)
+console.log('Ten Clerk configuration cases, SPA rewrite and six security headers verified')

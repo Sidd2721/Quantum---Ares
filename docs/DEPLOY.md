@@ -74,7 +74,10 @@ openssl genrsa 2048
 3. Set `VITE_API_URL` to the Render backend origin, without `/api/v1`.
 4. In Vercel Production set `VITE_CLERK_PUBLISHABLE_KEY` from the live Clerk instance.
    Use the matching backend instance and authorized origins described above.
-   The build rejects missing or development keys in production and derives the
+   For an isolated demo with a test Clerk instance and a separate demo backend,
+   set `CLERK_DEMO_MODE=true` and the matching test publishable key in the same
+   Vercel environment. Remove the flag before switching to live authentication.
+   By default the build rejects missing or development keys in production and derives the
    allowed Clerk script hostname from the publishable key. Rebuild after key changes.
 5. Deploy the production branch and copy the resulting production origin into
    Render `CORS_ORIGINS`.

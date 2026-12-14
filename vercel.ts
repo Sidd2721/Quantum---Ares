@@ -2,16 +2,20 @@ import { Buffer } from 'node:buffer'
 
 const key = process.env.VITE_CLERK_PUBLISHABLE_KEY?.trim() || ''
 const production = process.env.VERCEL_ENV === 'production'
+const demo = process.env.CLERK_DEMO_MODE === 'true'
 
 function clerkOrigin() {
   if (!key && !production) return ''
   const match = /^pk_(live|test)_([A-Za-z0-9_-]+={0,2})$/.exec(key)
-  if (!match || (production && match[1] !== 'live')) {
+  if (!match || (production && !demo && match[1] !== 'live')) {
     throw new Error('Set VITE_CLERK_PUBLISHABLE_KEY in Vercel. Production requires a live publishable key.')
   }
   const decoded = Buffer.from(match[2], 'base64url').toString('utf8')
   if (!decoded.endsWith('$')) throw new Error('Invalid Clerk publishable key')
   const host = decoded.slice(0, -1)
+  if (production && match[1] === 'test' && !host.endsWith('.clerk.accounts.dev')) {
+    throw new Error('Invalid Clerk demo hostname')
+  }
   if (host.length > 253 || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(host)) {
     throw new Error('Invalid Clerk frontend hostname')
   }
