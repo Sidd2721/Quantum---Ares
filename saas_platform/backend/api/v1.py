@@ -175,7 +175,13 @@ async def login(request: Request, data: LoginRequest, db: OrmSession = Depends(g
 
 @router.post("/auth/clerk")
 @limiter.limit("10/minute")
-async def clerk_login(request: Request, db: OrmSession = Depends(get_db)):
+def clerk_login(request: Request, db: OrmSession = Depends(get_db)):
+    """Exchange a verified Clerk session for the app's tenant-scoped JWT pair.
+
+    Clerk's SDK performs network I/O for session verification and user lookup.
+    Keeping this endpoint synchronous makes FastAPI run that work in its
+    threadpool instead of blocking the async event loop.
+    """
     return _v1_auth_response(resolve_clerk_user(request, Repository(db)))
 
 

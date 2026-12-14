@@ -30,6 +30,8 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("REPORT_SIGNING_KEY is required when ENV=production")
     if environment == "production" and not os.getenv("CORS_ORIGINS"):
         raise RuntimeError("CORS_ORIGINS is required when ENV=production")
+    if environment == "production" and os.getenv("CLERK_SECRET_KEY") and not os.getenv("CLERK_AUTHORIZED_PARTIES"):
+        raise RuntimeError("CLERK_AUTHORIZED_PARTIES is required when Clerk authentication is enabled")
     with database.SessionLocal() as db:
         Repository(db).reap_stale_sessions(int(os.getenv("STALE_SCAN_SECONDS", "900")))
     if environment != "production" and os.getenv("SEED_DEMO", "false").lower() == "true":

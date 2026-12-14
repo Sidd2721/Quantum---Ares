@@ -9,7 +9,10 @@ import os
 
 
 CHECKS = [
-    ("gitleaks", ["gitleaks", "detect", "--no-banner", "--redact", "--source", "."]),
+    # Use the explicit git scanner. The legacy `detect` alias invokes a
+    # Windows MSYS diff path that can report a false failure even when the
+    # repository scan is clean.
+    ("gitleaks", ["gitleaks", "git", "--no-banner", "--redact", "."]),
     ("bandit", [sys.executable, "-m", "bandit", "-r", "quantum_ares_core", "saas_platform", "-q"]),
     ("pip-audit", [sys.executable, "-m", "pip_audit", "-r", "requirements.txt"]),
     ("npm-audit", ["npm", "audit", "--audit-level=high", "--omit=dev"]),
@@ -45,6 +48,8 @@ def main() -> int:
             print(f"{name} PASS")
         elif "No module named" in output:
             print(f"{name} PENDING module unavailable")
+        elif any(marker in output for marker in ("ENOTFOUND", "EAI_AGAIN", "Temporary failure in name resolution", "Could not resolve host")):
+            print(f"{name} PENDING registry/network unavailable")
         else:
             failed = True
             print(f"{name} FAIL")

@@ -38,6 +38,23 @@ def test_production_requires_report_signing_key(tmp_path):
     assert "REPORT_SIGNING_KEY is required" in result.stdout
 
 
+def test_production_requires_clerk_authorized_parties(tmp_path):
+    env = os.environ.copy()
+    env.update({
+        "ENV": "production",
+        "SECRET_KEY": "test-only-secret",
+        "CORS_ORIGINS": "https://example.test",
+        "REPORT_SIGNING_KEY": "test-only-signing-key",
+        "CLERK_SECRET_KEY": "test-only-clerk-secret",
+    })
+    env.pop("CLERK_AUTHORIZED_PARTIES", None)
+    repo_root = Path(__file__).resolve().parents[1]
+    code = "from fastapi.testclient import TestClient; from saas_platform.backend.main import app; TestClient(app).__enter__()"
+    result = subprocess.run([sys.executable, "-c", code], cwd=repo_root, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    assert result.returncode != 0
+    assert "CLERK_AUTHORIZED_PARTIES is required" in result.stdout
+
+
 def test_report_remains_verifiable_after_signing_key_reload(tmp_path, monkeypatch):
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()

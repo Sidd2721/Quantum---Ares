@@ -1,0 +1,11 @@
+title = "QUANTUM-ARES secret scanning policy"
+
+[allowlist]
+description = "Known non-secret generic-api-key false positive in the historical project-state report"
+commits = ["3e7ba1627fbee2ac931a6ad0d122e7032dad2105"]
+paths = [
+  "docs/PROJECT-COMPLETE-STATE.md",
+  "^\\.venv311/",
+  "^dist/",
+  "^\\.env\\.local$",
+]

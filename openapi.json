@@ -824,6 +824,23 @@
         }
       }
     },
+    "/api/v1/auth/clerk": {
+      "post": {
+        "summary": "Clerk Login",
+        "description": "Exchange a verified Clerk session for the app's tenant-scoped JWT pair.\n\nClerk's SDK performs network I/O for session verification and user lookup.\nKeeping this endpoint synchronous makes FastAPI run that work in its\nthreadpool instead of blocking the async event loop.",
+        "operationId": "clerk_login_api_v1_auth_clerk_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/signup": {
       "post": {
         "summary": "Register",
@@ -904,6 +921,7 @@
           "content": {
             "application/json": {
               "schema": {
+                "additionalProperties": true,
                 "type": "object",
                 "title": "Request"
               }
