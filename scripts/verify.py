@@ -447,16 +447,9 @@ def check_v36() -> Check:
 
 
 def check_v37() -> Check:
-    config = ROOT / "vercel.json"
-    if not config.exists():
-        return pending("V37", "inspect vercel.json security headers", "vercel.json is missing")
-    try:
-        payload = json.loads(config.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        return Check("V37", "FAIL", "parse vercel.json security headers", str(exc))
-    names = {header.get("key") for block in payload.get("headers", []) for header in block.get("headers", [])}
-    required = {"Content-Security-Policy", "Strict-Transport-Security", "Permissions-Policy", "X-Content-Type-Options"}
-    return Check("V37", "PASS" if required <= names else "FAIL", "parse vercel.json security headers", f"missing={sorted(required - names)}")
+    command = ["node", "scripts/check_vercel.mjs"]
+    code, output = run(command)
+    return Check("V37", "PASS" if code == 0 else "FAIL", " ".join(command), output.strip())
 
 
 def check_v38() -> Check:

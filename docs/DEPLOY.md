@@ -72,12 +72,16 @@ openssl genrsa 2048
    root.
 2. Use `npm run build` and `dist`.
 3. Set `VITE_API_URL` to the Render backend origin, without `/api/v1`.
-4. Deploy the production branch and copy the resulting production origin into
+4. In Vercel Production set `VITE_CLERK_PUBLISHABLE_KEY` from the live Clerk instance.
+   Use the matching backend instance and authorized origins described above.
+   The build rejects missing or development keys in production and derives the
+   allowed Clerk script hostname from the publishable key. Rebuild after key changes.
+5. Deploy the production branch and copy the resulting production origin into
    Render `CORS_ORIGINS`.
-5. Redeploy the backend after changing CORS. Preview origins are intentionally
+6. Redeploy the backend after changing CORS. Preview origins are intentionally
    not allowed by the production policy.
 
-`vercel.json` provides the SPA rewrite and baseline security headers. The live
+`vercel.ts` provides the SPA rewrite and baseline security headers. The live
 deployment must be inspected after every redeploy; a green Vercel build alone
 does not prove that its bundle points at the current API.
 

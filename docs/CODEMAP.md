@@ -72,7 +72,7 @@ npm run dev:frontend -- --host 127.0.0.1 --port 5173
 ├── tests/                         # Python and Playwright tests
 ├── scripts/                       # smoke, verification, audit, SBOM helpers
 ├── docs/                          # contracts, evidence, operations, design
-├── vercel.json                    # current SPA rewrite/security headers
+├── vercel.ts                    # current SPA rewrite/security headers
 └── package.json                   # Vite/TypeScript/test scripts
 ```
 

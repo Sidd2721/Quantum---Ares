@@ -122,7 +122,7 @@ disabled by default in the core install. The measured release catalog contains
 ├── Dockerfile                  # Backend/container deployment shape
 ├── docker-compose.yml          # Local service composition
 ├── render.yaml                 # Render service configuration
-├── vercel.json                 # Vite SPA rewrite and headers
+├── vercel.ts                 # Vite SPA rewrite and headers
 └── openapi.json                # Generated API contract snapshot
 ```
 
