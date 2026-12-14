@@ -176,3 +176,4 @@ Quantum_Ares/
 ## Clerk deployment configuration
 
 Replace root vercel.json with vercel.ts so each deployment allows only its configured Clerk origin. Preserve the SPA rewrite and all security headers. V37 checks the generated configuration.
+Move vercel.ts to scripts/clerk-policy.mjs. Deployment 7pen2CgpKnseqtk87NLx7kMkaaRu rejected the computed header value. Use literal vercel.json and validate it at build time.

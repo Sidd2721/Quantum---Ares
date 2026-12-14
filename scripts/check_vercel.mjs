@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 
-const source = readFileSync(new URL('../vercel.ts', import.meta.url), 'utf8')
+const source = readFileSync(new URL('./clerk-policy.mjs', import.meta.url), 'utf8')
 function generate(environment, key, demo = false) {
   return spawnSync(process.execPath, ['--input-type=module'], {
     input: source + '\nconsole.log(JSON.stringify(config))',
@@ -44,4 +44,16 @@ assert.ok(policy.split('; ').includes("script-src 'self' https://" + demoHost + 
 assert.equal(generate('production', fixture('test', demoHost)).status, 1)
 assert.equal(generate('production', fixture('test', 'other.example.org'), true).status, 1)
 assert.equal(generate('production', '', true).status, 1)
+const actual = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+const header = actual.headers[0].headers.find(h => h.key === 'Content-Security-Policy')
+assert.equal(typeof header.value, 'string')
+const host = header.value.match(/script-src 'self' https:\/\/([a-z0-9.-]+) /i)?.[1]
+assert.ok(host)
+const expected = generate('preview', fixture('test', host))
+assert.equal(expected.status, 0, expected.stderr)
+assert.deepEqual(actual, JSON.parse(expected.stdout))
+if (process.env.VERCEL_ENV === 'production' || process.env.VITE_CLERK_PUBLISHABLE_KEY) {
+  const { config } = await import('./clerk-policy.mjs')
+  assert.deepEqual(actual, config, 'Update the Clerk script origin in vercel.json to match the deployment key')
+}
 console.log('Ten Clerk configuration cases, SPA rewrite and six security headers verified')

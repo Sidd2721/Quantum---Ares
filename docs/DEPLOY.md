@@ -77,14 +77,15 @@ openssl genrsa 2048
    For an isolated demo with a test Clerk instance and a separate demo backend,
    set `CLERK_DEMO_MODE=true` and the matching test publishable key in the same
    Vercel environment. Remove the flag before switching to live authentication.
-   By default the build rejects missing or development keys in production and derives the
-   allowed Clerk script hostname from the publishable key. Rebuild after key changes.
+   By default the build rejects missing or development keys in production and checks the
+   allowed Clerk script hostname against the publishable key. When switching Clerk
+   instances, replace the Clerk script origin in vercel.json and rebuild.
 5. Deploy the production branch and copy the resulting production origin into
    Render `CORS_ORIGINS`.
 6. Redeploy the backend after changing CORS. Preview origins are intentionally
    not allowed by the production policy.
 
-`vercel.ts` provides the SPA rewrite and baseline security headers. The live
+`vercel.json` provides the SPA rewrite and baseline security headers. The live
 deployment must be inspected after every redeploy; a green Vercel build alone
 does not prove that its bundle points at the current API.
 
