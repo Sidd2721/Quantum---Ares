@@ -41,6 +41,5 @@ MANIFEST
 # VS Code
 .vscode/
 .vercel
-.env*
 .coverage
 test-results/
