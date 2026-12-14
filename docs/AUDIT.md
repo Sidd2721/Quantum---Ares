@@ -172,3 +172,8 @@ Quantum_Ares/
 | `QUANTUM_ARES_v745_ShipReady_Report.docx` | Binary documentation artifact in repo root. |
 | `quantum_ares_core/data/chroma_db/` (git-tracked) | Generated ChromaDB binary/sqlite files tracked in repo; untrack and keep gitignored. |
 | Unused npm deps in `package.json` | `@mui/*`, `@emotion/*`, `@popperjs/core`, `react-dnd*`, `react-popper`, `react-responsive-masonry`, `react-slick`, `date-fns`, `prisma`, `tsx`, `@types/cors`, `@types/express`. |
+
+## Clerk deployment configuration
+
+Replace root vercel.json with vercel.ts so each deployment allows only its configured Clerk origin. Preserve the SPA rewrite and all security headers. V37 checks the generated configuration.
+Move vercel.ts to scripts/clerk-policy.mjs. Deployment 7pen2CgpKnseqtk87NLx7kMkaaRu rejected the computed header value. Use literal vercel.json and validate it at build time.

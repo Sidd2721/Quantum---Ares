@@ -8,6 +8,7 @@
     "dev:backend": "py -m uvicorn saas_platform.backend.main:app --reload",
     "dev": "concurrently -n \"frontend,backend\" -c \"blue,green\" \"npm run dev:frontend\" \"npm run dev:backend\"",
     "typecheck": "tsc --noEmit",
+    "prebuild": "node scripts/check_vercel.mjs",
     "build": "vite build",
     "ui:check": "node scripts/ui-check.mjs",
     "test:e2e": "playwright test"
