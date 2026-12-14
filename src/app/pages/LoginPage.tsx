@@ -17,8 +17,8 @@ function ClerkLoginOption() {
   if (!clerk.enabled) return null;
   return <div className="qa-login-clerk">
     <MonoLabel>Or use your identity provider</MonoLabel>
-    <SignInButton mode="modal">
-      <Button type="button" variant="secondary">Continue with Clerk <ArrowRight size={15} aria-hidden="true" /></Button>
+    <SignInButton fallbackRedirectUrl="/dashboard" signUpFallbackRedirectUrl="/login">
+      <button type="button" className="qa-design-button qa-design-button-secondary">Continue with Clerk <ArrowRight size={15} aria-hidden="true" /></button>
     </SignInButton>
     <p>Secure sign-in with Clerk. Your QUANTUM-ARES workspace session is created after verification.</p>
   </div>;
