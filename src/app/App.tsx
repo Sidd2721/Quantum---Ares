@@ -7,9 +7,13 @@ import { GraphProvider } from './hooks/useGraphContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NetworkStatus } from './components/NetworkStatus';
 import { SignalCursor } from './components/home/SignalCursor';
+import { ClerkBridgeProvider } from './auth/clerk';
+
+const clerkEnabled = Boolean(String(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || '').trim());
 
 export default function App() {
-  return (
+  return <ClerkBridgeProvider enabled={clerkEnabled}>
+    <>
     <ThemeProvider>
       <GraphProvider>
         <ErrorBoundary>
@@ -32,5 +36,6 @@ export default function App() {
         />
       </GraphProvider>
     </ThemeProvider>
-  );
+    </>
+  </ClerkBridgeProvider>;
 }

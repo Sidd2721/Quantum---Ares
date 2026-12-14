@@ -1,13 +1,27 @@
 import { useEffect, useState } from 'react';
+import { SignInButton } from '@clerk/react';
 import { ArrowRight, Link2, Shield, Zap } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Button, ErrorState, MonoLabel, PasswordInput, Input } from '../../design';
 import { useAuth } from '../hooks/useAuth';
 import { normalizeApiError } from '../../services/api';
+import { useClerkBridge } from '../auth/clerk';
 
 function redirectTarget(location: ReturnType<typeof useLocation>) {
   const from = (location.state as { from?: unknown } | null)?.from;
   return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard';
+}
+
+function ClerkLoginOption() {
+  const clerk = useClerkBridge();
+  if (!clerk.enabled) return null;
+  return <div className="qa-login-clerk">
+    <MonoLabel>Or use your identity provider</MonoLabel>
+    <SignInButton mode="modal">
+      <Button type="button" variant="secondary">Continue with Clerk <ArrowRight size={15} aria-hidden="true" /></Button>
+    </SignInButton>
+    <p>Secure sign-in with Clerk. Your QUANTUM-ARES workspace session is created after verification.</p>
+  </div>;
 }
 
 export function LoginPage() {
@@ -33,6 +47,6 @@ export function LoginPage() {
 
   return <div className="qa-login-shell">
     <section className="qa-login-brand" aria-label="QUANTUM-ARES product overview"><div className="qa-login-circuit" aria-hidden="true"><span /><span /><span /><span /></div><div className="qa-login-brand-copy"><MonoLabel tone="ion">Architecture assurance / 01</MonoLabel><h1>QUANTUM·ARES</h1><p>Architecture is the new perimeter.</p><div className="qa-login-signal-list"><div><Shield size={16} aria-hidden="true" /><span>Zero-Trust validation</span></div><div><Zap size={16} aria-hidden="true" /><span>Quantum risk / HNDL</span></div><div><Link2 size={16} aria-hidden="true" /><span>Verifiable report evidence</span></div></div><div className="qa-login-brand-footer"><span>Signal clarity for critical systems.</span><span className="qa-login-brand-line" /></div></div></section>
-    <section className={`qa-login-form-shell${mounted ? ' is-mounted' : ''}`}><div className="qa-login-card"><MonoLabel tone="primary">Secure workspace access</MonoLabel><h2>{isSignUp ? 'Create an Account' : 'Welcome Back'}</h2><p className="qa-login-intro">{isSignUp ? 'Sign up for a new QUANTUM-ARES workspace' : 'Sign in to your QUANTUM-ARES workspace'}</p><form className="qa-login-form" onSubmit={handleSubmit}>{isSignUp && <Input label="Full name" placeholder="Your name" value={name} onChange={(event) => { setName(event.target.value); setError(''); }} required autoComplete="name" />}<Input label="Email address" type="email" placeholder="admin@bank.com" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} required autoComplete="email" /><PasswordInput label="Password" placeholder="Enter your password" value={password} onChange={(event) => { setPassword(event.target.value); setError(''); }} required autoComplete={isSignUp ? 'new-password' : 'current-password'} />{error && <ErrorState title="Authentication issue" description={error} />}<Button type="submit" loading={loading} className="qa-login-submit">{loading ? (isSignUp ? 'Creating Account…' : 'Authenticating…') : (isSignUp ? 'Sign Up' : 'Sign In')}<ArrowRight size={15} aria-hidden="true" /></Button></form>{!isSignUp && <div className="qa-login-guest"><MonoLabel>Or use the safe demo path</MonoLabel><Button type="button" variant="secondary" data-testid="guest-login" disabled={loading} onClick={() => void handleGuest()}>Continue as guest</Button><p>Creates a disposable demo workspace. Do not upload sensitive data.</p></div>}<button type="button" className="qa-login-switch" onClick={() => { setIsSignUp(!isSignUp); setError(''); setName(''); }}>{isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}</button><Link className="qa-login-home-link" to="/">Return to the product overview <ArrowRight size={14} aria-hidden="true" /></Link></div></section>
+    <section className={`qa-login-form-shell${mounted ? ' is-mounted' : ''}`}><div className="qa-login-card"><MonoLabel tone="primary">Secure workspace access</MonoLabel><h2>{isSignUp ? 'Create an Account' : 'Welcome Back'}</h2><p className="qa-login-intro">{isSignUp ? 'Sign up for a new QUANTUM-ARES workspace' : 'Sign in to your QUANTUM-ARES workspace'}</p><form className="qa-login-form" onSubmit={handleSubmit}>{isSignUp && <Input label="Full name" placeholder="Your name" value={name} onChange={(event) => { setName(event.target.value); setError(''); }} required autoComplete="name" />}<Input label="Email address" type="email" placeholder="admin@bank.com" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} required autoComplete="email" /><PasswordInput label="Password" placeholder="Enter your password" value={password} onChange={(event) => { setPassword(event.target.value); setError(''); }} required autoComplete={isSignUp ? 'new-password' : 'current-password'} />{error && <ErrorState title="Authentication issue" description={error} />}<Button type="submit" loading={loading} className="qa-login-submit">{loading ? (isSignUp ? 'Creating Account…' : 'Authenticating…') : (isSignUp ? 'Sign Up' : 'Sign In')}<ArrowRight size={15} aria-hidden="true" /></Button></form><ClerkLoginOption />{!isSignUp && <div className="qa-login-guest"><MonoLabel>Or use the safe demo path</MonoLabel><Button type="button" variant="secondary" data-testid="guest-login" disabled={loading} onClick={() => void handleGuest()}>Continue as guest</Button><p>Creates a disposable demo workspace. Do not upload sensitive data.</p></div>}<button type="button" className="qa-login-switch" onClick={() => { setIsSignUp(!isSignUp); setError(''); setName(''); }}>{isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}</button><Link className="qa-login-home-link" to="/">Return to the product overview <ArrowRight size={14} aria-hidden="true" /></Link></div></section>
   </div>;
 }

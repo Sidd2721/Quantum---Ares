@@ -131,7 +131,7 @@ async function refreshAccessToken(signal?: AbortSignal): Promise<string> {
 
 let refreshInFlight: Promise<string> | null = null;
 
-export async function request<T>(path: string, init: RequestInit = {}, options: { retry401?: boolean; retryGet?: boolean; responseType?: 'json' | 'blob' } = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, options: { retry401?: boolean; retryGet?: boolean; responseType?: 'json' | 'blob'; authToken?: string } = {}): Promise<T> {
   const retry401 = options.retry401 !== false;
   const retryGet = options.retryGet !== false && (init.method || 'GET').toUpperCase() === 'GET';
   let attempt = 0;
@@ -143,7 +143,7 @@ export async function request<T>(path: string, init: RequestInit = {}, options: 
     const onAbort = () => controller.abort();
     init.signal?.addEventListener('abort', onAbort, { once: true });
     const headers = new Headers(init.headers);
-    const token = authStorage.accessToken;
+    const token = options.authToken || authStorage.accessToken;
     if (token) headers.set('Authorization', `Bearer ${token}`);
     if (!(init.body instanceof FormData) && init.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
@@ -195,6 +195,11 @@ export const api = {
     method: 'POST',
     body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
   }, { retryGet: false }),
+  postWithToken: <T>(path: string, token: string, body?: unknown, signal?: AbortSignal) => request<T>(path, {
+    method: 'POST',
+    body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
+    signal,
+  }, { retryGet: false, authToken: token }),
   delete: (path: string, signal?: AbortSignal) => request<void>(path, { method: 'DELETE', signal }, { retryGet: false }),
   download: (path: string, signal?: AbortSignal) => request<Blob>(path, { method: 'GET', signal, headers: { Accept: 'application/pdf' } }, { responseType: 'blob' }),
 };

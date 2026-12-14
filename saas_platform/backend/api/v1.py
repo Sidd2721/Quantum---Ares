@@ -34,6 +34,7 @@ from saas_platform.backend.api.routes import (
 )
 from saas_platform.backend.api.schemas import AutoFixApplyRequest, ChatRequest, LoginRequest, ReportGenerateRequest, SignupRequest, VerifyRequest, WhatIfRequest
 from saas_platform.backend.api.status import public_status, stage_payload
+from saas_platform.backend.auth.clerk_auth import resolve_clerk_user
 from saas_platform.backend.auth.jwt_auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token, decode_token, get_current_user, get_password_hash, verify_password
 from saas_platform.backend.db import database
 from saas_platform.backend.db.database import get_db
@@ -170,6 +171,12 @@ async def login(request: Request, data: LoginRequest, db: OrmSession = Depends(g
     if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     return _v1_auth_response(user)
+
+
+@router.post("/auth/clerk")
+@limiter.limit("10/minute")
+async def clerk_login(request: Request, db: OrmSession = Depends(get_db)):
+    return _v1_auth_response(resolve_clerk_user(request, Repository(db)))
 
 
 @router.post("/auth/register", status_code=201)

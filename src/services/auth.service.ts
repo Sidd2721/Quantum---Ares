@@ -45,6 +45,11 @@ export const authService = {
     persist(response);
     return response;
   },
+  async exchangeClerkToken(token: string) {
+    const response = await api.postWithToken<AuthSession>('/auth/clerk', token);
+    persist(response);
+    return response;
+  },
   async register(email: string, password: string, name: string) {
     const response = await api.post<AuthSession>('/auth/register', { email, password, name });
     persist(response);

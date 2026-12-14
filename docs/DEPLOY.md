@@ -52,6 +52,13 @@ Set the static site build variable `VITE_API_URL` to the backend origin without
 build. After Render assigns the frontend URL, add that exact origin alongside
 the Vercel origin in the backend `CORS_ORIGINS` value.
 
+For Clerk sign-in, set `VITE_CLERK_PUBLISHABLE_KEY` on the static site and set
+`CLERK_SECRET_KEY` plus `CLERK_AUTHORIZED_PARTIES` on the backend. The latter
+must contain the exact Vercel and Render frontend origins, comma-separated. The
+publishable key may be present in the browser bundle; the secret key must stay
+in Render's backend environment only. The Clerk exchange endpoint verifies the
+Clerk session and then returns the existing QUANTUM-ARES JWT pair.
+
 Generate local secret material without storing it in the repository:
 
 ```powershell
