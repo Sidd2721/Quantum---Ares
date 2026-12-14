@@ -105,12 +105,15 @@ def check_v01() -> Check:
         )
         return Check("V01", "FAIL", "repository layout + .gitignore + duplicate tree scan", output)
     gitleaks_command = os.getenv("GITLEAKS_PATH") or shutil.which("gitleaks") or "gitleaks"
-    gitleaks_code, gitleaks_out = run([gitleaks_command, "detect", "--no-banner", "--redact", "--source", str(ROOT)], timeout=180)
+    # The legacy `detect` alias invokes a Windows MSYS diff path that can
+    # report a false failure even when the repository scan is clean. Use the
+    # explicit Git scanner, matching scripts/security_audit.py.
+    gitleaks_code, gitleaks_out = run([gitleaks_command, "git", "--no-banner", "--redact", str(ROOT)], timeout=180)
     if gitleaks_code == 127:
-        return Check("V01", "PENDING", "gitleaks detect --source <repo>", "gitleaks is not installed; tree/history scan pending")
+        return Check("V01", "PENDING", "gitleaks git <repo>", "gitleaks is not installed; tree/history scan pending")
     if gitleaks_code != 0:
-        return Check("V01", "FAIL", "gitleaks detect --source <repo>", gitleaks_out)
-    return Check("V01", "PASS", "gitleaks detect --source <repo>", gitleaks_out or "no leaks detected")
+        return Check("V01", "FAIL", "gitleaks git <repo>", gitleaks_out)
+    return Check("V01", "PASS", "gitleaks git <repo>", gitleaks_out or "no leaks detected")
 
 
 def check_v02() -> Check:
