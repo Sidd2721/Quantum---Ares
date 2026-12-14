@@ -1,8 +1,9 @@
 # QUANTUM-ARES deployment
 
 The repository root is the Vite frontend and `saas_platform/backend` is the
-FastAPI backend. Render runs the root `Dockerfile`; Vercel serves the root
-`dist/` output. The full variable contract is in [`ENV.md`](ENV.md).
+FastAPI backend. Render uses two services: a Docker web service for the API and
+a static site for the Vite SPA. Vercel can also serve the same `dist/` output.
+The full variable contract is in [`ENV.md`](ENV.md).
 
 ## Neon Postgres
 
@@ -14,7 +15,8 @@ FastAPI backend. Render runs the root `Dockerfile`; Vercel serves the root
 
 ## Render backend
 
-1. Create a Docker Web Service from this repository, or apply `render.yaml`.
+1. Create a Docker Web Service from this repository, or apply the backend
+   service in `render.yaml`.
 2. Use the repository-root `Dockerfile` and let Render provide `$PORT`.
 3. Set `ENV=production`, `SECRET_KEY`, `DATABASE_URL`, `CORS_ORIGINS`, and
    `REPORT_SIGNING_KEY` as secret values. Keep `ENABLE_ML=false`,
@@ -22,6 +24,33 @@ FastAPI backend. Render runs the root `Dockerfile`; Vercel serves the root
 4. Set the health check to `/api/v1/health`.
 5. Confirm the service returns `status=ok`, `db=ok`, and `fts=ok` or the
    explicitly documented `fts=disabled` fallback.
+
+## Render frontend
+
+The frontend must be a separate Render **Static Site**, not a Node web service
+and not the FastAPI service. The frontend entry in `render.yaml` is the
+canonical configuration:
+
+```yaml
+runtime: static
+buildCommand: npm ci && npm run build
+staticPublishPath: ./dist
+routes:
+  - type: rewrite
+    source: /*
+    destination: /index.html
+```
+
+The rewrite is required because React Router owns paths such as `/login`,
+`/dashboard`, and `/dashboard/upload`; without it, refreshing a deep link asks
+the CDN for a physical file and returns `404`. Render evaluates the rewrite
+after checking for real assets, so hashed files in `dist/assets` continue to
+load normally.
+
+Set the static site build variable `VITE_API_URL` to the backend origin without
+`/api/v1`. Vite embeds it at build time, so changing it requires a new frontend
+build. After Render assigns the frontend URL, add that exact origin alongside
+the Vercel origin in the backend `CORS_ORIGINS` value.
 
 Generate local secret material without storing it in the repository:
 

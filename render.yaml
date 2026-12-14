@@ -31,3 +31,38 @@ services:
         sync: false
       - key: STALE_SCAN_SECONDS
         value: "900"
+
+  # The Vite app is a static SPA. Keep it as a separate Render service so
+  # frontend deploys never replace or restart the FastAPI container.
+  - type: web
+    name: quantum-ares-frontend
+    runtime: static
+    region: ohio
+    plan: free
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache, no-store, must-revalidate
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    envVars:
+      # Vite embeds this value during the static build; it is not a runtime
+      # environment variable. Update it if the backend hostname changes.
+      - key: VITE_API_URL
+        value: https://quantum-ares-2.onrender.com
