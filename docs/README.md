@@ -13,6 +13,8 @@ This index organizes all repository documentation by topic so contributors, revi
 
 ## 2. Architecture, Methodology & Core Engines
 
+- [System Architecture](ARCHITECTURE.md) — deployment topology, Mermaid pipeline/auth diagrams, and layer-by-layer component map.
+- [Tech Stack Reference](TECH_STACK.md) — complete pinned dependency inventory across frontend, backend, core engines, and infrastructure.
 - [Codebase Map](CODEMAP.md) — frontend tree, route/component map, and refactor seams.
 - [Complete Project State](PROJECT-COMPLETE-STATE.md) — detailed component map, runtime conditions, and current limitations.
 - [Scoring Specification](SCORING.md) — Security Index formula, engine weights, QVI, and severity bands.

@@ -2,143 +2,259 @@
 
 > **Architecture is the new perimeter.**
 
-QUANTUM-ARES is an infrastructure assurance platform for validating JSON,
-YAML, and Terraform before deployment. It turns infrastructure-as-code into a
-canonical graph, evaluates that graph with deterministic security engines, and
-returns explainable findings, a 0–100 Security Index, remediation simulations,
-and signed evidence that can be independently verified.
+**QUANTUM-ARES** is a deterministic infrastructure assurance platform for validating **JSON**, **YAML**, and **Terraform (HCL2)** topologies before deployment. It parses infrastructure-as-code into a canonical directed graph (`InfraGraph`), evaluates it across five deterministic security engines, computes an explainable `0–100` **Security Index** with confidence scoring, simulates non-mutating **AutoFix** remediations, and produces **RSA-2048 signed PDF reports** with public verification.
 
-This repository contains the current full-stack release candidate: a React +
-Vite interface, a FastAPI + SQLAlchemy backend, deterministic analysis engines,
-local/Postgres persistence, signed PDF reporting, CI, and deployment manifests.
+This repository contains the full-stack release candidate: a **React 18 + TypeScript + Vite** SPA, a **FastAPI + SQLAlchemy** backend, the **`quantum_ares_core`** analysis package, local SQLite / production Neon PostgreSQL persistence, CI/verification gates (`V01–V62`), and Docker/Render/Vercel deployment manifests.
 
-## Live deployments
+---
 
-- **Frontend (Vercel):** https://quantum-ares-l7au.vercel.app
-- **Backend API (Render):** https://quantum-ares-api.onrender.com (health: https://quantum-ares-api.onrender.com/api/v1/health)
+## Live Deployments
 
-## What the product does
+| Surface | Provider | URL / Identifier | Notes |
+|---|---|---|---|
+| **Frontend SPA** | Vercel | https://quantum-ares-l7au.vercel.app/ | Static Vite SPA with CSP, HSTS, and SPA rewrites |
+| **Backend API** | Render | https://quantum-ares-api.onrender.com | Health: https://quantum-ares-api.onrender.com/api/v1/health |
+| **Database** | Neon Postgres | `still-bar-16255423` | Serverless PostgreSQL with `sslmode=require` & `tsvector` GIN search |
 
-1. **Ingests infrastructure** — accepts `.json`, `.yaml`, `.yml`, and `.tf`
-   documents with a 10 MiB upload limit.
-2. **Builds one graph** — normalizes resources, relationships, trust
-   boundaries, and evidence into a shared `InfraGraph` model.
-3. **Runs five engines** — Zero-Trust, Quantum Risk/QVI/HNDL, Attack Path,
-   Supply Chain/SBOM, and NIST/DPDP/RBI compliance analysis.
-4. **Explains the score** — calculates a Security Index from the documented
-   weighted engine dimensions rather than presenting an opaque model output.
-5. **Simulates remediation** — AutoFix and what-if flows project a safe change
-   without mutating the stored scan.
-6. **Produces evidence** — generates RSA-signed PDF reports, exposes a public
-   verification flow, and labels unsupported anchoring claims explicitly.
+> **Truthfulness note:** Live Render/Neon evidence is pending until a live smoke run is recorded in [`docs/evidence/V29_LIVE.md`](docs/evidence/V29_LIVE.md). Treat local verification evidence and live deployment evidence as separate claims.
 
-The current score formula is:
+---
+
+## What the Product Does
+
+1. **Ingests infrastructure safely** — accepts `.json`, `.yaml`, `.yml`, and `.tf` files up to `10 MiB` (`MAX_UPLOAD_BYTES=10485760`), rejecting credential-like literals before temporary file creation.
+2. **Builds one canonical graph** — normalizes cloud/network resources, trust zones (`PUBLIC`, `DMZ`, `PRIVATE`), encryption algorithms, sensitivity tiers, ports, IAM roles, and container images into a shared `InfraGraph` (`networkx.DiGraph`, bounded at `MAX_GRAPH_EDGES=5000`).
+3. **Runs five deterministic engines** — Zero-Trust (AST-sandboxed rules), Quantum Risk / QVI / HNDL, Attack Path traversal, Supply Chain / NVD CVE matching, and NIST/DPDP/RBI compliance mapping.
+4. **Explains the score** — computes a deterministic `0–100` **Security Index** and a **Confidence** rating (`HIGH`, `MEDIUM`, `LOW`) from parser tier and graph completeness.
+5. **Simulates remediation** — **AutoFix** and **What-If** flows project score deltas and band transitions in memory without mutating persisted scan state.
+6. **Produces verifiable evidence** — generates ReportLab PDFs with canonical SHA-256 hashes and RSA-2048 signatures, exposes a public verification endpoint, and explicitly labels unanchored reports as `not_anchored`.
+
+---
+
+## Architecture Diagrams
+
+For a deeper component-by-component breakdown, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+### 1. System & Deployment Architecture
+
+```mermaid
+flowchart TB
+    subgraph Client["Client Browser"]
+        UI["React 18 + Vite SPA<br/>(Cytoscape 2D • Three.js 3D • Recharts)"]
+    end
+
+    subgraph Edge["Vercel Static Edge"]
+        SPA["Static Assets + SPA Rewrite<br/>CSP • HSTS • X-Frame-Options: DENY"]
+    end
+
+    subgraph Backend["Render Docker Service — FastAPI (Uvicorn)"]
+        MW["Middleware Layer<br/>X-Request-ID • CORS • SlowAPI Rate Limit • Cache-Control"]
+        API["/api/v1/* & /api/* Compatibility Routers<br/>Auth (JWT / Argon2 / Clerk) • Invitations • Scans • Reports"]
+        POOL["Bounded ThreadPoolExecutor<br/>SCAN_TIMEOUT_SECONDS • Stale Scan Reaper"]
+        CORE["quantum_ares_core<br/>Parsers • InfraGraph • 5 Engines • Scoring • AutoFix • PDF"]
+    end
+
+    subgraph Data["Persistence & Full-Text Search"]
+        PG[("Neon Postgres (Prod)<br/>SQLAlchemy ORM + tsvector GIN")]
+        SQ[("SQLite (Local Dev)<br/>SQLAlchemy ORM + FTS5")]
+    end
+
+    UI <-->|"HTTPS JSON + Bearer JWT"| MW
+    UI -.->|"Static Bundle Load"| SPA
+    MW --> API
+    API -->|"Org-scoped Repository"| PG
+    API -->|"Org-scoped Repository"| SQ
+    API -->|"Async Scan Dispatch"| POOL
+    POOL --> CORE
+    CORE -->|"Persist Findings, Scores, Reports"| PG
+    CORE -->|"Persist Findings, Scores, Reports"| SQ
+```
+
+### 2. Deterministic Analysis & Remediation Pipeline
+
+```mermaid
+flowchart LR
+    IN["Input IaC<br/>.json / .yaml / .yml / .tf<br/>(<= 10 MiB, Secret Guard)"] --> PARSE["Parsers<br/>json_parser • yaml_parser • terraform_parser"]
+    PARSE --> GRAPH["GraphEngine<br/>Canonical InfraGraph (nx.DiGraph)"]
+
+    GRAPH --> ZT["ZeroTrustEngine<br/>20 AST-sandboxed rules"]
+    GRAPH --> QN["QuantumEngine<br/>QVI & HNDL exposure"]
+    GRAPH --> AP["AttackPathEngine<br/>Public -> Sensitive paths"]
+    GRAPH --> SC["SupplyChainEngine<br/>Container CVE match"]
+
+    ZT & QN & AP & SC --> COMP["ComplianceEngine<br/>NIST (50) • DPDP (35) • RBI (25)"]
+    ZT & QN & AP & SC & COMP --> SCORE["ScoringEngine<br/>Security Index (0-100) + Band"]
+    GRAPH --> CONF["ConfidenceModel<br/>Parser tier (40%) + Completeness (60%)"]
+
+    SCORE & CONF --> ADV["Advisory & AutoFix<br/>10 Tier-1 templates • What-If delta"]
+    ADV --> RPT["ReportGenerator<br/>ReportLab PDF + SHA-256 + RSA-2048<br/>anchor_status = not_anchored"]
+```
+
+### 3. Authentication & Multi-Tenant Request Lifecycle
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant SPA as React SPA (useAuth)
+    participant API as FastAPI (/api/v1)
+    participant Repo as SQLAlchemy Repository
+    participant DB as Neon Postgres / SQLite
+
+    User->>SPA: Sign in / Register / Continue as Guest
+    SPA->>API: POST /api/v1/auth/login (or /register, /auth/clerk)
+    API->>Repo: Verify Argon2 hash or Clerk JWT
+    Repo->>DB: Query / Create User + Organisation
+    API-->>SPA: Access JWT + Refresh JWT
+
+    User->>SPA: Upload IaC or Run Bank Demo
+    SPA->>API: POST /api/v1/validate (Bearer JWT)
+    API->>DB: Create ScanSession (org_id, status=QUEUED)
+    API-->>SPA: { scan_id, status, X-Request-ID }
+
+    loop Poll Status (AbortController + Timeout)
+        SPA->>API: GET /api/v1/scans/{scan_id}/status
+        API->>Repo: Fetch WHERE id=scan_id AND org_id=user.org_id
+        Note over API,Repo: Cross-tenant reads return 404 (no existence leak)
+        API-->>SPA: { status, progress, current_stage }
+    end
+```
+
+---
+
+## Tech Stack
+
+For the complete pinned dependency inventory and rationale, see [`docs/TECH_STACK.md`](docs/TECH_STACK.md).
+
+### Frontend (`src/`, `package.json`)
+- **Core:** React `18.3.1`, TypeScript `5.6.3`, Vite `6.3.5`, React Router `7.18.7`.
+- **Styling & UI:** Tailwind CSS `4.1.12` (`src/styles/tailwind.css` shared token layer), Radix UI primitives, Lucide React `0.487.0`, `next-themes` `0.4.6`, Motion `12.23.24`, Sonner `2.0.3`, self-hosted Fontsource fonts (`Bricolage Grotesque`, `Instrument Sans`, `Instrument Serif`, `JetBrains Mono`).
+- **Visualization:** Cytoscape.js `3.33.1` (2D interactive topology, zone filtering, attack-path isolation), Three.js `0.183.2` (3D topology view), Recharts `2.15.2` (score/trend charts).
+- **Auth & E2E:** `@clerk/react` `6.22.1` (optional SSO alongside local JWT + disposable guest mode), Playwright `1.65.2`.
+
+### Backend (`saas_platform/backend/`, `requirements.txt`)
+- **API & Server:** Python `3.11+`, FastAPI `0.115.8`, Uvicorn `0.34.0`, Pydantic `2.14.4`, SlowAPI `0.1.9`, `python-multipart` `0.0.20`.
+- **Auth & Crypto:** `passlib[argon2]` `1.7.4`, `argon2-cffi` `25.1.0`, `python-jose[cryptography]` `3.3.0`, `cryptography` `48.0.1` (RSA-2048/SHA-256), `clerk-backend-api` `6.0.1`.
+- **Reporting:** ReportLab `5.1.3`.
+
+### Core Engines (`quantum_ares_core/`)
+- **Graph & Numerics:** NetworkX `3.6.1`, NumPy `2.4.6`, RapidFuzz `3.14.7`.
+- **Parsers:** `json` stdlib, PyYAML `6.0.4` (`yaml.safe_load`), `python-hcl2` `8.2.0`.
+- **Rule & Advisory Catalog:** The measured release catalog contains **20 rules** (`quantum_ares_core/rules/zt-rules-v1.0.json`, evaluated via an AST whitelist) and **10 templates** (`quantum_ares_core/advisory/tier1_rules.py` Tier-1 advisory catalog). Tier-2 ML retrieval (`requirements-ml.txt`) is optional and disabled by default (`ENABLE_ML=false`, 0 ML packages in core install).
+
+### Persistence, Infrastructure & Quality
+- **Databases:** Neon Serverless PostgreSQL (`psycopg2-binary` `2.9.10`, `tsvector` + GIN index) in production; SQLite (`FTS5` virtual table) for local development; SQLAlchemy `2.1.10` ORM.
+- **Deployment & CI:** Vercel (`vercel.json`), Render (`render.yaml`, `Dockerfile`), Docker Compose (`docker-compose.yml`, `frontend.Dockerfile`, `nginx.conf`), GitHub Actions, Pytest `8.3.5` + `pytest-cov` `6.0.0`, and `scripts/verify.py` (`V01–V62`).
+
+---
+
+## Scoring & Confidence Formula
+
+All scores are deterministic floats clamped to `[0.0, 100.0]` and rounded to 1 decimal place (`docs/SCORING.md`):
 
 ```text
 SI = 0.35*ZT + 0.20*(100-QVI) + 0.25*AttackPath
      + 0.10*SupplyChain + 0.10*Compliance
 ```
 
-QVI is risk-oriented, so a higher QVI value increases risk. Scoring bands and
-thresholds are defined in [`docs/SCORING.md`](docs/SCORING.md).
+- **Direction:** `ZT`, `AttackPath`, `SupplyChain`, `Compliance`, and `SI` are higher = safer; **`QVI` is risk-oriented** (higher = worse).
+- **Color bands:** `green` (`>= 80.0`), `yellow` (`>= 60.0`), `orange` (`>= 40.0`), `red` (`< 40.0`).
+- **Confidence:** `0.40 * parser_tier_score + 0.60 * completeness_score` (`HIGH >= 80.0`, `MEDIUM >= 50.0`, `LOW < 50.0`).
 
-## Product surface
+---
 
-### Public routes
+## Product Surface
+
+### Public Routes
 
 | Route | Purpose |
 |---|---|
-| `/` | Product landing page, value proposition, Bank demo entry point |
-| `/login` | Sign in, sign up, or disposable guest access |
-| `/glossary` | Plain-language security terminology |
+| `/` | Product landing page, value proposition, 90-second JudgeTour, Bank demo CTA |
+| `/login` | Sign in, sign up, or disposable guest workspace access |
+| `/invite/:token` | Organization invitation preview and acceptance |
+| `/glossary` | Plain-language security terminology (`HNDL`, `ML-KEM`, `SBOM`, `blast radius`) |
 | `/verify` | Public report hash/signature verification |
 | `/methodology` | Scoring and analysis methodology |
 | `/security` | Security controls and operational boundaries |
 | `/limitations` | Known limitations and roadmap boundaries |
 
-### Authenticated dashboard
+### Authenticated Dashboard Routes (`ProtectedLayout`)
 
 | Route | Purpose |
 |---|---|
 | `/dashboard` | Security Index overview and recent validations |
-| `/dashboard/history` | Validation history and session navigation |
-| `/dashboard/upload` | Upload or start a demo validation |
-| `/dashboard/reports` | Signed report inventory and downloads |
-| `/dashboard/settings` | Workspace/account controls |
-| `/scans/:id/:tab?` | Shareable scan deep links |
+| `/dashboard/history` | Validation history, full-text search, and session navigation |
+| `/dashboard/upload` | Upload `.json`/`.yaml`/`.tf` or start a demo validation |
+| `/dashboard/reports` | Signed report inventory and PDF downloads |
+| `/dashboard/settings` | Workspace/account controls, invitations, and account deletion |
+| `/scans/:id/:tab?` | Shareable scan deep links (`overview`, `graph`, `findings`, `quantum`, `autofix`, `compliance`, `report`) |
 
-## Architecture
+---
 
-```mermaid
-flowchart LR
-  U[JSON / YAML / Terraform] --> P[Parsers + InfraGraph]
-  P --> E[Five deterministic engines]
-  E --> S[Scoring + confidence]
-  S --> W[AutoFix what-if]
-  W --> R[Signed PDF + public verify]
-  UI[React / Vite] --> API[FastAPI /api/v1]
-  API --> DB[SQLite local or Neon Postgres]
-  API --> P
-```
+## API Contract
 
-### Frontend
+The canonical API is `/api/v1` (with `/api` kept as a compatibility layer); the generated schema snapshot is [`openapi.json`](openapi.json).
 
-- React 18, TypeScript, Vite, React Router, Radix primitives, Tailwind CSS
-  v4, Lucide icons, Recharts, Cytoscape, and Three.js.
-- `src/styles/tailwind.css` is the shared visual token layer for surfaces,
-  text, borders, status colors, focus rings, gradients, and theme modes.
-- The public landing page uses a restrained navy/blue/cyan visual language;
-  the dashboard uses the same tokens for cards, tables, controls, graphs, and
-  report surfaces.
-- Theme state is persisted in local storage and supports light/dark modes.
-- The UI includes reduced-motion handling, visible keyboard focus, responsive
-  navigation, backend health status, error boundaries, and a disposable guest
-  demo path.
+| Domain | Endpoints |
+|---|---|
+| **Health & Readiness** | `GET /api/v1/health`, `GET /ready` |
+| **Authentication** | `POST /api/v1/auth/register` (`/signup`), `/login`, `/refresh`, `/clerk`, `/clerk/link`; `GET /auth/me`; `DELETE /auth/me` |
+| **Invitations** | `GET /api/v1/invitations`, `POST /invitations`, `DELETE /invitations/{id}`, `GET /invitations/preview/{token}`, `POST /invitations/accept` |
+| **Validation & Demo** | `POST /api/v1/validate`, `GET /api/v1/demo`, `POST /api/v1/demo/{scenario}` |
+| **Scans & Findings** | `GET /api/v1/scans`, `GET /scans/{id}/status`, `GET /scans/{id}`, `GET /scans/{id}/patches`, `GET /scans/{id}/opinion`, `DELETE /scans/{id}` |
+| **Remediation & Chat** | `POST /api/v1/whatif`, `GET /api/v1/autofix` (`/autofix/fixes`), `POST /api/v1/autofix`, `POST /api/v1/chat` |
+| **Reports & Verify** | `GET /api/v1/reports`, `POST /reports`, `GET /reports/{id}/download`, `POST /reports/verify` (`/verify`), `GET /reports/public-key`, `GET /reports/public-verify/{id}` |
 
-### Backend
+Authenticated resources are organization-scoped. Cross-tenant reads return `404` rather than disclosing existence. Every response carries an `X-Request-ID` header for support correlation.
 
-- `saas_platform/backend` exposes FastAPI routes under `/api/v1` and keeps the
-  older `/api` surface as a compatibility layer.
-- SQLAlchemy repositories enforce organization-scoped reads and writes.
-- Auth uses Argon2 password hashes, access/refresh JWTs, expiry/type checks,
-  refresh handling, CORS, rate limits, upload bounds, and security headers.
-- Background processing persists session state, engine results, findings,
-  AutoFix projections, reports, and verification metadata.
+---
 
-### Core engines
-
-The `quantum_ares_core` package contains parsers, graph construction,
-deterministic engines, scoring, confidence, AutoFix, advisory templates,
-compliance checks, and report support. Tier-2 ML retrieval is optional and is
-disabled by default in the core install. The measured release catalog contains
-20 rules and 10 templates: the Zero-Trust rule set and Tier-1 advisory catalog.
-
-## Repository structure
+## Repository Structure
 
 ```text
 .
-├── quantum_ares_core/          # Parsers, graph model, engines, scoring
-├── saas_platform/backend/      # FastAPI routes, auth, DB, workers
-├── src/app/                    # React pages, dashboard, results, UI parts
-├── src/styles/                 # Theme tokens, Tailwind entry, global CSS
-├── tests/                      # Python unit, security, contract, E2E tests
-├── scripts/                    # Verification, smoke, mutation, SBOM helpers
-├── docs/                       # Contracts, evidence, deployment, security
-├── Dockerfile                  # Backend/container deployment shape
-├── docker-compose.yml          # Local service composition
-├── render.yaml                 # Render service configuration
-├── vercel.json                 # Vite SPA rewrite and headers
-└── openapi.json                # Generated API contract snapshot
+├── quantum_ares_core/          # Parsers, InfraGraph, 5 deterministic engines, scoring, AutoFix, PDF
+│   ├── advisory/               # Tier-1 (10 templates) & optional Tier-2 semantic advisory
+│   ├── autofix/                # Non-mutating what-if & remediation projection engine
+│   ├── compliance/             # NIST (50), DPDP (35), RBI (25) control mapper
+│   ├── confidence/             # Parser-tier + graph-completeness confidence model
+│   ├── data/                   # Bundled NVD snapshot & reference datasets
+│   ├── engines/                # zero_trust, quantum, attack_path, supply_chain, scoring, report
+│   ├── graph/                  # GraphEngine & Pydantic InfraGraph models
+│   ├── parsers/                # JSON, YAML (safe_load), and Terraform (HCL2) parsers
+│   ├── pipeline/               # End-to-end deterministic pipeline runner
+│   └── rules/                  # zt-rules-v1.0.json (20 declarative Zero-Trust rules)
+├── saas_platform/backend/      # FastAPI application, auth, DB repositories, async workers
+│   ├── api/                    # /api/v1 & /api routes, schemas, status payloads
+│   ├── auth/                   # JWT, Argon2, Clerk verification
+│   ├── db/                     # SQLAlchemy models, guarded migrations, FTS5/tsvector search
+│   ├── demo/                   # Bank, Hospital, Government demo loaders
+│   ├── security/               # Upload guard, secret literal scanner, trusted proxy checks
+│   └── tasks/                  # Bounded ThreadPoolExecutor & stale scan reaper
+├── src/                        # React + TypeScript frontend
+│   ├── app/                    # Pages, dashboard tabs, graph visualizers, auth hooks, router
+│   └── styles/                 # Shared CSS design tokens & Tailwind v4 entry
+├── tests/                      # Unit, security, API contract, explainability, and Playwright E2E tests
+├── scripts/                    # Verification matrix (verify.py), claims, smoke, SBOM, a11y checks
+├── docs/                       # Architecture, tech stack, contracts, evidence, deploy, security
+├── Dockerfile                  # Backend container image
+├── frontend.Dockerfile         # Nginx-served frontend container image
+├── docker-compose.yml          # Local Postgres 16 + FastAPI + Nginx stack
+├── render.yaml                 # Render backend & static service manifest
+├── vercel.json                 # Vercel SPA rewrite & security headers
+└── openapi.json                # Generated OpenAPI contract snapshot
 ```
 
-## Local development
+---
+
+## Local Development & Verification
 
 ### Prerequisites
 
-- Python 3.11+
-- Node.js 20+ and npm
+- Python `3.11+`
+- Node.js `20+` and `npm`
 - Git
-- Optional: Docker Desktop for the composed local stack
+- Optional: Docker Desktop for `docker compose up`
 
 ### Install
 
@@ -148,7 +264,7 @@ py -3.11 -m venv .venv311
 npm ci
 ```
 
-### Start locally
+### Start Locally
 
 Run the backend and frontend in separate terminals:
 
@@ -160,19 +276,18 @@ $env:VITE_API_URL='http://127.0.0.1:8000'
 npm run dev:frontend -- --host 127.0.0.1 --port 5173
 ```
 
-Or start both through the project script:
+Or start both concurrently:
 
 ```powershell
 npm run dev
 ```
 
-The default local URLs are:
+Default local URLs:
+- **Frontend:** `http://127.0.0.1:5173`
+- **Backend API:** `http://127.0.0.1:8000`
+- **Interactive API Docs:** `http://127.0.0.1:8000/docs`
 
-- Frontend: `http://127.0.0.1:5173`
-- API: `http://127.0.0.1:8000`
-- API docs: `http://127.0.0.1:8000/api/docs`
-
-### Verification commands
+### Verification Commands
 
 ```powershell
 npm run typecheck
@@ -181,7 +296,7 @@ npm run build
 .\.venv311\Scripts\python.exe scripts\verify.py
 ```
 
-The complete smoke flow can be run from Git Bash after both services are up:
+Full end-to-end smoke flow (Git Bash, with both services running):
 
 ```bash
 PYTHON_BIN=/c/Users/<you>/.../.venv311/Scripts/python.exe \
@@ -190,81 +305,47 @@ PYTHON_BIN=/c/Users/<you>/.../.venv311/Scripts/python.exe \
   http://127.0.0.1:5173
 ```
 
-The smoke flow covers disposable registration, login, refresh, Bank demo
-processing, polling, scan details, what-if, signed PDF creation and
-verification, CORS, and SPA routes. It does not print tokens or report bodies.
+---
 
-## API contract
+## Configuration & Deployment
 
-The canonical API is `/api/v1`; the generated snapshot is
-[`openapi.json`](openapi.json). Key endpoints include:
+Read [`docs/ENV.md`](docs/ENV.md) for the complete environment variable contract and [`docs/DEPLOY.md`](docs/DEPLOY.md) for Neon, Render, Vercel, smoke, and rollback procedures.
 
-| Capability | Endpoint |
-|---|---|
-| Health/readiness | `GET /api/v1/health`, `GET /ready` |
-| Authentication | `POST /api/v1/auth/register`, `/login`, `/refresh`; `GET /auth/me` |
-| Validation | `POST /api/v1/validate`, `POST /api/v1/demo/{scenario}` |
-| Scan lifecycle | `GET /api/v1/scans`, `/scans/{id}`, `/scans/{id}/status` |
-| Findings/remediation | `/scans/{id}/patches`, `/scans/{id}/opinion`, `/whatif`, `/autofix` |
-| Reports | `/reports`, `/reports/{id}/download`, `/reports/verify`, `/reports/public-verify/{id}` |
+Production requires `ENV=production`, `SECRET_KEY`, `DATABASE_URL`, exact `CORS_ORIGINS`, and a durable `REPORT_SIGNING_KEY`. Configure Vercel `VITE_API_URL` with the backend origin without `/api/v1`. Never commit `.env.local`, `.neon`, tokens, report bodies, or connection strings.
 
-Authenticated resources are organization-scoped. Cross-tenant reads return
-404 rather than disclosing whether another organization owns a resource.
-Every response includes an `X-Request-ID` for support correlation.
+---
 
-## Configuration and deployment
+## Security Boundaries & Limitations
 
-Read [`docs/ENV.md`](docs/ENV.md) for the complete variable contract and
-[`docs/DEPLOY.md`](docs/DEPLOY.md) for Neon, Render, Vercel, smoke, and
-rollback procedures.
+- **Upload & secret guard:** Uploads are allowlisted and capped at `10 MiB`; credential-like literals are rejected before parsing without echoing matched values.
+- **Sandboxed rules:** Rule evaluation uses an AST whitelist; imports, calls, dunder access, and private traversal are rejected.
+- **Report signing & anchoring:** Reports are SHA-256 hashed and RSA-2048 signed. Development may use ephemeral keys; production requires a durable `REPORT_SIGNING_KEY`. Reports that are not anchored are explicitly labeled `not_anchored`.
+- **Guest workspace:** Guest access creates a disposable normal account; it is not an anonymous security boundary and must not receive confidential infrastructure.
+- **Browser token trade-off:** Storing JWTs in browser storage carries an XSS trade-off; CSP and dependency checks reduce exposure but do not remove it.
+- **Roadmap items:** Blockchain anchoring, Neo4j/TimescaleDB scale-out, air-gap bundles, and Tier-2 ML retrieval remain roadmap items unless explicitly configured.
 
-Production requires `ENV=production`, `SECRET_KEY`, `DATABASE_URL`, exact
-`CORS_ORIGINS`, and a durable `REPORT_SIGNING_KEY`. Configure Vercel
-`VITE_API_URL` with the backend origin without `/api/v1`. Never commit secrets,
-tokens, report bodies, or connection strings.
+See [`docs/SECURITY.md`](docs/SECURITY.md) for the full threat model and residual risk register.
 
-## Security boundaries and limitations
+---
 
-- Uploads are allowlisted and capped at 10 MiB; credential-like literals are
-  rejected before parsing.
-- Rule evaluation uses an AST whitelist; imports, calls, dunder access, and
-  private traversal are rejected.
-- Reports are SHA-256 hashed and RSA-signed. Development may use ephemeral
-  keys; production requires a durable signing key for restart-safe verification.
-- Reports that are not anchored are explicitly labeled `not_anchored`; the
-  release does not imply blockchain anchoring where it is not configured.
-- Guest access creates a disposable normal account; it is not an anonymous
-  security boundary and must not receive confidential infrastructure.
-- Browser token storage carries an XSS trade-off; CSP and dependency checks
-  reduce exposure but do not remove it.
-- Blockchain anchoring, Neo4j/TimescaleDB scale-out, air-gap bundles, and
-  Tier-2 ML retrieval remain roadmap items unless explicitly configured.
+## Project Documentation
 
-See [`docs/SECURITY.md`](docs/SECURITY.md) for the threat model and residual
-risk register.
-
-## Project documentation
-
-- [`docs/README.md`](docs/README.md) — organized documentation hub indexing architecture, API, security, benchmarks, deployment, and audits.
-- [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md) — detailed pipeline profiling, optimization analysis, before/after timings, and variance metrics.
-- [`DESIGN.md`](DESIGN.md) — interface direction, tokens, typography, interaction rules, and responsive review notes.
-- [`docs/UI-REVAMP-STRATEGY.md`](docs/UI-REVAMP-STRATEGY.md) — the revamp thesis, workstreams, implementation rules, and verification matrix.
-- [`docs/CODEMAP.md`](docs/CODEMAP.md) — the frontend tree, route/component map, U0 baseline metrics, import evidence, and refactor seams.
-- [`docs/PROJECT-COMPLETE-STATE.md`](docs/PROJECT-COMPLETE-STATE.md) — the detailed component map, runtime conditions, verification evidence, Git state, and remaining limitations.
-- [`docs/PROJECT_STATUS_AND_COMPARISON.md`](docs/PROJECT_STATUS_AND_COMPARISON.md) — workspace audit and group comparison.
-- [`docs/PROGRESS.md`](docs/PROGRESS.md) — goal-by-goal delivery evidence and risks.
-- [`docs/EVIDENCE.md`](docs/EVIDENCE.md) — recorded verification output.
-- [`docs/CLAIMS.md`](docs/CLAIMS.md) — measured rules, templates, coverage, fixtures, and benchmarks.
-- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) — current generated contract notes.
-- [`docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md`](docs/QUANTUM-ARES-BACKEND-API-CONTRACT.md) — compatibility target and migration rule.
+- [`docs/README.md`](docs/README.md) — organized documentation hub indexing all guides, audits, and evidence.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system, pipeline, and auth Mermaid diagrams + component breakdown.
+- [`docs/TECH_STACK.md`](docs/TECH_STACK.md) — full pinned dependency inventory across all layers.
+- [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md) — pipeline profiling, optimizations, and variance metrics.
+- [`docs/CLAIMS.md`](docs/CLAIMS.md) — auto-generated measured rules, templates, coverage, fixtures, and benchmarks.
+- [`docs/EVIDENCE.md`](docs/EVIDENCE.md) — recorded verification matrix output (`V01–V62`).
+- [`docs/SCORING.md`](docs/SCORING.md) — Security Index, QVI, and Confidence formulas.
+- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) — generated `/api/v1` contract notes.
+- [`docs/ENV.md`](docs/ENV.md) & [`docs/DEPLOY.md`](docs/DEPLOY.md) — environment variables and deployment runbooks.
+- [`docs/SECURITY.md`](docs/SECURITY.md) — threat model, trust boundaries, and limitations.
 - [`docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md`](docs/QUANTUM-ARES-INTEGRATION-ROADMAP.md) — phased reliability and product roadmap.
-- [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — score and evidence methodology.
+- [`DESIGN.md`](DESIGN.md) & [`docs/CODEMAP.md`](docs/CODEMAP.md) — UI tokens, visual direction, and frontend codemap.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — development and reporting guidelines.
 
-## Delivery status
+---
 
-The repository is a credible local release candidate with real API-backed
-flows and verification coverage. A production-ready deployment still depends
-on live Neon/Render configuration, durable signing keys, gitleaks availability,
-and live smoke verification. Treat local test evidence and deployment evidence
-as separate claims.
+## Delivery Status
+
+The repository is a verified local release candidate with API-backed flows, `84%` test coverage, and 62 automated verification checks. Production readiness still depends on live Neon/Render verification, durable signing keys, `gitleaks` availability, and live smoke evidence.

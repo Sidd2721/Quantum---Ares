@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-15T11:58:11.450515+00:00`
-Commit: `522b0244189a37f3f3a27e4af42279d5998bf4dc`
+Generated: `2026-12-15T12:29:39.305823+00:00`
+Commit: `4658adde2a4168a79502494ec087f2c62ab815a2`
 
 | Check | Status | Command |
 |---|---|---|
@@ -73,9 +73,9 @@ Commit: `522b0244189a37f3f3a27e4af42279d5998bf4dc`
 ### V01 — PASS
 
 ```text
-[90m5:22PM[0m [32mINF[0m [1m211 commits scanned.[0m
-[90m5:22PM[0m [32mINF[0m [1mscanned ~4871181 bytes (4.87 MB) in 3.15s[0m
-[90m5:22PM[0m [32mINF[0m [1mno leaks found[0m
+[90m5:54PM[0m [32mINF[0m [1m215 commits scanned.[0m
+[90m5:54PM[0m [32mINF[0m [1mscanned ~4949189 bytes (4.95 MB) in 2.45s[0m
+[90m5:54PM[0m [32mINF[0m [1mno leaks found[0m
 ```
 
 ### V02 — PASS
@@ -134,7 +134,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 55 passed, 2 warnings in 32.54s
+1 failed, 55 passed, 2 warnings in 24.37s
 scoring weight: CAUGHT
 bc.BlockingPortal]]
 
@@ -146,7 +146,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
 FAILED tests/test_engines.py::test_pipeline_empty_graph_and_deterministic_repeat
-2 failed, 54 passed, 2 warnings in 21.55s
+2 failed, 54 passed, 2 warnings in 23.83s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -170,7 +170,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 21 deselected in 1.15s
+1 passed, 21 deselected in 1.52s
 ```
 
 ### V08 — PASS
@@ -187,7 +187,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 4.26s
+1 passed, 2 warnings in 4.69s
 ```
 
 ### V09 — PASS
@@ -204,7 +204,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 4.28s
+1 passed, 3 deselected, 2 warnings in 4.52s
 ```
 
 ### V10 — PASS
@@ -221,7 +221,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 4.52s
+1 passed, 3 deselected, 2 warnings in 4.05s
 ```
 
 ### V11 — PASS
@@ -238,7 +238,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 4.69s
+1 passed, 3 deselected, 2 warnings in 4.38s
 ```
 
 ### V12 — PASS
@@ -255,7 +255,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 4.81s
+1 passed, 3 deselected, 2 warnings in 4.41s
 ```
 
 ### V13 — PASS
@@ -268,7 +268,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 5.44s
+1 passed, 3 deselected, 1 warning in 4.69s
 ```
 
 ### V16 — PENDING
@@ -368,9 +368,9 @@ Node count > 5000. Flagging for Neo4j routing.
 Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
 rules=20 templates=10 coverage=84% fixtures=9
-benchmark_1000=0.053s peak=1MiB
-benchmark_5000=0.303s peak=5MiB
-benchmark_10000=0.589s peak=10MiB
+benchmark_1000=0.038s peak=1MiB
+benchmark_5000=0.249s peak=5MiB
+benchmark_10000=0.384s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -397,7 +397,7 @@ Ten Clerk configuration cases, SPA rewrite and six security headers verified
 > vite build
 
 [36mvite v6.3.5 [32mbuilding for production...[36m[39m
-(node:7648) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:28300) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 [32m✓[39m 2361 modules transformed.
@@ -409,10 +409,10 @@ computing gzip size...
 [2mdist/[22m[32massets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2       [39m[1m[2m 40.40 kB[22m[1m[22m
 [2mdist/[22m[32massets/bricolage-grotesque-latin-wght-normal-CSj8YlpE.woff2  [39m[1m[2m 41.25 kB[22m[1m[22m
 [2mdist/[22m[32massets/logo-DXWHxs-A.png                                     [39m[1m[2m496.97 kB[22m[1m[22m
-[2mdist/[22m[35massets/index-BU-Du3Lv.css                                    [39m[1m[2m167.50 kB[22m[1m[22m[2m │ gzip:  27.35 kB[22m
-[2mdist/[22m[36massets/theme-colors-xtndn698.js                              [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
-[2mdist/[22m[36massets/check-BvNglYZR.js                                     [39m[1m[2m  0.30 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
-[2mdist/[22m[36m
+[2mdist/[22m[35massets/index-D4ZPUgsp.css                                    [39m[1m[2m167.52 kB[22m[1m[22m[2m │ gzip:  27.36 kB[22m
+[2mdist/[22m[36massets/check-CYogx3mV.js                                     [39m[1m[2m  0.30 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2mdist/[22m[36massets/x-tDzDYGyR.js                                         [39m[1m[2m  0.34 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+[2mdist/[22m[36
 ...[trimmed]
 ```
 
@@ -436,7 +436,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.55s
+1 passed, 1 deselected, 2 warnings in 4.28s
 ```
 
 ### V22 — PASS
@@ -453,7 +453,7 @@ tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.37s
+1 passed, 1 deselected, 2 warnings in 3.76s
 ```
 
 ### V23 — PASS
@@ -470,7 +470,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.34s
+1 passed, 1 deselected, 2 warnings in 4.31s
 ```
 
 ### V24 — PASS
@@ -494,7 +494,7 @@ V26 PASS frontend reliability contract
 ### V27 — PASS
 
 ```text
-V27 PASS initial_js_raw=382.64KB gzip=115.95KB delta_vs_g1=-78.8%
+V27 PASS initial_js_raw=382.71KB gzip=115.98KB delta_vs_g1=-78.8%
 ```
 
 ### V28 — PENDING
@@ -541,7 +541,7 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-5 passed, 2 warnings in 9.96s
+5 passed, 2 warnings in 12.13s
 ```
 
 ### V34 — PASS
@@ -558,7 +558,7 @@ tests/test_g7_hardening.py::test_upload_guard_rejects_secrets_without_echoing_va
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.39s
+1 passed, 2 warnings in 3.61s
 ```
 
 ### V35 — PASS
@@ -672,7 +672,7 @@ required product contract is present
 
 ```text
 .                                                                        [100%]
-1 passed in 11.66s
+1 passed in 3.30s
 ```
 
 ### V53 — PASS
