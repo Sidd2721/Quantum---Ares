@@ -12,6 +12,11 @@ This repository contains the current full-stack release candidate: a React +
 Vite interface, a FastAPI + SQLAlchemy backend, deterministic analysis engines,
 local/Postgres persistence, signed PDF reporting, CI, and deployment manifests.
 
+## Live deployments
+
+- **Frontend (Vercel):** https://quantum-ares-l7au.vercel.app
+- **Backend API (Render):** https://quantum-ares-api.onrender.com (health: https://quantum-ares-api.onrender.com/api/v1/health)
+
 ## What the product does
 
 1. **Ingests infrastructure** — accepts `.json`, `.yaml`, `.yml`, and `.tf`
