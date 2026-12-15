@@ -240,6 +240,8 @@ risk register.
 
 ## Project documentation
 
+- [`docs/README.md`](docs/README.md) — organized documentation hub indexing architecture, API, security, benchmarks, deployment, and audits.
+- [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md) — detailed pipeline profiling, optimization analysis, before/after timings, and variance metrics.
 - [`DESIGN.md`](DESIGN.md) — interface direction, tokens, typography, interaction rules, and responsive review notes.
 - [`docs/UI-REVAMP-STRATEGY.md`](docs/UI-REVAMP-STRATEGY.md) — the revamp thesis, workstreams, implementation rules, and verification matrix.
 - [`docs/CODEMAP.md`](docs/CODEMAP.md) — the frontend tree, route/component map, U0 baseline metrics, import evidence, and refactor seams.

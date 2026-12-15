@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import gc
 import gzip
 import json
 import re
+import statistics
 import subprocess
 import sys
 import time
@@ -24,26 +26,41 @@ def coverage_value() -> str:
     return f"{match.group(1)}%" if match else "not reported"
 
 
-def fixture_timings() -> list[tuple[str, float]]:
+def fixture_timings(runs: int = 5) -> list[tuple[str, float]]:
     values = []
     for fixture in sorted((ROOT / "docs" / "examples").glob("*.*")):
         if fixture.suffix not in {".json", ".yaml", ".tf"}:
             continue
-        started = time.perf_counter()
-        run_pipeline(str(fixture))
-        values.append((fixture.name, time.perf_counter() - started))
+        path_str = str(fixture)
+        run_graph_warmed = False
+        if not run_graph_warmed:
+            run_pipeline(path_str)
+        samples = []
+        for _ in range(runs):
+            started = time.perf_counter()
+            run_pipeline(path_str)
+            samples.append(time.perf_counter() - started)
+        values.append((fixture.name, statistics.median(samples)))
     return values
 
 
-def benchmark(nodes: int) -> tuple[float, int]:
+def benchmark(nodes: int, runs: int = 5) -> tuple[float, int]:
     graph = InfraGraph(nodes=[{"id": f"node-{i}", "name": f"Node {i}", "type": "server", "zone": "PRIVATE", "encryption_type": "AES-256", "data_sensitivity": "LOW"} for i in range(nodes)], edges=[])
-    tracemalloc.start()
-    started = time.perf_counter()
+    # Warmup (not timed)
     run_graph_pipeline(graph)
-    elapsed = time.perf_counter() - started
+    gc.collect()
+    samples = []
+    for _ in range(runs):
+        started = time.perf_counter()
+        run_graph_pipeline(graph)
+        samples.append(time.perf_counter() - started)
+    # Measure peak memory separately so tracemalloc does not distort wall-clock timings
+    gc.collect()
+    tracemalloc.start()
+    run_graph_pipeline(graph)
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-    return elapsed, peak // (1024 * 1024)
+    return statistics.median(samples), peak // (1024 * 1024)
 
 
 def bundle_size() -> tuple[int, int]:

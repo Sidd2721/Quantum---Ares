@@ -58,10 +58,14 @@ class AttackPathEngine:
 
         # Blast radius
         blast_radius_map = {}
+        node_divisor = max(1, graph.number_of_nodes())
         for node in graph.nodes():
-            descendants = nx.descendants(graph, node)
-            score = (len(descendants) / max(1, graph.number_of_nodes())) * 100
-            blast_radius_map[node] = round(score, 1)
+            if graph.out_degree(node) == 0:
+                blast_radius_map[node] = 0.0
+            else:
+                descendants = nx.descendants(graph, node)
+                score = (len(descendants) / node_divisor) * 100
+                blast_radius_map[node] = round(score, 1)
 
         # APS = max(0, 100 − (crit_paths×20 + high_paths×10 + med_paths×4))
         score = max(0, 100 - (counts["CRITICAL"] * 20 + counts["HIGH"] * 10 + counts["MEDIUM"] * 4))

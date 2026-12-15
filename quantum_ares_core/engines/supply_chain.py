@@ -1,20 +1,28 @@
 import os
 import json
+from functools import lru_cache
 import networkx as nx
 from typing import List, Dict, Any
 from quantum_ares_core.graph.models import EngineResult, ViolationFinding
 
+
+@lru_cache(maxsize=1)
+def _load_nvd_indexed(path: str) -> tuple[list[dict[str, Any]], Dict[str, List[dict[str, Any]]]]:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return [], {}
+    by_component: Dict[str, List[dict[str, Any]]] = {}
+    for cve in data:
+        by_component.setdefault(cve["component"], []).append(cve)
+    return data, by_component
+
+
 class SupplyChainEngine:
     def __init__(self):
-        self.nvd_data = self._load_nvd()
-
-    def _load_nvd(self):
-        path = os.path.join(os.path.dirname(__file__), "..", "data", "nvd_snapshot.json")
-        try:
-            with open(path, "r") as f:
-                return json.load(f)
-        except Exception:
-            return []
+        path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "nvd_snapshot.json"))
+        self.nvd_data, self._nvd_by_component = _load_nvd_indexed(path)
 
     def validate(self, graph: nx.DiGraph) -> EngineResult:
         violations = []
@@ -35,9 +43,9 @@ class SupplyChainEngine:
                     "purl": f"pkg:docker/{name}@{version}"
                 })
                 
-                # Match against NVD
-                for cve in self.nvd_data:
-                    if cve['component'] == name and (version == "latest" or cve['version'] == version):
+                # Match against NVD (O(1) component lookup)
+                for cve in self._nvd_by_component.get(name, ()):
+                    if version == "latest" or cve['version'] == version:
                         cvss = cve['cvss_score']
                         severity = "LOW"
                         if cvss > 9.0: severity = "CRITICAL"

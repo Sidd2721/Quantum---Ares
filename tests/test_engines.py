@@ -221,3 +221,33 @@ def test_autofix_registry_deep_clone_and_improvement():
     after = run_graph_pipeline(fixed)
     assert after["scores"]["security_index"] > before["scores"]["security_index"]
     assert after["scores"]["qvi"] < before["scores"]["qvi"]
+
+
+def test_pipeline_empty_graph_and_deterministic_repeat():
+    empty = run_graph_pipeline(InfraGraph(nodes=[], edges=[]))
+    assert empty["violations"] == []
+    assert empty["scores"]["security_index"] == 100.0
+
+    sample = _sample_vulnerable_graph()
+    first = run_graph_pipeline(sample)
+    second = run_graph_pipeline(sample)
+    assert first["scores"] == second["scores"]
+    assert [v.rule_id for v in first["violations"]] == [v.rule_id for v in second["violations"]]
+
+
+@pytest.mark.parametrize(
+    "bad_expr",
+    [
+        "",
+        "   ",
+        "1 +",
+        "G.add_node('x')",
+        "G.nodes._nodes",
+        "[n for n in G.nodes if G.nodes[n].pop('type', None)]",
+        "unknown_var",
+    ],
+)
+def test_safe_rule_evaluator_edge_cases(bad_expr: str):
+    G = GraphEngine().build_graph(_sample_vulnerable_graph())
+    with pytest.raises(ValueError):
+        safe_eval_rule(bad_expr, G)
