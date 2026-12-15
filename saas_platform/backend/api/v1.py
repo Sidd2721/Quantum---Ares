@@ -4,10 +4,11 @@ The existing /api contract remains untouched. This router translates the
 legacy session/camelCase model into the documented scan/snake_case contract.
 """
 
+import hashlib
 import os
 import secrets
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -32,9 +33,19 @@ from saas_platform.backend.api.routes import (
     limiter,
     report_public_key,
 )
-from saas_platform.backend.api.schemas import AutoFixApplyRequest, ChatRequest, LoginRequest, ReportGenerateRequest, SignupRequest, VerifyRequest, WhatIfRequest
+from saas_platform.backend.api.schemas import (
+    AutoFixApplyRequest,
+    ChatRequest,
+    InvitationAcceptRequest,
+    InvitationCreateRequest,
+    LoginRequest,
+    ReportGenerateRequest,
+    SignupRequest,
+    VerifyRequest,
+    WhatIfRequest,
+)
 from saas_platform.backend.api.status import public_status, stage_payload
-from saas_platform.backend.auth.clerk_auth import link_clerk_to_user, resolve_clerk_user
+from saas_platform.backend.auth.clerk_auth import link_clerk_to_user, resolve_clerk_user, verify_clerk_token
 from saas_platform.backend.auth.jwt_auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token, decode_token, get_current_user, get_password_hash, verify_password
 from saas_platform.backend.db import database
 from saas_platform.backend.db.database import get_db
@@ -238,6 +249,183 @@ async def delete_account(user: User = Depends(_current_user), db: OrmSession = D
     if not Repository(db).delete_organisation(str(user.org_id)):
         raise HTTPException(status_code=404, detail="Account not found")
     return Response(status_code=204)
+
+
+def _hash_invite_token(token: str) -> str:
+    return hashlib.sha256(token.strip().encode("utf-8")).hexdigest()
+
+
+def _is_expired(expires_at: datetime) -> bool:
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    return expires_at <= datetime.now(timezone.utc)
+
+
+@router.get("/invitations")
+async def list_invitations(user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    repo = Repository(db)
+    members = [
+        {
+            "id": str(member.user_id),
+            "email": member.email,
+            "fullName": member.full_name or "",
+            "role": member.role,
+            "clerkLinked": bool(getattr(member, "clerk_user_id", None)),
+        }
+        for member in repo.list_org_members(str(user.org_id))
+    ]
+    invitations = []
+    if str(user.role).upper() == "ADMIN":
+        for item in repo.list_invitations(str(user.org_id)):
+            status = "EXPIRED" if item.status == "PENDING" and _is_expired(item.expires_at) else item.status
+            invitations.append({
+                "id": str(item.invitation_id),
+                "email": item.email,
+                "role": item.role,
+                "status": status,
+                "created_at": item.created_at.isoformat() if item.created_at else None,
+                "expires_at": item.expires_at.isoformat() if item.expires_at else None,
+            })
+    return {"invitations": invitations, "members": members}
+
+
+@router.post("/invitations", status_code=201)
+@limiter.limit("20/minute")
+async def create_invitation(
+    request: Request,
+    data: InvitationCreateRequest,
+    user: User = Depends(_current_user),
+    db: OrmSession = Depends(get_db),
+):
+    if str(user.role).upper() != "ADMIN":
+        raise HTTPException(status_code=403, detail="Only workspace admins can invite team members")
+    email = data.email.strip().lower()
+    if "@" not in email or "." not in email.split("@", 1)[-1]:
+        raise HTTPException(status_code=422, detail="Enter a valid email address")
+    repo = Repository(db)
+    if repo.get_user_by_email(email) is not None:
+        raise HTTPException(status_code=409, detail="A user with this email already belongs to a workspace")
+    raw_token = secrets.token_urlsafe(32)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    invitation = repo.create_invitation(
+        org_id=str(user.org_id),
+        email=email,
+        role=data.role,
+        token_hash=_hash_invite_token(raw_token),
+        invited_by=str(user.user_id),
+        expires_at=expires_at,
+    )
+    return {
+        "id": str(invitation.invitation_id),
+        "email": invitation.email,
+        "role": invitation.role,
+        "status": invitation.status,
+        "expires_at": invitation.expires_at.isoformat(),
+        "invite_token": raw_token,
+        "invite_path": f"/invite/{raw_token}",
+    }
+
+
+@router.delete("/invitations/{invitation_id}", status_code=204)
+async def revoke_invitation(invitation_id: str, user: User = Depends(_current_user), db: OrmSession = Depends(get_db)):
+    if str(user.role).upper() != "ADMIN":
+        raise HTTPException(status_code=403, detail="Only workspace admins can revoke invitations")
+    if not Repository(db).revoke_invitation(str(user.org_id), invitation_id):
+        raise HTTPException(status_code=404, detail="Pending invitation not found")
+    return Response(status_code=204)
+
+
+@router.get("/invitations/preview/{token}")
+async def preview_invitation(token: str, db: OrmSession = Depends(get_db)):
+    repo = Repository(db)
+    invitation = repo.get_invitation_by_token_hash(_hash_invite_token(token))
+    if invitation is None:
+        raise HTTPException(status_code=404, detail="Invitation not found")
+    org = repo.get_organisation(str(invitation.org_id))
+    expired = _is_expired(invitation.expires_at)
+    effective_status = "EXPIRED" if invitation.status == "PENDING" and expired else invitation.status
+    return {
+        "valid": effective_status == "PENDING",
+        "status": effective_status,
+        "email": invitation.email,
+        "role": invitation.role,
+        "org_name": org.name if org else "QUANTUM-ARES Workspace",
+        "expires_at": invitation.expires_at.isoformat() if invitation.expires_at else None,
+    }
+
+
+@router.post("/invitations/accept")
+@limiter.limit("10/minute")
+def accept_invitation(request: Request, data: InvitationAcceptRequest, db: OrmSession = Depends(get_db)):
+    repo = Repository(db)
+    invitation = repo.get_invitation_by_token_hash(_hash_invite_token(data.token))
+    if invitation is None:
+        raise HTTPException(status_code=404, detail="Invitation not found")
+    if invitation.status != "PENDING":
+        raise HTTPException(
+            status_code=409,
+            detail={"error": {"code": "INVITE_UNAVAILABLE", "message": f"This invitation is {invitation.status.lower()}."}},
+        )
+    if _is_expired(invitation.expires_at):
+        raise HTTPException(
+            status_code=410,
+            detail={"error": {"code": "INVITE_EXPIRED", "message": "This invitation has expired. Ask an admin for a new one."}},
+        )
+
+    clerk_token = (data.clerk_token or "").strip()
+    if not clerk_token:
+        auth_header = request.headers.get("authorization", "")
+        if auth_header.lower().startswith("bearer "):
+            clerk_token = auth_header.split(" ", 1)[1].strip()
+
+    if clerk_token:
+        clerk_user_id, email, full_name = verify_clerk_token(request, clerk_token)
+        if email != invitation.email.strip().lower():
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": {
+                        "code": "INVITE_EMAIL_MISMATCH",
+                        "message": f"Signed-in Clerk email ({email}) does not match the invited email ({invitation.email}).",
+                    }
+                },
+            )
+        existing_clerk = repo.get_user_by_clerk_id(clerk_user_id)
+        if existing_clerk is not None:
+            raise HTTPException(
+                status_code=409,
+                detail={"error": {"code": "INVITE_ACCOUNT_CONFLICT", "message": "This Clerk account already belongs to a workspace."}},
+            )
+        if repo.get_user_by_email(email) is not None:
+            raise HTTPException(
+                status_code=409,
+                detail={"error": {"code": "INVITE_ACCOUNT_CONFLICT", "message": "An account with this email already exists."}},
+            )
+        user = repo.accept_invitation_create_user(
+            invitation=invitation,
+            email=email,
+            password_hash=get_password_hash(secrets.token_urlsafe(32)),
+            full_name=(data.name or "").strip() or full_name,
+            clerk_user_id=clerk_user_id,
+        )
+        return _v1_auth_response(user)
+
+    password = (data.password or "").strip()
+    if len(password) < 8:
+        raise HTTPException(status_code=422, detail="Password must be at least 8 characters to accept this invitation")
+    if repo.get_user_by_email(invitation.email) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail={"error": {"code": "INVITE_ACCOUNT_CONFLICT", "message": "An account with this email already exists."}},
+        )
+    full_name = (data.name or "").strip() or invitation.email.split("@", 1)[0]
+    user = repo.accept_invitation_create_user(
+        invitation=invitation,
+        email=invitation.email,
+        password_hash=get_password_hash(password),
+        full_name=full_name,
+    )
+    return _v1_auth_response(user)
 
 
 @router.get("/health")

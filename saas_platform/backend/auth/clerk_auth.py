@@ -140,8 +140,8 @@ def resolve_clerk_user(request: Request, repository: Repository) -> User:
     )
 
 
-def link_clerk_to_user(request: Request, clerk_token: str, repository: Repository, current_user: User) -> User:
-    """Explicitly link a verified Clerk identity to an already-authenticated local user."""
+def verify_clerk_token(request: Request, clerk_token: str) -> tuple[str, str, str]:
+    """Verify an explicit Clerk session token against the request origin."""
 
     token = (clerk_token or "").strip()
     if not token:
@@ -152,8 +152,13 @@ def link_clerk_to_user(request: Request, clerk_token: str, repository: Repositor
     if origin:
         headers["origin"] = origin
     synthetic_request = httpx.Request("POST", str(request.url), headers=headers)
+    return _verify_clerk_request(synthetic_request)
 
-    clerk_user_id, email, _ = _verify_clerk_request(synthetic_request)
+
+def link_clerk_to_user(request: Request, clerk_token: str, repository: Repository, current_user: User) -> User:
+    """Explicitly link a verified Clerk identity to an already-authenticated local user."""
+
+    clerk_user_id, email, _ = verify_clerk_token(request, clerk_token)
     if email != current_user.email.strip().lower():
         raise HTTPException(
             status_code=409,

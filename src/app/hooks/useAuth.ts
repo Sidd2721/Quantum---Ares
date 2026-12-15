@@ -100,7 +100,7 @@ export const useAuth = () => {
       if (clerk.enabled && !clerk.isLoaded) {
         return undefined;
       }
-      if (clerk.enabled && clerk.isSignedIn) {
+      if (clerk.enabled && clerk.isSignedIn && !readClerkError()) {
         try {
           return await exchangeClerkSession();
         } catch (exchangeError) {
@@ -188,10 +188,10 @@ export const useAuth = () => {
     }
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
     authService.logout();
     clearClerkError();
-    if (clerk.enabled && clerk.isSignedIn) void clerk.signOut().catch(() => undefined);
+    if (clerk.enabled && clerk.isSignedIn) await clerk.signOut().catch(() => undefined);
     setUser(null);
     setStatus('unauthenticated');
     setError(null);

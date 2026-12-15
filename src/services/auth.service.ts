@@ -19,6 +19,37 @@ export interface AuthSession extends AuthResponseV1 {
   accessToken?: string;
 }
 
+export interface WorkspaceMember {
+  id: string;
+  email: string;
+  fullName: string;
+  role: string;
+  clerkLinked: boolean;
+}
+
+export interface WorkspaceInvitation {
+  id: string;
+  email: string;
+  role: 'ADMIN' | 'ANALYST' | 'VIEWER';
+  status: string;
+  created_at?: string | null;
+  expires_at?: string | null;
+}
+
+export interface CreatedInvitation extends WorkspaceInvitation {
+  invite_token: string;
+  invite_path: string;
+}
+
+export interface InvitationPreview {
+  valid: boolean;
+  status: string;
+  email: string;
+  role: 'ADMIN' | 'ANALYST' | 'VIEWER';
+  org_name: string;
+  expires_at?: string | null;
+}
+
 function accessTokenOf(response: AuthResponseV1) {
   return response.access_token || response.accessToken || '';
 }
@@ -88,6 +119,24 @@ export const authService = {
   async restore() {
     if (!authStorage.accessToken && !authStorage.refreshToken) return null;
     return this.me();
+  },
+  async listInvitations() {
+    return api.get<{ invitations: WorkspaceInvitation[]; members: WorkspaceMember[] }>('/invitations');
+  },
+  async createInvitation(email: string, role: 'ADMIN' | 'ANALYST' | 'VIEWER') {
+    return api.post<CreatedInvitation>('/invitations', { email, role });
+  },
+  async revokeInvitation(invitationId: string) {
+    await api.delete(`/invitations/${encodeURIComponent(invitationId)}`);
+  },
+  async previewInvitation(token: string) {
+    return api.get<InvitationPreview>(`/invitations/preview/${encodeURIComponent(token)}`);
+  },
+  async acceptInvitation(payload: { token: string; clerk_token?: string; password?: string; name?: string }) {
+    const response = await api.post<AuthSession>('/invitations/accept', payload);
+    persist(response);
+    window.dispatchEvent(new Event('qa-auth-changed'));
+    return response;
   },
   logout() { authStorage.clear(); },
 };

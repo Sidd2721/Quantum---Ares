@@ -52,6 +52,8 @@ def run(command: list[str], *, timeout: int = 120, cwd: Path = ROOT, env: dict[s
             cwd=cwd,
             env=env,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             timeout=timeout,
@@ -701,6 +703,9 @@ def write_evidence(results: list[Check]) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
     results = checks()

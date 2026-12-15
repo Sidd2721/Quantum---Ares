@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-14T09:51:20.637429+00:00`
-Commit: `7a0d77f3140413fee94908791a28e09e91ac27d9`
+Generated: `2026-12-15T10:42:15.986904+00:00`
+Commit: `2d9a87466575cbdf1fd48670c137d0e38110f9fd`
 
 | Check | Status | Command |
 |---|---|---|
@@ -22,7 +22,7 @@ Commit: `7a0d77f3140413fee94908791a28e09e91ac27d9`
 | V17 | **PASS** | `docker compose config` |
 | V18 | **PENDING** | `scripts/smoke.sh <BASE_API_URL> <FRONTEND_URL>` |
 | V19 | **PASS** | `python scripts/measure_claims.py` |
-| V14 | **PASS** | `python backend/scripts/export_openapi.py && git diff --exit-code -- openapi.json` |
+| V14 | **FAIL** | `python backend/scripts/export_openapi.py && git diff --exit-code -- openapi.json` |
 | V15 | **PASS** | `npm run typecheck && npm run build` |
 | V20 | **PASS** | `test required documentation` |
 | V21 | **PASS** | `v1 endpoint contract and organization-isolation gates` |
@@ -41,7 +41,7 @@ Commit: `7a0d77f3140413fee94908791a28e09e91ac27d9`
 | V34 | **PASS** | `G7 upload secret, filename, parser-bound, and non-echoing gates` |
 | V35 | **PASS** | `inspect upload secret guard and sanitized metadata` |
 | V36 | **PASS** | `inspect trusted proxy IP/CIDR allowlist` |
-| V37 | **PASS** | `parse vercel.json security headers` |
+| V37 | **PASS** | `node scripts/check_vercel.mjs` |
 | V38 | **PASS** | `inspect bounded edge/worker limits and signed-output filename controls` |
 | V39 | **PASS** | `inspect account and tenant scan deletion controls` |
 | V40 | **PASS** | `inspect production security headers and no-store behavior` |
@@ -73,13 +73,9 @@ Commit: `7a0d77f3140413fee94908791a28e09e91ac27d9`
 ### V01 — PASS
 
 ```text
-3:16PM ERR [git]       0 [main] sh (29452) C:\Program Files\Git\usr\bin\sh.exe: *** fatal error - NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0S5-1888ae32e00d56aa): 0xC0000022
-3:16PM ERR [git] error: waitpid for astextplain failed: No child processes
-3:16PM ERR [git] fatal: unable to read files to diff
-3:16PM ERR error="stderr is not empty"
-3:16PM INF 142 commits scanned.
-3:16PM INF scanned ~3112881 bytes (3.11 MB) in 1.76s
-3:16PM INF no leaks found
+[90m4:07PM[0m [32mINF[0m [1m207 commits scanned.[0m
+[90m4:07PM[0m [32mINF[0m [1mscanned ~4767900 bytes (4.77 MB) in 2.5s[0m
+[90m4:07PM[0m [32mINF[0m [1mno leaks found[0m
 ```
 
 ### V02 — PASS
@@ -97,7 +93,7 @@ no banned patterns found
 ### V04 — PASS
 
 ```text
-.........................................                                [100%]
+................................................                         [100%]
 ============================== warnings summary ===============================
 .venv311\Lib\site-packages\starlette\testclient.py:36
   C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
@@ -138,7 +134,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 40 passed, 2 warnings in 20.23s
+1 failed, 47 passed, 2 warnings in 18.27s
 scoring weight: CAUGHT
 stead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
@@ -150,7 +146,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 40 passed, 2 warnings in 20.07s
+1 failed, 47 passed, 2 warnings in 23.30s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -174,7 +170,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.09s
+1 passed, 13 deselected in 0.97s
 ```
 
 ### V08 — PASS
@@ -191,7 +187,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.96s
+1 passed, 2 warnings in 3.43s
 ```
 
 ### V09 — PASS
@@ -208,7 +204,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.79s
+1 passed, 3 deselected, 2 warnings in 3.76s
 ```
 
 ### V10 — PASS
@@ -225,7 +221,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.58s
+1 passed, 3 deselected, 2 warnings in 4.19s
 ```
 
 ### V11 — PASS
@@ -242,7 +238,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.83s
+1 passed, 3 deselected, 2 warnings in 4.18s
 ```
 
 ### V12 — PASS
@@ -259,7 +255,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 4.00s
+1 passed, 3 deselected, 2 warnings in 4.32s
 ```
 
 ### V13 — PASS
@@ -272,7 +268,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 4.36s
+1 passed, 3 deselected, 1 warning in 5.13s
 ```
 
 ### V16 — PENDING
@@ -365,16 +361,84 @@ requires running services; set RUN_SMOKE=true to execute
 ```text
 WARNING: Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
-rules=20 templates=10 coverage=84% fixtures=9
-benchmark_1000=3.262s peak=1MiB
-benchmark_5000=16.788s peak=5MiB
-benchmark_10000=29.308s peak=10MiB
+rules=20 templates=10 coverage=85% fixtures=9
+benchmark_1000=3.486s peak=1MiB
+benchmark_5000=17.035s peak=5MiB
+benchmark_10000=22.894s peak=10MiB
 ```
 
-### V14 — PASS
+### V14 — FAIL
 
 ```text
 warning: in the working copy of 'openapi.json', CRLF will be replaced by LF the next time Git touches it
+diff --git a/openapi.json b/openapi.json
+index 2ef0cf6..18663e6 100644
+--- a/openapi.json
++++ b/openapi.json
+@@ -1036,6 +1036,176 @@
+         ]
+       }
+     },
++    "/api/v1/invitations": {
++      "get": {
++        "summary": "List Invitations",
++        "operationId": "list_invitations_api_v1_invitations_get",
++        "responses": {
++          "200": {
++            "description": "Successful Response",
++            "content": {
++              "application/json": {
++                "schema": {}
++              }
++            }
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ]
++      },
++      "post": {
++        "summary": "Create Invitation",
++        "operationId": "create_invitation_api_v1_invitations_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/InvitationCreateRequest"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "201": {
++            "description": "Successful Response",
++            "content": {
++              "application/json": {
++                "schema": {}
++              }
++            }
++          },
++          "422": {
++            "description": "Validation Error",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            }
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ]
++      }
+...[trimmed]
 ```
 
 ### V15 — PASS
@@ -386,32 +450,31 @@ warning: in the working copy of 'openapi.json', CRLF will be replaced by LF the 
 
 
 
+> @quantum/ares-dashboard@0.0.1 prebuild
+> node scripts/check_vercel.mjs
+
+Ten Clerk configuration cases, SPA rewrite and six security headers verified
+
 > @quantum/ares-dashboard@0.0.1 build
 > vite build
 
-vite v6.3.5 building for production...
-(node:21112) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+[36mvite v6.3.5 [32mbuilding for production...[36m[39m
+(node:19004) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
-âœ“ 2360 modules transformed.
+[32m✓[39m 2361 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                                                     1.32 kB â”‚ gzip:   0.62 kB
-dist/assets/instrument-serif-latin-400-italic-DKMiL14s.woff2       22.13 kB
-dist/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2       30.09 kB
-dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2        40.40 kB
-dist/assets/bricolage-grotesque-latin-wght-normal-CSj8YlpE.woff2   41.25 kB
-dist/assets/logo-DXWHxs-A.png                                     496.97 kB
-dist/assets/index-nfCPA2HL.css                                    167.44 kB â”‚ gzip:  27.33 kB
-dist/assets/theme-colors-xtndn698.js                                0.15 kB â”‚ gzip:   0.14 kB
-dist/assets/check-C1RCKrs8.js                                       0.30 kB â”‚ gzip:   0.25 kB
-dist/assets/x-DktqzjaM.js                                           0.34 kB â”‚ gzip:   0.26 kB
-dist/assets/arrow-right-Dr87hJPK.js                                 0.35 kB â”‚ gzip:   0.27 kB
-dist/assets/search-BgP5krxq.js                                      0.35 kB â”‚ gzip:   0.28 kB
-dist/assets/arrow-up-right-BFpImhgL.js                              0.35 kB â”‚ gzip:   0.27 kB
-dist/assets/activity-B4q6rlXF.js                                    0.42 kB â”‚ gzip:   0.31 kB
-dist/assets/menu-BwJPTqyy.js                                        0.43 kB â”‚ gzip:   0.29 kB
-dist/assets/upload-
+[2mdist/[22m[32mindex.html                                                   [39m[1m[2m  1.31 kB[22m[1m[22m[2m │ gzip:   0.62 kB[22m
+[2mdist/[22m[32massets/instrument-serif-latin-400-italic-DKMiL14s.woff2      [39m[1m[2m 22.13 kB[22m[1m[22m
+[2mdist/[22m[32massets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2      [39m[1m[2m 30.09 kB[22m[1m[22m
+[2mdist/[22m[32massets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2       [39m[1m[2m 40.40 kB[22m[1m[22m
+[2mdist/[22m[32massets/bricolage-grotesque-latin-wght-normal-CSj8YlpE.woff2  [39m[1m[2m 41.25 kB[22m[1m[22m
+[2mdist/[22m[32massets/logo-DXWHxs-A.png                                     [39m[1m[2m496.97 kB[22m[1m[22m
+[2mdist/[22m[35massets/index-BU-Du3Lv.css                                    [39m[1m[2m167.50 kB[22m[1m[22m[2m │ gzip:  27.35 kB[22m
+[2mdist/[22m[36massets/theme-colors-xtndn698.js                              [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2mdist/[22m[36massets/check-DOqMWXRD.js                                     [39m[1m[2m  0.30 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2mdist/[22m[36
 ...[trimmed]
 ```
 
@@ -435,7 +498,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.64s
+1 passed, 1 deselected, 2 warnings in 3.38s
 ```
 
 ### V22 — PASS
@@ -452,7 +515,7 @@ tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 2.39s
+1 passed, 1 deselected, 2 warnings in 4.02s
 ```
 
 ### V23 — PASS
@@ -469,7 +532,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 2.96s
+1 passed, 1 deselected, 2 warnings in 4.48s
 ```
 
 ### V24 — PASS
@@ -493,7 +556,7 @@ V26 PASS frontend reliability contract
 ### V27 — PASS
 
 ```text
-V27 PASS initial_js_raw=380.81KB gzip=115.47KB delta_vs_g1=-79.0%
+V27 PASS initial_js_raw=382.59KB gzip=115.89KB delta_vs_g1=-78.9%
 ```
 
 ### V28 — PENDING
@@ -540,7 +603,7 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-5 passed, 2 warnings in 8.53s
+5 passed, 2 warnings in 12.63s
 ```
 
 ### V34 — PASS
@@ -557,7 +620,7 @@ tests/test_g7_hardening.py::test_upload_guard_rejects_secrets_without_echoing_va
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 2.41s
+1 passed, 2 warnings in 3.84s
 ```
 
 ### V35 — PASS
@@ -575,7 +638,7 @@ required product contract is present
 ### V37 — PASS
 
 ```text
-missing=[]
+Ten Clerk configuration cases, SPA rewrite and six security headers verified
 ```
 
 ### V38 — PASS
@@ -671,7 +734,7 @@ required product contract is present
 
 ```text
 .                                                                        [100%]
-1 passed in 2.78s
+1 passed in 2.85s
 ```
 
 ### V53 — PASS

@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as OrmSession
 
 from saas_platform.backend.db import database
-from saas_platform.backend.db.models import AuditLog, EngineResultRecord, GraphRecord, Organisation, Report, Session, User
+from saas_platform.backend.db.models import AuditLog, EngineResultRecord, GraphRecord, Organisation, Report, Session, User, WorkspaceInvitation
 
 
 class Repository:
@@ -267,6 +267,7 @@ class Repository:
             self.db.query(Session).filter(Session.org_id == str(org_id)).delete(synchronize_session=False)
         if graph_ids:
             self.db.query(GraphRecord).filter(GraphRecord.org_id == str(org_id)).delete(synchronize_session=False)
+        self.db.query(WorkspaceInvitation).filter(WorkspaceInvitation.org_id == str(org_id)).delete(synchronize_session=False)
         deleted = self.db.query(User).filter(User.org_id == str(org_id)).delete(synchronize_session=False)
         self.db.query(Organisation).filter(Organisation.org_id == str(org_id)).delete(synchronize_session=False)
         self.db.commit()
@@ -279,6 +280,81 @@ class Repository:
 
     def get_report(self, org_id: str, report_id: str) -> Optional[Report]:
         return self.db.query(Report).filter(Report.org_id == str(org_id), Report.report_id == str(report_id)).first()
+
+    def get_organisation(self, org_id: str) -> Optional[Organisation]:
+        return self.db.query(Organisation).filter(Organisation.org_id == str(org_id)).first()
+
+    def list_org_members(self, org_id: str) -> List[User]:
+        return self.db.query(User).filter(User.org_id == str(org_id)).order_by(User.created_at.asc()).all()
+
+    def create_invitation(
+        self,
+        org_id: str,
+        email: str,
+        role: str,
+        token_hash: str,
+        invited_by: str,
+        expires_at: datetime,
+    ) -> WorkspaceInvitation:
+        invitation = WorkspaceInvitation(
+            org_id=str(org_id),
+            email=email.strip().lower(),
+            role=role,
+            token_hash=token_hash,
+            invited_by=str(invited_by),
+            status="PENDING",
+            expires_at=expires_at,
+        )
+        self.db.add(invitation)
+        self.db.commit()
+        self.db.refresh(invitation)
+        return invitation
+
+    def list_invitations(self, org_id: str) -> List[WorkspaceInvitation]:
+        return (
+            self.db.query(WorkspaceInvitation)
+            .filter(WorkspaceInvitation.org_id == str(org_id))
+            .order_by(WorkspaceInvitation.created_at.desc())
+            .all()
+        )
+
+    def get_invitation_by_token_hash(self, token_hash: str) -> Optional[WorkspaceInvitation]:
+        return self.db.query(WorkspaceInvitation).filter(WorkspaceInvitation.token_hash == token_hash).first()
+
+    def revoke_invitation(self, org_id: str, invitation_id: str) -> bool:
+        invitation = (
+            self.db.query(WorkspaceInvitation)
+            .filter(WorkspaceInvitation.org_id == str(org_id), WorkspaceInvitation.invitation_id == str(invitation_id))
+            .first()
+        )
+        if invitation is None or invitation.status != "PENDING":
+            return False
+        invitation.status = "REVOKED"
+        self.db.commit()
+        return True
+
+    def accept_invitation_create_user(
+        self,
+        invitation: WorkspaceInvitation,
+        email: str,
+        password_hash: str,
+        full_name: str,
+        clerk_user_id: Optional[str] = None,
+    ) -> User:
+        user = User(
+            org_id=invitation.org_id,
+            email=email.strip().lower(),
+            clerk_user_id=str(clerk_user_id) if clerk_user_id else None,
+            password_hash=password_hash,
+            role=invitation.role,
+            full_name=full_name,
+        )
+        self.db.add(user)
+        invitation.status = "ACCEPTED"
+        invitation.accepted_at = datetime.now(timezone.utc)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
 
 
 def _engine_rows_for_repository(result: Dict[str, Any]) -> List[Dict[str, Any]]:

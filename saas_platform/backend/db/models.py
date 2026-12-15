@@ -115,3 +115,17 @@ class PostureSnapshot(Base):
     snapshot_time = Column(DateTime(timezone=True), default=_now_utc)
     score = Column(Float, default=0.0)
     violation_counts = Column(JSON, default=dict)
+
+
+class WorkspaceInvitation(Base):
+    __tablename__ = "workspace_invitations"
+    invitation_id = Column(String(36), primary_key=True, default=_uuid_str)
+    org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
+    email = Column(String, nullable=False, index=True)
+    role = Column(String, default="ANALYST", nullable=False)
+    token_hash = Column(String, unique=True, nullable=False, index=True)
+    invited_by = Column(String(36), nullable=False)
+    status = Column(String, default="PENDING", nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now_utc)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    accepted_at = Column(DateTime(timezone=True), nullable=True)

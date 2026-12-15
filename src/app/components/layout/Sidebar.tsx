@@ -16,7 +16,7 @@ const NAV_ITEMS = [
 export function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boolean; onNavigate?: () => void }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const handleLogout = () => { logout(); navigate('/login', { replace: true }); };
+  const handleLogout = async () => { await logout(); navigate('/login', { replace: true }); };
   const displayName = user?.fullName ?? user?.name ?? user?.email ?? 'User';
   const initials = displayName.split(' ').map((name: string) => name[0]).join('').toUpperCase().slice(0, 2);
 

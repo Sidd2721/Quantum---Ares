@@ -93,6 +93,22 @@ class RefreshResponse(BaseModel):
     accessToken: str
 
 
+class InvitationCreateRequest(BaseModel):
+    """Workspace team member invitation request."""
+
+    email: str
+    role: Literal["ADMIN", "ANALYST", "VIEWER"] = "ANALYST"
+
+
+class InvitationAcceptRequest(BaseModel):
+    """Accept a workspace invitation using either Clerk or email/password."""
+
+    token: str
+    clerk_token: Optional[str] = None
+    password: Optional[str] = None
+    name: Optional[str] = None
+
+
 # ---------------------------------------------------------------------------
 # Core Graph & Engine Models
 # ---------------------------------------------------------------------------

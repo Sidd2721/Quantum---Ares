@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SignInButton } from '@clerk/react';
 import { ArrowRight, Link2, RefreshCw, Shield, Zap } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -86,6 +86,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const prefilledForLinkRef = useRef(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -98,9 +99,14 @@ export function LoginPage() {
   useEffect(() => {
     if (clerkExchangeError?.code === 'ACCOUNT_LINK_REQUIRED') {
       setIsSignUp(false);
-      if (clerk.email && !email) setEmail(clerk.email);
+      if (!prefilledForLinkRef.current && clerk.email) {
+        setEmail((prev) => prev || clerk.email || '');
+        prefilledForLinkRef.current = true;
+      }
+    } else {
+      prefilledForLinkRef.current = false;
     }
-  }, [clerk.email, clerkExchangeError, email]);
+  }, [clerk.email, clerkExchangeError]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();

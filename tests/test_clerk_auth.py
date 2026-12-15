@@ -192,3 +192,141 @@ def test_clerk_requires_explicit_linking_for_existing_password_account(tmp_path,
         assert clerk_login.status_code == 200
         assert clerk_login.json()["user"]["orgId"] == existing_org_id
         assert clerk_login.json()["user"]["role"] == existing_role
+
+
+def test_invitation_create_preview_accept_with_clerk_and_role_preserved(tmp_path, monkeypatch):
+    _setup_temp_db(tmp_path, monkeypatch)
+
+    with TestClient(app) as client:
+        admin_reg = client.post(
+            "/api/v1/auth/register",
+            json={"email": "owner@bank.com", "password": "secure-password-123", "name": "Owner Admin"},
+        )
+        assert admin_reg.status_code == 201
+        admin_token = admin_reg.json()["access_token"]
+        org_id = admin_reg.json()["user"]["orgId"]
+
+        invite = client.post(
+            "/api/v1/invitations",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"email": "teammate@bank.com", "role": "VIEWER"},
+        )
+        assert invite.status_code == 201
+        raw_token = invite.json()["invite_token"]
+        assert invite.json()["invite_path"] == f"/invite/{raw_token}"
+
+        preview = client.get(f"/api/v1/invitations/preview/{raw_token}")
+        assert preview.status_code == 200
+        assert preview.json()["valid"] is True
+        assert preview.json()["role"] == "VIEWER"
+        assert preview.json()["email"] == "teammate@bank.com"
+
+        # Mismatched Clerk email cannot accept
+        _mock_clerk(monkeypatch, _clerk_user(user_id="user_clerk_wrong", email="wrong@bank.com"))
+        mismatch = client.post(
+            "/api/v1/invitations/accept",
+            json={"token": raw_token, "clerk_token": "valid-token"},
+        )
+        assert mismatch.status_code == 409
+        assert mismatch.json()["error"]["code"] == "INVITE_EMAIL_MISMATCH"
+
+        # Matching verified Clerk email accepts and enters the invited org and role
+        _mock_clerk(monkeypatch, _clerk_user(user_id="user_clerk_member", email="teammate@bank.com"))
+        accepted = client.post(
+            "/api/v1/invitations/accept",
+            json={"token": raw_token, "clerk_token": "valid-token"},
+        )
+        assert accepted.status_code == 200
+        member_body = accepted.json()
+        assert member_body["user"]["orgId"] == org_id
+        assert member_body["user"]["role"] == "VIEWER"
+        assert member_body["user"]["clerkLinked"] is True
+
+        # Non-admin member cannot create invitations
+        forbidden = client.post(
+            "/api/v1/invitations",
+            headers={"Authorization": f"Bearer {member_body['access_token']}"},
+            json={"email": "another@bank.com", "role": "ANALYST"},
+        )
+        assert forbidden.status_code == 403
+
+        # Reusing the invitation token is rejected
+        reused = client.post(
+            "/api/v1/invitations/accept",
+            json={"token": raw_token, "clerk_token": "valid-token"},
+        )
+        assert reused.status_code == 409
+        assert reused.json()["error"]["code"] == "INVITE_UNAVAILABLE"
+
+        # Subsequent Clerk sign-in opens the invited workspace and role
+        returning = client.post("/api/v1/auth/clerk", headers={"Authorization": "Bearer valid-token"})
+        assert returning.status_code == 200
+        assert returning.json()["user"]["orgId"] == org_id
+        assert returning.json()["user"]["role"] == "VIEWER"
+
+
+def test_invitation_password_accept_revoke_and_expiry(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from saas_platform.backend.api.v1 import _hash_invite_token
+
+    _setup_temp_db(tmp_path, monkeypatch)
+
+    with TestClient(app) as client:
+        admin_reg = client.post(
+            "/api/v1/auth/register",
+            json={"email": "admin2@bank.com", "password": "secure-password-123", "name": "Admin Two"},
+        )
+        assert admin_reg.status_code == 201
+        admin_token = admin_reg.json()["access_token"]
+        org_id = admin_reg.json()["user"]["orgId"]
+
+        # Password acceptance flow
+        inv1 = client.post(
+            "/api/v1/invitations",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"email": "analyst@bank.com", "role": "ANALYST"},
+        )
+        assert inv1.status_code == 201
+        acc1 = client.post(
+            "/api/v1/invitations/accept",
+            json={"token": inv1.json()["invite_token"], "password": "member-password-123", "name": "Analyst One"},
+        )
+        assert acc1.status_code == 200
+        assert acc1.json()["user"]["orgId"] == org_id
+        assert acc1.json()["user"]["role"] == "ANALYST"
+
+        # Revoke flow
+        inv2 = client.post(
+            "/api/v1/invitations",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"email": "revoked@bank.com", "role": "VIEWER"},
+        )
+        assert inv2.status_code == 201
+        del_resp = client.delete(
+            f"/api/v1/invitations/{inv2.json()['id']}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        assert del_resp.status_code == 204
+        prev2 = client.get(f"/api/v1/invitations/preview/{inv2.json()['invite_token']}")
+        assert prev2.status_code == 200
+        assert prev2.json()["valid"] is False
+        assert prev2.json()["status"] == "REVOKED"
+
+        # Expired invitation flow
+        inv3 = client.post(
+            "/api/v1/invitations",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"email": "expired@bank.com", "role": "VIEWER"},
+        )
+        assert inv3.status_code == 201
+        tok3 = inv3.json()["invite_token"]
+        with database.SessionLocal() as db:
+            row = Repository(db).get_invitation_by_token_hash(_hash_invite_token(tok3))
+            row.expires_at = datetime.now(timezone.utc) - timedelta(hours=1)
+            db.commit()
+        exp_resp = client.post(
+            "/api/v1/invitations/accept",
+            json={"token": tok3, "password": "member-password-123"},
+        )
+        assert exp_resp.status_code == 410
+        assert exp_resp.json()["error"]["code"] == "INVITE_EXPIRED"

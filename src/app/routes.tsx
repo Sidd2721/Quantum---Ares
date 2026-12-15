@@ -15,6 +15,7 @@ const ReportVerifyPage = lazy(() => import('./pages/ReportVerifyPage').then((mod
 const TrustDocsPage = lazy(() => import('./pages/TrustDocsPage').then((module) => ({ default: module.TrustDocsPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+const InviteAcceptPage = lazy(() => import('./pages/InviteAcceptPage').then((module) => ({ default: module.InviteAcceptPage })));
 const DevKitPage = lazy(() => import('./pages/DesignKitPage').then((module) => ({ default: module.DesignKitPage })));
 
 const developmentRoutes = import.meta.env.DEV ? [{ path: '/dev/kit', Component: DevKitPage }] : [];
@@ -43,6 +44,10 @@ export const router = createBrowserRouter([
   {
     path: '/login',
     Component: LoginPage,
+  },
+  {
+    path: '/invite/:token',
+    Component: InviteAcceptPage,
   },
   { path: '/glossary', Component: GlossaryPage },
   { path: '/verify', Component: ReportVerifyPage },
