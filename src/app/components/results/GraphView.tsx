@@ -894,7 +894,7 @@ export function GraphView() {
       </div>
 
       <div role="status" className="qa-graph-summary-strip">
-        <div className="qa-graph-narrative" style={{ padding: 0, border: 'none', background: 'transparent' }}>
+        <div className="qa-graph-narrative" aria-label="Attack narrative" style={{ padding: 0, border: 'none', background: 'transparent' }}>
           <span className="qa-graph-narrative-mark" aria-hidden="true" />
           <span>
             <strong>Topology insight:</strong>{' '}
