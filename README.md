@@ -16,7 +16,7 @@ This repository contains the full-stack release candidate: a **React 18 + TypeSc
 | **Backend API** | Render | https://quantum-ares-api.onrender.com | Health: https://quantum-ares-api.onrender.com/api/v1/health |
 | **Database** | Neon Postgres | `still-bar-16255423` | Serverless PostgreSQL with `sslmode=require` & `tsvector` GIN search |
 
-> **Truthfulness note:** Live Render/Neon evidence is pending until a live smoke run is recorded in [`docs/evidence/V29_LIVE.md`](docs/evidence/V29_LIVE.md). Treat local verification evidence and live deployment evidence as separate claims.
+> **Truthfulness note:** Live Render/Neon evidence is pending until a live smoke run is recorded in `docs/evidence/V29_LIVE.md`. Treat local verification evidence and live deployment evidence as separate claims.
 
 ---
 
@@ -198,12 +198,12 @@ The canonical API is `/api/v1` (with `/api` kept as a compatibility layer); the 
 | Domain | Endpoints |
 |---|---|
 | **Health & Readiness** | `GET /api/v1/health`, `GET /ready` |
-| **Authentication** | `POST /api/v1/auth/register` (`/signup`), `/login`, `/refresh`, `/clerk`, `/clerk/link`; `GET /auth/me`; `DELETE /auth/me` |
-| **Invitations** | `GET /api/v1/invitations`, `POST /invitations`, `DELETE /invitations/{id}`, `GET /invitations/preview/{token}`, `POST /invitations/accept` |
+| **Authentication** | `POST /api/v1/auth/register` (`/signup`), `POST /api/v1/auth/login`, `/refresh`, `/clerk`, `/clerk/link`; `GET /api/v1/auth/me`; `DELETE /api/v1/auth/me` |
+| **Invitations** | `GET /api/v1/invitations`, `POST /api/v1/invitations`, `DELETE /api/v1/invitations/{id}`, `GET /api/v1/invitations/preview/{token}`, `POST /api/v1/invitations/accept` |
 | **Validation & Demo** | `POST /api/v1/validate`, `GET /api/v1/demo`, `POST /api/v1/demo/{scenario}` |
-| **Scans & Findings** | `GET /api/v1/scans`, `GET /scans/{id}/status`, `GET /scans/{id}`, `GET /scans/{id}/patches`, `GET /scans/{id}/opinion`, `DELETE /scans/{id}` |
+| **Scans & Findings** | `GET /api/v1/scans`, `GET /api/v1/scans/{id}/status`, `GET /api/v1/scans/{id}`, `GET /api/v1/scans/{id}/patches`, `GET /api/v1/scans/{id}/opinion`, `DELETE /api/v1/scans/{id}` |
 | **Remediation & Chat** | `POST /api/v1/whatif`, `GET /api/v1/autofix` (`/autofix/fixes`), `POST /api/v1/autofix`, `POST /api/v1/chat` |
-| **Reports & Verify** | `GET /api/v1/reports`, `POST /reports`, `GET /reports/{id}/download`, `POST /reports/verify` (`/verify`), `GET /reports/public-key`, `GET /reports/public-verify/{id}` |
+| **Reports & Verify** | `GET /api/v1/reports`, `POST /api/v1/reports`, `GET /api/v1/reports/{id}/download`, `POST /api/v1/reports/verify`, `POST /api/v1/verify`, `GET /api/v1/reports/public-key`, `GET /api/v1/reports/public-verify/{id}` |
 
 Authenticated resources are organization-scoped. Cross-tenant reads return `404` rather than disclosing existence. Every response carries an `X-Request-ID` header for support correlation.
 
@@ -233,7 +233,11 @@ Authenticated resources are organization-scoped. Cross-tenant reads return `404`
 │   └── tasks/                  # Bounded ThreadPoolExecutor & stale scan reaper
 ├── src/                        # React + TypeScript frontend
 │   ├── app/                    # Pages, dashboard tabs, graph visualizers, auth hooks, router
-│   └── styles/                 # Shared CSS design tokens & Tailwind v4 entry
+│   ├── design/                 # Reusable UI design primitives (Controls, Feedback, Score, Surface)
+│   ├── lib/                    # API helpers and theme color utilities
+│   ├── services/               # Typed API, auth, and scan client services
+│   ├── styles/                 # Shared CSS design tokens & Tailwind v4 entry
+│   └── types/                  # TypeScript API response/request contracts
 ├── tests/                      # Unit, security, API contract, explainability, and Playwright E2E tests
 ├── scripts/                    # Verification matrix (verify.py), claims, smoke, SBOM, a11y checks
 ├── docs/                       # Architecture, tech stack, contracts, evidence, deploy, security

@@ -21,6 +21,7 @@ This document catalogs every technology, library, runtime, and infrastructure se
 | **Motion & Feedback** | Motion / Sonner / Vaul | `12.23.24` / `2.0.3` / `1.1.2` | Animations (respecting `prefers-reduced-motion`), toasts, drawers |
 | **Forms & Command** | React Hook Form / cmdk | `7.55.0` / `1.1.1` | Form validation and command palette interactions |
 | **Auth (Optional SSO)** | Clerk React (`@clerk/react`) | `6.22.1` | Optional SSO integration alongside local JWT + guest mode |
+| **Neon Tooling** | `@neon/config` / `@neon/env` | `1.14.22` / `2.1.25` | Neon configuration and environment helpers |
 | **Typography** | Fontsource (`Bricolage Grotesque`, `Instrument Sans`, `Instrument Serif`, `JetBrains Mono`) | `5.3.x` | Self-hosted variable & serif/mono fonts (no external Google Fonts runtime dependency) |
 | **Theme Management** | `next-themes` | `0.4.6` | Light/dark theme persistence |
 | **E2E Testing** | Playwright (`@playwright/test`) | `1.65.2` | Browser verification for guest login, graph scale, and G8 UX flows |
@@ -35,7 +36,7 @@ This document catalogs every technology, library, runtime, and infrastructure se
 | **Web Framework** | FastAPI | `0.115.8` | Typed REST API (`/api/v1/*` and `/api/*` compatibility), OpenAPI generation |
 | **ASGI Server** | Uvicorn (`uvicorn[standard]`) | `0.34.0` | High-performance async HTTP server |
 | **Validation** | Pydantic | `2.14.4` | Request/response schema validation and serialization |
-| **ORM & Migrations** | SQLAlchemy | `2.1.10` | Multi-tenant repository pattern, connection pooling (`pool_pre_ping`), guarded schema migrations |
+| **ORM & Migrations** | SQLAlchemy (+ `greenlet`) | `2.1.10` / `3.5.6` | Multi-tenant repository pattern, connection pooling (`pool_pre_ping`), guarded schema migrations |
 | **Database Driver** | `psycopg2-binary` | `2.9.10` | PostgreSQL connectivity for Neon (`sslmode=require`) and Docker Postgres |
 | **Rate Limiting** | SlowAPI | `0.1.9` | Per-endpoint request throttling (login, validation, API abuse protection) |
 | **Password Hashing** | `passlib[argon2]` + `argon2-cffi` | `1.7.4` / `25.1.0` | Memory-hard Argon2 password hashing |
@@ -43,6 +44,7 @@ This document catalogs every technology, library, runtime, and infrastructure se
 | **SSO (Optional)** | `clerk-backend-api` | `6.0.1` | Server-side Clerk token verification and account linking |
 | **PDF Generation** | ReportLab | `5.1.3` | Deterministic, downloadable security assessment PDFs |
 | **Multipart Uploads** | `python-multipart` | `0.0.20` | Streaming `.json` / `.yaml` / `.tf` file uploads (capped at 10 MiB) |
+| **HTTP Client** | `httpx` | `0.28.1` | FastAPI `TestClient` transport and outbound HTTP verification |
 
 ---
 

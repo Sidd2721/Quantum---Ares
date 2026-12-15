@@ -137,7 +137,7 @@ sequenceDiagram
 ### 4.1 Frontend (`src/`)
 
 - **Routing (`src/app/routes.tsx`)**: Lazy-loaded routes split into public pages (`/`, `/login`, `/invite/:token`, `/glossary`, `/verify`, `/methodology`, `/security`, `/limitations`) and `ProtectedLayout` routes (`/dashboard`, `/dashboard/history`, `/dashboard/upload`, `/dashboard/reports`, `/dashboard/settings`, `/scans/:id/:tab?`).
-- **Auth State Machine (`src/app/hooks/useAuth.tsx`, `src/app/auth/`)**: Synchronizes `checking`, `unauthenticated`, `submitting`, `error`, and `authenticated` states across tabs via `qa-auth-changed` and `qa-auth-expired` events. Supports local JWT, optional Clerk SSO, and disposable guest workspaces (`qa_guest_mode`).
+- **Auth State Machine (`src/app/hooks/useAuth.ts`, `src/app/auth/`)**: Synchronizes `checking`, `unauthenticated`, `submitting`, `error`, and `authenticated` states across tabs via `qa-auth-changed` and `qa-auth-expired` events. Supports local JWT, optional Clerk SSO, and disposable guest workspaces (`qa_guest_mode`).
 - **Topology Visualization**: Interactive 2D graph (`cytoscape`) with zone filters (`PUBLIC`, `DMZ`, `PRIVATE`), attack-path isolation, fit-to-screen, and attack narrative panel, paired with a 3D visualizer (`three`).
 - **Design System (`src/styles/`)**: Shared CSS custom properties in `tailwind.css` and `index.css` supporting light/dark themes, `prefers-reduced-motion`, `focus-visible` rings, and loading skeletons (`qa-skeleton`).
 
