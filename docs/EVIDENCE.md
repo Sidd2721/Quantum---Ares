@@ -1,7 +1,7 @@
 # QUANTUM-ARES Verification Evidence
 
-Generated: `2026-12-15T10:55:13.852174+00:00`
-Commit: `3520c3a6b7d4849edb875035302d7aaae44754ff`
+Generated: `2026-12-15T11:58:11.450515+00:00`
+Commit: `522b0244189a37f3f3a27e4af42279d5998bf4dc`
 
 | Check | Status | Command |
 |---|---|---|
@@ -73,9 +73,9 @@ Commit: `3520c3a6b7d4849edb875035302d7aaae44754ff`
 ### V01 — PASS
 
 ```text
-[90m4:19PM[0m [32mINF[0m [1m209 commits scanned.[0m
-[90m4:19PM[0m [32mINF[0m [1mscanned ~4825320 bytes (4.83 MB) in 2.33s[0m
-[90m4:19PM[0m [32mINF[0m [1mno leaks found[0m
+[90m5:22PM[0m [32mINF[0m [1m211 commits scanned.[0m
+[90m5:22PM[0m [32mINF[0m [1mscanned ~4871181 bytes (4.87 MB) in 3.15s[0m
+[90m5:22PM[0m [32mINF[0m [1mno leaks found[0m
 ```
 
 ### V02 — PASS
@@ -93,7 +93,7 @@ no banned patterns found
 ### V04 — PASS
 
 ```text
-................................................                         [100%]
+........................................................                 [100%]
 ============================== warnings summary ===============================
 .venv311\Lib\site-packages\starlette\testclient.py:36
   C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\starlette\testclient.py:36: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
@@ -134,10 +134,9 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_zero_trust_detects_violations_and_scores
-1 failed, 47 passed, 2 warnings in 23.79s
+1 failed, 55 passed, 2 warnings in 32.54s
 scoring weight: CAUGHT
-stead.
-    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+bc.BlockingPortal]]
 
 tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenant
   C:\Users\avadu\OneDrive\Desktop\Quantum_Ares\Quantum_Ares\.venv311\Lib\site-packages\passlib\handlers\argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
@@ -146,7 +145,8 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_engines.py::test_scoring_engine_hand_computed_and_clamping
-1 failed, 47 passed, 2 warnings in 20.42s
+FAILED tests/test_engines.py::test_pipeline_empty_graph_and_deterministic_repeat
+2 failed, 54 passed, 2 warnings in 21.55s
 attack-path condition: CAUGHT
 716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.met
 ...[trimmed]
@@ -170,7 +170,7 @@ government.tf: exit=0
 
 ```text
 .                                                                        [100%]
-1 passed, 13 deselected in 1.06s
+1 passed, 21 deselected in 1.15s
 ```
 
 ### V08 — PASS
@@ -187,7 +187,7 @@ tests/test_backend.py::test_backend_auth_tenancy_upload_whatif_report_and_adviso
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 4.16s
+1 passed, 2 warnings in 4.26s
 ```
 
 ### V09 — PASS
@@ -204,7 +204,7 @@ tests/test_security_gates.py::test_contract_endpoints_and_cors
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 4.30s
+1 passed, 3 deselected, 2 warnings in 4.28s
 ```
 
 ### V10 — PASS
@@ -221,7 +221,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 4.12s
+1 passed, 3 deselected, 2 warnings in 4.52s
 ```
 
 ### V11 — PASS
@@ -238,7 +238,7 @@ tests/test_security_gates.py::test_refresh_tampering_expiry_and_report_key_size
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.91s
+1 passed, 3 deselected, 2 warnings in 4.69s
 ```
 
 ### V12 — PASS
@@ -255,7 +255,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 2 warnings in 3.96s
+1 passed, 3 deselected, 2 warnings in 4.81s
 ```
 
 ### V13 — PASS
@@ -268,7 +268,7 @@ tests/test_security_gates.py::test_login_rate_limit_is_enforced
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 3 deselected, 1 warning in 4.43s
+1 passed, 3 deselected, 1 warning in 5.44s
 ```
 
 ### V16 — PENDING
@@ -359,12 +359,18 @@ requires running services; set RUN_SMOKE=true to execute
 ### V19 — PASS
 
 ```text
-WARNING: Node count > 5000. Flagging for Neo4j routing.
+Node count > 5000. Flagging for Neo4j routing.
+Node count > 5000. Flagging for Neo4j routing.
+Node count > 5000. Flagging for Neo4j routing.
+Node count > 5000. Flagging for Neo4j routing.
+Node count > 5000. Flagging for Neo4j routing.
+Node count > 5000. Flagging for Neo4j routing.
+Node count > 5000. Flagging for Neo4j routing.
 CLAIMS_MEASURED
-rules=20 templates=10 coverage=85% fixtures=9
-benchmark_1000=3.853s peak=1MiB
-benchmark_5000=18.680s peak=5MiB
-benchmark_10000=33.160s peak=10MiB
+rules=20 templates=10 coverage=84% fixtures=9
+benchmark_1000=0.053s peak=1MiB
+benchmark_5000=0.303s peak=5MiB
+benchmark_10000=0.589s peak=10MiB
 ```
 
 ### V14 — PASS
@@ -391,7 +397,7 @@ Ten Clerk configuration cases, SPA rewrite and six security headers verified
 > vite build
 
 [36mvite v6.3.5 [32mbuilding for production...[36m[39m
-(node:15804) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:7648) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 transforming...
 [32m✓[39m 2361 modules transformed.
@@ -406,7 +412,7 @@ computing gzip size...
 [2mdist/[22m[35massets/index-BU-Du3Lv.css                                    [39m[1m[2m167.50 kB[22m[1m[22m[2m │ gzip:  27.35 kB[22m
 [2mdist/[22m[36massets/theme-colors-xtndn698.js                              [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
 [2mdist/[22m[36massets/check-BvNglYZR.js                                     [39m[1m[2m  0.30 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
-[2mdist/[22m[36
+[2mdist/[22m[36m
 ...[trimmed]
 ```
 
@@ -430,7 +436,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.96s
+1 passed, 1 deselected, 2 warnings in 3.55s
 ```
 
 ### V22 — PASS
@@ -447,7 +453,7 @@ tests/test_api_v1.py::test_v1_upload_limit_and_proxy_rate_key
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 3.69s
+1 passed, 1 deselected, 2 warnings in 3.37s
 ```
 
 ### V23 — PASS
@@ -464,7 +470,7 @@ tests/test_api_v1.py::test_v1_contract_async_scan_search_reports_and_cross_tenan
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 1 deselected, 2 warnings in 4.24s
+1 passed, 1 deselected, 2 warnings in 3.34s
 ```
 
 ### V24 — PASS
@@ -535,7 +541,7 @@ tests/test_prod_hardening.py::test_report_remains_verifiable_after_signing_key_r
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-5 passed, 2 warnings in 12.51s
+5 passed, 2 warnings in 9.96s
 ```
 
 ### V34 — PASS
@@ -552,7 +558,7 @@ tests/test_g7_hardening.py::test_upload_guard_rejects_secrets_without_echoing_va
     _argon2_cffi.__version__, max_version)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1 passed, 2 warnings in 3.93s
+1 passed, 2 warnings in 3.39s
 ```
 
 ### V35 — PASS
@@ -666,7 +672,7 @@ required product contract is present
 
 ```text
 .                                                                        [100%]
-1 passed in 3.92s
+1 passed in 11.66s
 ```
 
 ### V53 — PASS

@@ -12,6 +12,7 @@ VULNERABLE_ALGORITHMS = {
 }
 
 SAFE_ALGORITHMS = ["AES-256", "TLS-1.3", "ML-KEM-768", "CHACHA20"]
+_SAFE_ALGORITHMS = frozenset(SAFE_ALGORITHMS)
 
 class QuantumEngine:
     def validate(self, graph: nx.DiGraph) -> EngineResult:
@@ -28,17 +29,17 @@ class QuantumEngine:
             s_weight = sensitivity_weight_map.get(sensitivity, 0.2)
             
             # Find vulnerability
-            vulnerability = 0.0
-            replacement = "N/A"
-            for key, val in VULNERABLE_ALGORITHMS.items():
-                if key in enc:
-                    vulnerability = val['vulnerability']
-                    replacement = val['replacement']
-                    break
-            
-            if enc in SAFE_ALGORITHMS:
+            if enc in _SAFE_ALGORITHMS:
                 vulnerability = 0.0
                 replacement = "Already quantum-safe"
+            else:
+                vulnerability = 0.0
+                replacement = "N/A"
+                for key, val in VULNERABLE_ALGORITHMS.items():
+                    if key in enc:
+                        vulnerability = val['vulnerability']
+                        replacement = val['replacement']
+                        break
 
             # QVI = min(100, sensitivity_weight × encryption_vulnerability × 100 × (1 + node.retention_years × 0.05))
             qvi = min(100.0, s_weight * vulnerability * 100 * (1 + retention * 0.05))

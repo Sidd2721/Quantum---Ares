@@ -32,6 +32,7 @@ This index organizes all repository documentation by topic so contributors, revi
 - [API Contract](API_CONTRACT.md) — generated `/api/v1` contract notes (backed by [`openapi.json`](../openapi.json)).
 - [Backend API Contract](QUANTUM-ARES-BACKEND-API-CONTRACT.md) — compatibility target and migration rules.
 - [API v1 Migration Guide](MIGRATION_api_to_v1.md) — migrating from `/api` to `/api/v1`.
+- [Integration Map](INTEGRATION_MAP.md) — frontend-to-backend integration mapping and endpoint wiring.
 - [Integration Roadmap](QUANTUM-ARES-INTEGRATION-ROADMAP.md) — phased reliability and product roadmap.
 - [CI Integration](CI_INTEGRATION.md) — GitHub Actions verification pipeline.
 

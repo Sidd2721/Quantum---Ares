@@ -13,8 +13,11 @@ class AttackPathEngine:
         scored_paths = []
         
         for source in entry_points:
+            if graph.out_degree(source) == 0:
+                continue
             for target in targets:
-                if source == target: continue
+                if source == target or graph.in_degree(target) == 0:
+                    continue
                 try:
                     # Find simple paths with a cutoff of 6
                     paths = list(nx.all_simple_paths(graph, source, target, cutoff=6))
