@@ -30,6 +30,7 @@ class User(Base):
     user_id = Column(String(36), primary_key=True, default=_uuid_str)
     org_id = Column(String(36), ForeignKey("organisations.org_id"), nullable=False, index=True)
     email = Column(String, unique=True, nullable=False, index=True)
+    clerk_user_id = Column(String, unique=True, nullable=True, index=True)
     password_hash = Column(String, nullable=False)
     role = Column(String, default="ANALYST")
     full_name = Column(String)

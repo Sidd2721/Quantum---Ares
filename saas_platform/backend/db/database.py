@@ -48,17 +48,22 @@ def init_db() -> None:
 def _apply_guarded_migrations() -> None:
     """Add only known columns when upgrading an existing local/Neon schema."""
 
-    columns = {item["name"] for item in inspect(engine).get_columns("sessions")}
+    inspector = inspect(engine)
+    columns = {item["name"] for item in inspector.get_columns("sessions")}
     additions = {
         "progress": "ALTER TABLE sessions ADD COLUMN progress INTEGER DEFAULT 0",
         "current_stage": "ALTER TABLE sessions ADD COLUMN current_stage VARCHAR",
         "error_message": "ALTER TABLE sessions ADD COLUMN error_message TEXT",
         "started_at": "ALTER TABLE sessions ADD COLUMN started_at TIMESTAMP",
     }
+    user_columns = {item["name"] for item in inspector.get_columns("users")}
     with engine.begin() as connection:
         for column, statement in additions.items():
             if column not in columns:
                 connection.execute(text(statement))
+        if "clerk_user_id" not in user_columns:
+            connection.execute(text("ALTER TABLE users ADD COLUMN clerk_user_id VARCHAR"))
+        connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_clerk_user_id ON users (clerk_user_id)"))
 
 
 def _ensure_search_index() -> None:

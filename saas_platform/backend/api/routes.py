@@ -92,7 +92,14 @@ _signing_key = None
 
 
 def _user_info(user: User) -> dict:
-    return {"id": str(user.user_id), "email": user.email, "role": user.role, "orgId": str(user.org_id), "fullName": user.full_name or ""}
+    return {
+        "id": str(user.user_id),
+        "email": user.email,
+        "role": user.role,
+        "orgId": str(user.org_id),
+        "fullName": user.full_name or "",
+        "clerkLinked": bool(getattr(user, "clerk_user_id", None)),
+    }
 
 
 def _auth_response(user: User) -> dict:

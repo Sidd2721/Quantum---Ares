@@ -3,6 +3,7 @@ import { useAuth as useClerkAuth, useUser as useClerkUser } from '@clerk/react';
 
 export type ClerkBridge = {
   enabled: boolean;
+  isLoaded: boolean;
   isSignedIn: boolean;
   getToken: () => Promise<string | null>;
   signOut: () => Promise<void>;
@@ -12,6 +13,7 @@ export type ClerkBridge = {
 
 const disabledBridge: ClerkBridge = {
   enabled: false,
+  isLoaded: true,
   isSignedIn: false,
   getToken: async () => null,
   signOut: async () => undefined,
@@ -20,16 +22,17 @@ const disabledBridge: ClerkBridge = {
 const ClerkBridgeContext = createContext<ClerkBridge>(disabledBridge);
 
 function EnabledClerkBridge({ children }: { children: ReactNode }) {
-  const { isSignedIn, getToken, signOut } = useClerkAuth();
+  const { isLoaded, isSignedIn, getToken, signOut } = useClerkAuth();
   const { user } = useClerkUser();
   const value = useMemo<ClerkBridge>(() => ({
     enabled: true,
+    isLoaded: Boolean(isLoaded),
     isSignedIn: Boolean(isSignedIn),
     getToken,
     signOut,
     email: user?.primaryEmailAddress?.emailAddress,
     name: [user?.firstName, user?.lastName].filter(Boolean).join(' ') || undefined,
-  }), [getToken, isSignedIn, signOut, user?.firstName, user?.lastName, user?.primaryEmailAddress?.emailAddress]);
+  }), [getToken, isLoaded, isSignedIn, signOut, user?.firstName, user?.lastName, user?.primaryEmailAddress?.emailAddress]);
 
   return <ClerkBridgeContext.Provider value={value}>{children}</ClerkBridgeContext.Provider>;
 }

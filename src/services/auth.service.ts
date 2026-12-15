@@ -10,6 +10,7 @@ export interface AuthUser {
   role?: string;
   org_id?: string;
   is_guest?: boolean;
+  clerkLinked?: boolean;
 }
 
 export interface AuthSession extends AuthResponseV1 {
@@ -49,6 +50,12 @@ export const authService = {
     const response = await api.postWithToken<AuthSession>('/auth/clerk', token);
     persist(response);
     return response;
+  },
+  async linkClerkAccount(clerkToken: string) {
+    const user = await api.post<AuthUser>('/auth/clerk/link', { clerk_token: clerkToken });
+    const updated = authStorage.guestMode ? { ...user, is_guest: true } : user;
+    authStorage.user = updated;
+    return updated;
   },
   async register(email: string, password: string, name: string) {
     const response = await api.post<AuthSession>('/auth/register', { email, password, name });

@@ -78,8 +78,12 @@ openssl genrsa 2048
    set `CLERK_DEMO_MODE=true` and the matching test publishable key in the same
    Vercel environment. Remove the flag before switching to live authentication.
    By default the build rejects missing or development keys in production and checks the
-   allowed Clerk script hostname against the publishable key. When switching Clerk
-   instances, replace the Clerk script origin in vercel.json and rebuild.
+   allowed Clerk script hostname against the publishable key. `vercel.json` may
+   list both the Preview (`*.clerk.accounts.dev`) and Production (`clerk.<your-domain>`)
+   script origins in `script-src` so Preview and Production builds both pass
+   `scripts/check_vercel.mjs` and serve valid CSP headers.
+   Existing email/password users can link their Clerk identity explicitly in
+   Workspace Settings (`/dashboard/settings`) after signing in with their password.
 5. Deploy the production branch and copy the resulting production origin into
    Render `CORS_ORIGINS`.
 6. Redeploy the backend after changing CORS. Preview origins are intentionally

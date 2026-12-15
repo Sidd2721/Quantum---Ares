@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as OrmSession
 
 from saas_platform.backend.db import database
@@ -17,19 +18,82 @@ class Repository:
     def get_user_by_email(self, email: str) -> Optional[User]:
         return self.db.query(User).filter(User.email == email.strip().lower()).first()
 
+    def get_user_by_clerk_id(self, clerk_user_id: str) -> Optional[User]:
+        if not clerk_user_id:
+            return None
+        return self.db.query(User).filter(User.clerk_user_id == str(clerk_user_id)).first()
+
     def get_user_by_id(self, user_id: str) -> Optional[User]:
         return self.db.query(User).filter(User.user_id == str(user_id)).first()
 
-    def create_organisation_and_user(self, email: str, password_hash: str, full_name: str, role: str = "ADMIN", org_name: Optional[str] = None) -> Tuple[Organisation, User]:
+    def create_organisation_and_user(
+        self,
+        email: str,
+        password_hash: str,
+        full_name: str,
+        role: str = "ADMIN",
+        org_name: Optional[str] = None,
+        clerk_user_id: Optional[str] = None,
+    ) -> Tuple[Organisation, User]:
         org = Organisation(name=org_name or f"{full_name}'s Organisation")
         self.db.add(org)
         self.db.flush()
-        user = User(org_id=org.org_id, email=email.strip().lower(), password_hash=password_hash, role=role, full_name=full_name)
+        user = User(
+            org_id=org.org_id,
+            email=email.strip().lower(),
+            clerk_user_id=str(clerk_user_id) if clerk_user_id else None,
+            password_hash=password_hash,
+            role=role,
+            full_name=full_name,
+        )
         self.db.add(user)
         self.db.commit()
         self.db.refresh(org)
         self.db.refresh(user)
         return org, user
+
+    def create_or_get_clerk_user(
+        self,
+        clerk_user_id: str,
+        email: str,
+        password_hash: str,
+        full_name: str,
+        role: str = "ANALYST",
+        org_name: Optional[str] = None,
+    ) -> User:
+        try:
+            _, user = self.create_organisation_and_user(
+                email,
+                password_hash,
+                full_name,
+                role=role,
+                org_name=org_name,
+                clerk_user_id=clerk_user_id,
+            )
+            return user
+        except IntegrityError:
+            self.db.rollback()
+            existing = self.get_user_by_clerk_id(clerk_user_id)
+            if existing is not None:
+                return existing
+            raise
+
+    def link_clerk_user(self, user: User, clerk_user_id: str) -> User:
+        user.clerk_user_id = str(clerk_user_id)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def update_user_email_if_unused(self, user: User, new_email: str) -> User:
+        normalized = new_email.strip().lower()
+        if not normalized or user.email == normalized:
+            return user
+        if self.get_user_by_email(normalized) is not None:
+            return user
+        user.email = normalized
+        self.db.commit()
+        self.db.refresh(user)
+        return user
 
     def ensure_demo_user(self, email: str, password_hash: str, full_name: str = "Alex Chen", role: str = "ADMIN") -> User:
         existing = self.get_user_by_email(email)

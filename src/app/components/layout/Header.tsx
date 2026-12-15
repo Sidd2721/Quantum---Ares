@@ -9,6 +9,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/history': 'Validation History',
   '/dashboard/upload': 'New Validation',
   '/dashboard/reports': 'Generated Reports',
+  '/dashboard/settings': 'Workspace Settings',
 };
 
 export function Header({ onMenuToggle }: { onMenuToggle?: () => void }) {

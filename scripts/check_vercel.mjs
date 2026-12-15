@@ -44,16 +44,45 @@ assert.ok(policy.split('; ').includes("script-src 'self' https://" + demoHost + 
 assert.equal(generate('production', fixture('test', demoHost)).status, 1)
 assert.equal(generate('production', fixture('test', 'other.example.org'), true).status, 1)
 assert.equal(generate('production', '', true).status, 1)
+
 const actual = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
-const header = actual.headers[0].headers.find(h => h.key === 'Content-Security-Policy')
-assert.equal(typeof header.value, 'string')
-const host = header.value.match(/script-src 'self' https:\/\/([a-z0-9.-]+) /i)?.[1]
-assert.ok(host)
-const expected = generate('preview', fixture('test', host))
-assert.equal(expected.status, 0, expected.stderr)
-assert.deepEqual(actual, JSON.parse(expected.stdout))
+assert.deepEqual(actual.rewrites, [{ source: '/(.*)', destination: '/index.html' }])
+const actualHeaders = new Map(actual.headers[0].headers.map(({ key, value }) => [key, value]))
+for (const name of ['Content-Security-Policy', 'Strict-Transport-Security', 'Permissions-Policy',
+  'X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy']) {
+  assert.ok(actualHeaders.get(name), name)
+}
+const actualCsp = actualHeaders.get('Content-Security-Policy')
+assert.equal(typeof actualCsp, 'string')
+const actualDirectives = actualCsp.split('; ')
+const actualScriptSrc = actualDirectives.find(item => item.startsWith('script-src '))
+assert.ok(actualScriptSrc, 'vercel.json CSP must define script-src')
+assert.doesNotMatch(actualScriptSrc, /unsafe-inline|unsafe-eval|\*\.clerk\.accounts\.dev/)
+const clerkHosts = actualScriptSrc
+  .split(/\s+/)
+  .slice(1)
+  .filter(token => token.startsWith('https://') && token !== 'https://challenges.cloudflare.com' && token !== 'https://*.protect.clerk.com')
+assert.ok(clerkHosts.length >= 1, 'vercel.json script-src must include at least one Clerk origin')
+
+const baseline = JSON.parse(generate('preview', fixture('test', clerkHosts[0].replace('https://', ''))).stdout)
+const baselineHeaders = new Map(baseline.headers[0].headers.map(({ key, value }) => [key, value]))
+for (const [key, value] of baselineHeaders.entries()) {
+  if (key !== 'Content-Security-Policy') {
+    assert.equal(actualHeaders.get(key), value, `vercel.json header ${key} mismatch`)
+  }
+}
+const baselineNonScript = baselineHeaders.get('Content-Security-Policy').split('; ').filter(d => !d.startsWith('script-src '))
+const actualNonScript = actualDirectives.filter(d => !d.startsWith('script-src '))
+assert.deepEqual(actualNonScript, baselineNonScript, 'vercel.json non-script CSP directives must match baseline policy')
+
 if (process.env.VERCEL_ENV === 'production' || process.env.VITE_CLERK_PUBLISHABLE_KEY) {
-  const { config } = await import('./clerk-policy.mjs')
-  assert.deepEqual(actual, config, 'Update the Clerk script origin in vercel.json to match the deployment key')
+  const { clerkOriginFor } = await import('./clerk-policy.mjs')
+  const expectedOrigin = clerkOriginFor()
+  if (expectedOrigin) {
+    assert.ok(
+      actualScriptSrc.split(/\s+/).includes(expectedOrigin),
+      `Update the Clerk script-src origin in vercel.json to include ${expectedOrigin} for this deployment key`,
+    )
+  }
 }
 console.log('Ten Clerk configuration cases, SPA rewrite and six security headers verified')

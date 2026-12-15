@@ -34,7 +34,7 @@ from saas_platform.backend.api.routes import (
 )
 from saas_platform.backend.api.schemas import AutoFixApplyRequest, ChatRequest, LoginRequest, ReportGenerateRequest, SignupRequest, VerifyRequest, WhatIfRequest
 from saas_platform.backend.api.status import public_status, stage_payload
-from saas_platform.backend.auth.clerk_auth import resolve_clerk_user
+from saas_platform.backend.auth.clerk_auth import link_clerk_to_user, resolve_clerk_user
 from saas_platform.backend.auth.jwt_auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token, decode_token, get_current_user, get_password_hash, verify_password
 from saas_platform.backend.db import database
 from saas_platform.backend.db.database import get_db
@@ -183,6 +183,25 @@ def clerk_login(request: Request, db: OrmSession = Depends(get_db)):
     threadpool instead of blocking the async event loop.
     """
     return _v1_auth_response(resolve_clerk_user(request, Repository(db)))
+
+
+@router.post("/auth/clerk/link")
+@limiter.limit("10/minute")
+def clerk_link(
+    request: Request,
+    payload: Optional[dict[str, Any]] = None,
+    user: User = Depends(_current_user),
+    db: OrmSession = Depends(get_db),
+):
+    """Explicitly link a verified Clerk session to the authenticated local user."""
+
+    token = ""
+    if isinstance(payload, dict):
+        token = str(payload.get("clerk_token") or payload.get("clerkToken") or "").strip()
+    if not token:
+        token = request.headers.get("x-clerk-token", "").strip()
+    linked = link_clerk_to_user(request, token, Repository(db), user)
+    return _user_info(linked)
 
 
 @router.post("/auth/register", status_code=201)
