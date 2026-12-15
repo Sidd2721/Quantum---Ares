@@ -150,7 +150,9 @@ export async function request<T>(path: string, init: RequestInit = {}, options: 
     try {
       const response = await fetch(path.startsWith('http') ? path : `${API_BASE_URL}${path}`, { ...init, headers, signal: controller.signal });
       const payload = options.responseType === 'blob' ? await response.blob() : await parseBody(response);
-      if (response.status === 401 && retry401 && !retried401 && !path.includes('/auth/')) {
+      const cleanPath = path.split('?')[0];
+      const isUnauthenticatedAuthPath = /^\/auth\/(login|register|signup|refresh|clerk)$/.test(cleanPath);
+      if (response.status === 401 && retry401 && !retried401 && !isUnauthenticatedAuthPath) {
         retried401 = true;
           refreshInFlight ??= refreshAccessToken(init.signal || undefined).finally(() => { refreshInFlight = null; });
         try {

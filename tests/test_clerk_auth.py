@@ -101,6 +101,7 @@ def test_clerk_first_signin_repeat_signin_and_email_change_preserve_workspace(tm
         assert r1.status_code == 200
         body1 = r1.json()
         assert body1["user"]["clerkLinked"] is True
+        assert body1["user"]["role"] == "ADMIN"
         org_id = body1["user"]["orgId"]
         user_id = body1["user"]["id"]
 

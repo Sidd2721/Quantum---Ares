@@ -113,3 +113,65 @@ test('invited team member can preview and accept an invitation into the assigned
   await page.getByRole('button', { name: /Accept invitation & enter workspace/i }).click();
   await page.waitForURL('**/dashboard');
 });
+
+test('refresh transparently renews expired access token via /auth/refresh when restoring /auth/me', async ({ page }) => {
+  let refreshed = false;
+  await page.route('**/api/v1/**', async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname.replace('/api/v1', '');
+    if (path === '/auth/login') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          access_token: 'expired-access-token',
+          refreshToken: 'valid-refresh-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user: { id: 'u1', email: 'analyst@bank.com', fullName: 'Alex Chen', role: 'ADMIN', orgId: 'org1' },
+        }),
+      });
+    }
+    if (path === '/auth/refresh') {
+      refreshed = true;
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          access_token: 'renewed-access-token',
+          accessToken: 'renewed-access-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+        }),
+      });
+    }
+    if (path === '/auth/me') {
+      const authHeader = req.headers()['authorization'] || '';
+      if (authHeader === 'Bearer expired-access-token') {
+        return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ detail: 'Token expired' }) });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'u1', email: 'analyst@bank.com', fullName: 'Alex Chen', role: 'ADMIN', orgId: 'org1' }),
+      });
+    }
+    if (path === '/health') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', db: 'ok', fts: 'ok' }) });
+    }
+    if (path === '/scans') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ scans: [], total: 0, page: 1, limit: 50 }) });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ invitations: [], members: [], reports: [], total: 0 }) });
+  });
+
+  await page.goto('/login');
+  await page.getByLabel('Email address').fill('analyst@bank.com');
+  await page.getByRole('textbox', { name: 'Password' }).fill('secure-password');
+  await page.getByRole('button', { name: /Sign In/i }).click();
+  await page.waitForURL('**/dashboard');
+
+  await page.reload();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  expect(refreshed).toBe(true);
+});

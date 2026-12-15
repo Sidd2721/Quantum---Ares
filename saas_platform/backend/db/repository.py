@@ -58,7 +58,7 @@ class Repository:
         email: str,
         password_hash: str,
         full_name: str,
-        role: str = "ANALYST",
+        role: str = "ADMIN",
         org_name: Optional[str] = None,
     ) -> User:
         try:

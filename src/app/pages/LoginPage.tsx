@@ -75,6 +75,7 @@ export function LoginPage() {
     signup,
     guest,
     isAuthenticated,
+    error: authError,
     clerkExchangeError,
     retryClerkExchange,
     signOutClerk,
@@ -214,7 +215,9 @@ export function LoginPage() {
               required
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
             />
-            {error && <ErrorState title="Authentication issue" description={error} />}
+            {(error || (authError && !clerk.isSignedIn)) && (
+              <ErrorState title="Authentication issue" description={error || authError || ''} />
+            )}
             <Button type="submit" loading={loading} className="qa-login-submit">
               {loading ? (isSignUp ? 'Creating Account…' : 'Authenticating…') : (isSignUp ? 'Sign Up' : 'Sign In')}
               <ArrowRight size={15} aria-hidden="true" />

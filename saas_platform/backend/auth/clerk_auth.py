@@ -135,7 +135,7 @@ def resolve_clerk_user(request: Request, repository: Repository) -> User:
         email=email,
         password_hash=get_password_hash(secrets.token_urlsafe(32)),
         full_name=full_name,
-        role="ANALYST",
+        role="ADMIN",
         org_name=f"{full_name}'s Organisation",
     )
 
